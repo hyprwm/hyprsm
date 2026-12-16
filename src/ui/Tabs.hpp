@@ -11,13 +11,14 @@ namespace Hyprtoolkit {
     class CColumnLayoutElement;
     class CNullElement;
     class CRowLayoutElement;
+    class IBackend;
     class IElement;
 }
 
 // buttons along the top, with the page of the picked one under them
 class CTabs {
   public:
-    CTabs();
+    CTabs(SP<Hyprtoolkit::IBackend> backend);
     ~CTabs() = default;
 
     CTabs(const CTabs&) = delete;

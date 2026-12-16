@@ -20,7 +20,7 @@ CProcessRow::CProcessRow(SP<IBackend> backend, std::function<void(int32_t, const
     const auto WEAK = WP<IBackend>{backend};
 
     m_background = CRectangleBuilder::begin()
-                       ->color([this, WEAK] { return m_hovered ? WEAK->getPalette()->m_colors.base : CHyprColor{0, 0, 0, 0}; })
+                       ->color([this, WEAK] { return m_hovered ? WEAK->getPalette()->m_colors.alternateBase : CHyprColor{0, 0, 0, 0}; })
                        ->rounding(backend->getPalette()->m_vars.smallRounding)
                        ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, ROW_HEIGHT}})
                        ->commence();

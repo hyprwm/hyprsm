@@ -29,7 +29,7 @@ CMainWindow::CMainWindow(SP<IBackend> backend, WP<CSampler> sampler) {
     m_processesPage   = makeUnique<CProcessesPage>(backend, m_window, sampler);
     m_utilizationPage = makeUnique<CUtilizationPage>(backend, sampler);
 
-    m_tabs = makeUnique<CTabs>();
+    m_tabs = makeUnique<CTabs>(backend);
     m_tabs->element()->setMargin(MARGIN);
     m_tabs->add(I18n::localize(I18n::TXT_KEY_TAB_PROCESSES), m_processesPage->element());
     m_tabs->add(I18n::localize(I18n::TXT_KEY_TAB_UTILIZATION), m_utilizationPage->element());

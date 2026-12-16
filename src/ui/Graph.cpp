@@ -40,7 +40,7 @@ CGraph::CGraph(SP<IBackend> backend) {
     const auto WEAK = WP<IBackend>{backend};
 
     m_background = CRectangleBuilder::begin()
-                       ->color([WEAK] { return WEAK->getPalette()->m_colors.base; })
+                       ->color([WEAK] { return WEAK->getPalette()->m_colors.background; })
                        ->borderColor([WEAK] { return WEAK->getPalette()->m_colors.alternateBase; })
                        ->borderThickness(1)
                        ->rounding(backend->getPalette()->m_vars.smallRounding)
