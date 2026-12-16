@@ -19,8 +19,15 @@ constexpr std::string_view NET      = "/sys/class/net";
 constexpr std::string_view LOOPBACK = "lo";
 
 // after the name, the 1st received field, and the 1st sent one
-constexpr size_t                RECEIVED_WORD = 0;
-constexpr size_t                SENT_WORD     = 8;
+constexpr size_t RECEIVED_WORD = 0;
+constexpr size_t SENT_WORD     = 8;
+
+// of /proc/net/wireless after the name: the link's quality, and the signal's level
+constexpr size_t QUALITY_WORD = 1;
+constexpr size_t LEVEL_WORD   = 2;
+
+// what cfg80211 scales the quality to
+constexpr double                MAX_QUALITY = 70;
 
 std::vector<Proc::SNetworkStat> Proc::parseNetworkStats(std::string_view netdev) {
     std::vector<SNetworkStat> result;
@@ -49,6 +56,37 @@ std::vector<Proc::SNetworkStat> Proc::parseNetworkStats(std::string_view netdev)
 
 std::vector<Proc::SNetworkStat> Proc::readNetworkStats() {
     return parseNetworkStats(readFile("/proc/net/dev").value_or(""));
+}
+
+std::unordered_map<std::string, Proc::SSignal> Proc::parseWireless(std::string_view wireless) {
+    std::unordered_map<std::string, SSignal> result;
+
+    // e.g. "wlan0: 0000   54.  -56.  -256 ...", a '.' after one means it's new. The first two lines are headers with a '|' in place of a ':'
+    for (const auto& line : lines(wireless)) {
+        const auto COLON = line.find(':');
+        if (COLON == std::string_view::npos)
+            continue;
+
+        const auto WORDS = words(line.substr(COLON + 1));
+        if (WORDS.size() <= LEVEL_WORD)
+            continue;
+
+        const auto value = [](std::string_view word) {
+            if (word.ends_with('.'))
+                word.remove_suffix(1);
+
+            return signedNumber(word);
+        };
+
+        const auto QUALITY = value(WORDS[QUALITY_WORD]);
+        const auto LEVEL   = value(WORDS[LEVEL_WORD]);
+        if (!QUALITY || !LEVEL)
+            continue;
+
+        result.emplace(Hyprutils::String::trim(line.substr(0, COLON)), SSignal{.quality = std::clamp(sc<double>(*QUALITY) / MAX_QUALITY, 0.0, 1.0), .level = *LEVEL});
+    }
+
+    return result;
 }
 
 static std::string trimmedFile(const std::filesystem::path& path) {
@@ -104,6 +142,12 @@ std::vector<Proc::SInterfaceInfo> Proc::readInterfaces() {
     }
 
     readAddresses(result);
+
+    const auto SIGNALS = parseWireless(readFile("/proc/net/wireless").value_or(""));
+    for (auto& interface : result) {
+        if (const auto IT = SIGNALS.find(interface.name); IT != SIGNALS.end())
+            interface.signal = IT->second;
+    }
 
     std::ranges::sort(result, {}, &SInterfaceInfo::name);
     return result;
