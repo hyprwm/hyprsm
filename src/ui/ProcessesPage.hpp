@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ProcessColumns.hpp"
+
 #include "../helpers/Memory.hpp"
 #include "../i18n/Engine.hpp"
 
@@ -40,6 +42,9 @@ class CProcessesPage {
 
     // to type into right away
     void focusSearch();
+
+    // of both tables, the rest are hidden
+    void setColumns(const UI::CProcessColumns& columns);
 
   private:
     // a title over a table, half of the page or the rest of it

@@ -19,8 +19,14 @@ static std::weak_ordering compare(const Proc::SProcessUsage& a, const Proc::SPro
         case UI::PROCESS_COLUMN_NAME: return compareText(a.name, b.name);
         case UI::PROCESS_COLUMN_PID: return a.pid <=> b.pid;
         case UI::PROCESS_COLUMN_USER: return compareText(users.name(a.uid), users.name(b.uid));
+        case UI::PROCESS_COLUMN_NICE: return a.nice <=> b.nice;
+        case UI::PROCESS_COLUMN_THREADS: return a.threads <=> b.threads;
+
+        // the one that started first ran for longer
+        case UI::PROCESS_COLUMN_RUNNING_FOR: return b.startTime <=> a.startTime;
         case UI::PROCESS_COLUMN_CPU: return std::weak_order(a.cpu, b.cpu);
         case UI::PROCESS_COLUMN_MEMORY: return a.memory <=> b.memory;
+        case UI::PROCESS_COLUMN_SWAP: return a.swap <=> b.swap;
 
         // what's not known is the least
         case UI::PROCESS_COLUMN_DISK: return std::weak_order(a.disk.value_or(-1), b.disk.value_or(-1));

@@ -163,6 +163,12 @@ void I18n::initEngine() {
 
     engine.registerEntry("en_US", TXT_KEY_MENU_INTERVAL, "Update every {interval}");
 
+    engine.registerEntry("en_US", TXT_KEY_COLUMN_NICE, "Nice");
+    engine.registerEntry("en_US", TXT_KEY_COLUMN_THREADS, "Threads");
+    engine.registerEntry("en_US", TXT_KEY_COLUMN_RUNNING_FOR, "Running for");
+    engine.registerEntry("en_US", TXT_KEY_COLUMN_SWAP, "Swap");
+    engine.registerEntry("en_US", TXT_KEY_MENU_COLUMN, "{column} column");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -316,6 +322,12 @@ void I18n::initEngine() {
 
     engine.registerEntry("pl_PL", TXT_KEY_MENU_INTERVAL, "Odświeżaj co {interval}");
 
+    engine.registerEntry("pl_PL", TXT_KEY_COLUMN_NICE, "Nice");
+    engine.registerEntry("pl_PL", TXT_KEY_COLUMN_THREADS, "Wątki");
+    engine.registerEntry("pl_PL", TXT_KEY_COLUMN_RUNNING_FOR, "Działa od");
+    engine.registerEntry("pl_PL", TXT_KEY_COLUMN_SWAP, "Swap");
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_COLUMN, "Kolumna {column}");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -467,6 +479,12 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_MENU_OPEN_LOCATION, "ファイルの場所を開く");
 
     engine.registerEntry("ja_JP", TXT_KEY_MENU_INTERVAL, "{interval} ごとに更新");
+
+    engine.registerEntry("ja_JP", TXT_KEY_COLUMN_NICE, "nice");
+    engine.registerEntry("ja_JP", TXT_KEY_COLUMN_THREADS, "スレッド");
+    engine.registerEntry("ja_JP", TXT_KEY_COLUMN_RUNNING_FOR, "実行時間");
+    engine.registerEntry("ja_JP", TXT_KEY_COLUMN_SWAP, "スワップ");
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_COLUMN, "{column} 列");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

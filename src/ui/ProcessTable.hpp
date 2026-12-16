@@ -50,6 +50,12 @@ class CProcessTable {
     // what's tinted is compared to it, it's set before the groups
     void setHeatScale(const UI::SHeatScale& scale);
 
+    // in seconds, for how long processes have been running. It's set before the groups
+    void setUptime(std::optional<double> uptime);
+
+    // the rest are hidden
+    void setColumns(const UI::CProcessColumns& columns);
+
   private:
     // in the list: a group, a process, or a process' details. One that's alone isn't shown as a group
     struct SEntry {
@@ -105,7 +111,11 @@ class CProcessTable {
     SP<Hyprtoolkit::CContextMenu>                                       m_menu;
 
     std::array<SP<Hyprtoolkit::CTextElement>, UI::PROCESS_COLUMN_COUNT> m_headers;
-    UI::SProcessSort                                                    m_sort;
+
+    // what each of them is in, which is hidden with the column
+    std::array<SP<Hyprtoolkit::IElement>, UI::PROCESS_COLUMN_COUNT> m_headerCells;
+    UI::SProcessSort                                                m_sort;
+    UI::CProcessColumns                                             m_columns = UI::defaultProcessColumns();
 
     // sorted, and what of them is shown
     std::vector<Apps::SProcessGroup> m_groups;
@@ -131,6 +141,7 @@ class CProcessTable {
 
     CUsers                                          m_users;
     UI::SHeatScale                                  m_heatScale;
+    std::optional<double>                           m_uptime;
 
     Hyprutils::Signal::CHyprSignalListener          m_menuClosedListener;
 };

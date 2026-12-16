@@ -97,6 +97,11 @@ void CProcessesPage::focusSearch() {
     m_search->focus();
 }
 
+void CProcessesPage::setColumns(const UI::CProcessColumns& columns) {
+    m_apps->setColumns(columns);
+    m_background->setColumns(columns);
+}
+
 void CProcessesPage::setTitle(const SP<CTextElement>& title, std::string& shown, I18n::eTextKeys key, size_t count) {
     auto text = I18n::localize(key, {{"count", std::to_string(count)}});
     if (text == shown)
@@ -142,6 +147,8 @@ void CProcessesPage::update() {
     const auto SCALE = heatScale();
     m_apps->setHeatScale(SCALE);
     m_background->setHeatScale(SCALE);
+    m_apps->setUptime(LATEST.uptime);
+    m_background->setUptime(LATEST.uptime);
 
     m_apps->setGroups(std::move(groups.apps));
     m_background->setGroups(std::move(background));

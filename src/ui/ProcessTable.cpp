@@ -36,18 +36,6 @@ constexpr double HEADER_HEIGHT = 24;
 // of hyprtoolkit's scroll areas
 constexpr double SCROLLBAR_WIDTH = 6;
 
-constexpr auto   HEADERS = std::to_array<I18n::eTextKeys>({
-    I18n::TXT_KEY_COLUMN_NAME,
-    I18n::TXT_KEY_COLUMN_PID,
-    I18n::TXT_KEY_COLUMN_USER,
-    I18n::TXT_KEY_COLUMN_CPU,
-    I18n::TXT_KEY_COLUMN_MEMORY,
-    I18n::TXT_KEY_COLUMN_DISK,
-    I18n::TXT_KEY_COLUMN_GPU,
-});
-
-static_assert(HEADERS.size() == UI::PROCESS_COLUMN_COUNT);
-
 // the name is the process', or the group's
 static SP<CContextMenuItem> menuItem(I18n::eTextKeys key, const std::string& name, std::function<void()>&& action) {
     return CContextMenuItemBuilder::begin()->name(I18n::localize(key, {{"name", name}}))->onActivated([action = std::move(action)](SP<CContextMenuItem>) { action(); })->commence();
@@ -104,7 +92,7 @@ SP<IElement> CProcessTable::header() {
     ROW->setMargin(UI::PROCESS_ROW_PADDING);
     ROW->setGrow(true);
 
-    for (size_t i = 0; i < HEADERS.size(); ++i) {
+    for (size_t i = 0; i < UI::PROCESS_COLUMN_COUNT; ++i) {
         const auto COLUMN = sc<UI::eProcessColumn>(i);
 
         m_headers[i] = CTextBuilder::begin()
@@ -115,6 +103,7 @@ SP<IElement> CProcessTable::header() {
                            ->commence();
 
         const auto CELL = UI::processCell(COLUMN, m_headers[i]);
+        CELL->setVisible(m_columns.test(i));
         CELL->setReceivesMouse(true);
         CELL->setPointerShape(HT_POINTER_POINTER);
         CELL->setMouseButton([this, COLUMN](Input::eMouseButton button, bool down) {
@@ -122,6 +111,7 @@ SP<IElement> CProcessTable::header() {
                 sortBy(COLUMN);
         });
 
+        m_headerCells[i] = CELL;
         ROW->addChild(CELL);
     }
 
@@ -143,9 +133,9 @@ void CProcessTable::sortBy(UI::eProcessColumn column) {
 }
 
 void CProcessTable::updateHeader() {
-    for (size_t i = 0; i < HEADERS.size(); ++i) {
+    for (size_t i = 0; i < UI::PROCESS_COLUMN_COUNT; ++i) {
         const auto ARROW = i == m_sort.column ? (m_sort.descending ? " ↓" : " ↑") : "";
-        m_headers[i]->setText(I18n::localize(HEADERS[i]) + ARROW);
+        m_headers[i]->setText(UI::processColumnTitle(sc<UI::eProcessColumn>(i)) + ARROW);
     }
 }
 
@@ -252,13 +242,13 @@ void          CProcessTable::openMenu(const std::string& key) {
         CContextMenuItem::separator(),
         menuItem(STOPPED ? I18n::TXT_KEY_MENU_RESUME : I18n::TXT_KEY_MENU_SUSPEND, PROCESS.name, forEach(pids, STOPPED ? &Proc::resume : &Proc::suspend)),
         menuItem(I18n::TXT_KEY_MENU_RAISE_PRIORITY, "",
-                          [pids] {
+                 [pids] {
                      for (const auto PID : pids) {
                          Proc::changePriority(PID, PRIORITY_STEP);
                      }
                  }),
         menuItem(I18n::TXT_KEY_MENU_LOWER_PRIORITY, "",
-                          [pids] {
+                 [pids] {
                      for (const auto PID : pids) {
                          Proc::changePriority(PID, -PRIORITY_STEP);
                      }
@@ -304,6 +294,25 @@ void CProcessTable::addProcessItems(std::vector<SP<CContextMenuItem>>& items, in
 
 void CProcessTable::setHeatScale(const UI::SHeatScale& scale) {
     m_heatScale = scale;
+}
+
+void CProcessTable::setUptime(std::optional<double> uptime) {
+    m_uptime = uptime;
+}
+
+void CProcessTable::setColumns(const UI::CProcessColumns& columns) {
+    m_columns = columns;
+
+    for (size_t i = 0; i < m_headerCells.size(); ++i) {
+        m_headerCells[i]->setVisible(m_columns.test(i));
+    }
+
+    for (const auto& [_, row] : m_rows) {
+        row->setColumns(m_columns);
+    }
+
+    // what's newly shown is filled in
+    layoutRows();
 }
 
 void CProcessTable::setGroups(std::vector<Apps::SProcessGroup>&& groups) {
@@ -430,13 +439,14 @@ void CProcessTable::layoutRows() {
                         toggle(GROUP_KEY);
                 },
                 [this, KEY] { openMenu(KEY); });
+            row->setColumns(m_columns);
         }
 
         if (ENTRY.process) {
             const auto& PROCESS = GROUP.processes[*ENTRY.process];
-            row->showProcess(PROCESS, m_users.name(PROCESS.uid), GROUP.processes.size() > 1, m_heatScale);
+            row->showProcess(PROCESS, m_users.name(PROCESS.uid), GROUP.processes.size() > 1, m_heatScale, m_uptime);
         } else
-            row->showGroup(GROUP.summary, m_users.name(GROUP.summary.uid), GROUP.processes.size(), m_expanded.contains("g:" + GROUP.key), m_heatScale);
+            row->showGroup(GROUP.summary, m_users.name(GROUP.summary.uid), GROUP.processes.size(), m_expanded.contains("g:" + GROUP.key), m_heatScale, m_uptime);
 
         // what's in a group is the group's
         if (m_icons)

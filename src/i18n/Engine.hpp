@@ -161,6 +161,12 @@ namespace I18n {
 
         TXT_KEY_MENU_INTERVAL,
 
+        TXT_KEY_COLUMN_NICE,
+        TXT_KEY_COLUMN_THREADS,
+        TXT_KEY_COLUMN_RUNNING_FOR,
+        TXT_KEY_COLUMN_SWAP,
+        TXT_KEY_MENU_COLUMN,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

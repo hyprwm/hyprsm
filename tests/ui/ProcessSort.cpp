@@ -11,9 +11,9 @@ using namespace UI;
 
 // uids nobody has, so the users are their numbers
 static const std::vector<Proc::SProcessUsage> PROCESSES = {
-    {.pid = 30, .name = "beta", .uid = 4'000'000'002, .cpu = 0.1, .memory = 300},
-    {.pid = 10, .name = "Alpha", .uid = 4'000'000'001, .cpu = 0.5, .memory = 100},
-    {.pid = 20, .name = "gamma", .uid = 4'000'000'001, .cpu = 0.1, .memory = 200},
+    {.pid = 30, .name = "beta", .uid = 4'000'000'002, .cpu = 0.1, .memory = 300, .swap = 10, .threads = 2, .nice = 0, .startTime = 300},
+    {.pid = 10, .name = "Alpha", .uid = 4'000'000'001, .cpu = 0.5, .memory = 100, .swap = 30, .threads = 8, .nice = 5, .startTime = 100},
+    {.pid = 20, .name = "gamma", .uid = 4'000'000'001, .cpu = 0.1, .memory = 200, .swap = 20, .threads = 1, .nice = -5, .startTime = 200},
 };
 
 static std::vector<int32_t> sorted(const SProcessSort& sort) {
@@ -32,6 +32,12 @@ TEST(ProcessSort, byEachColumn) {
     EXPECT_EQ(sorted({.column = PROCESS_COLUMN_USER, .descending = false}), (std::vector<int32_t>{10, 20, 30}));
     EXPECT_EQ(sorted({.column = PROCESS_COLUMN_CPU, .descending = true}), (std::vector<int32_t>{10, 20, 30}));
     EXPECT_EQ(sorted({.column = PROCESS_COLUMN_MEMORY, .descending = true}), (std::vector<int32_t>{30, 20, 10}));
+    EXPECT_EQ(sorted({.column = PROCESS_COLUMN_NICE, .descending = false}), (std::vector<int32_t>{20, 30, 10}));
+    EXPECT_EQ(sorted({.column = PROCESS_COLUMN_THREADS, .descending = true}), (std::vector<int32_t>{10, 30, 20}));
+    EXPECT_EQ(sorted({.column = PROCESS_COLUMN_SWAP, .descending = true}), (std::vector<int32_t>{10, 20, 30}));
+
+    // the one that started first ran for the longest
+    EXPECT_EQ(sorted({.column = PROCESS_COLUMN_RUNNING_FOR, .descending = true}), (std::vector<int32_t>{10, 20, 30}));
 }
 
 TEST(ProcessSort, tiesByPid) {

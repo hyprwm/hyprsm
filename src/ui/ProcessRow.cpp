@@ -4,6 +4,7 @@
 #include "Shorten.hpp"
 
 #include "../info/Readable.hpp"
+#include "../proc/ProcessDetails.hpp"
 #include "../proc/ProcessList.hpp"
 
 #include <array>
@@ -93,23 +94,24 @@ CProcessRow::CProcessRow(SP<IBackend> backend, bool withIcon, std::function<void
     NAME->addChild(m_cells[UI::PROCESS_COLUMN_NAME]);
 
     for (size_t column = 0; column < m_cells.size(); ++column) {
-        LAYOUT->addChild(UI::processCell(sc<UI::eProcessColumn>(column), column == UI::PROCESS_COLUMN_NAME ? SP<IElement>{NAME} : SP<IElement>{m_cells[column]}));
+        m_columnCells[column] = UI::processCell(sc<UI::eProcessColumn>(column), column == UI::PROCESS_COLUMN_NAME ? SP<IElement>{NAME} : SP<IElement>{m_cells[column]});
+        m_columnCells[column]->setVisible(m_columns.test(column));
+        LAYOUT->addChild(m_columnCells[column]);
     }
 
     // under the text, as tall as the row
     for (const auto COLUMN : HEAT_COLUMNS) {
-        const auto SPAN = UI::processColumnSpan(COLUMN);
-
         m_heat[COLUMN] = CRectangleBuilder::begin()
                              ->color([this, COLUMN] { return m_heatColors[COLUMN].value_or(CHyprColor{0, 0, 0, 0}); })
-                             ->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {SPAN.width, 1.0}})
+                             ->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {0.0, 1.0}})
                              ->commence();
         m_heat[COLUMN]->setPositionMode(IElement::HT_POSITION_ABSOLUTE);
         m_heat[COLUMN]->setPositionFlag(IElement::HT_POSITION_FLAG_RIGHT, true);
-        m_heat[COLUMN]->setAbsolutePosition({-SPAN.right, 0.0});
         m_heat[COLUMN]->animateColor(SNoAnimation{});
         m_background->addChild(m_heat[COLUMN]);
     }
+
+    placeHeat();
 
     m_background->addChild(LAYOUT);
     m_background->setPositionMode(IElement::HT_POSITION_ABSOLUTE);
@@ -144,8 +146,34 @@ SP<IElement> CProcessRow::element() const {
     return m_background;
 }
 
-void CProcessRow::showProcess(const Proc::SProcessUsage& process, const std::string& user, bool inGroup, const UI::SHeatScale& scale) {
-    show(process, user, scale);
+void CProcessRow::setColumns(const UI::CProcessColumns& columns) {
+    if (columns == m_columns)
+        return;
+
+    m_columns = columns;
+
+    for (size_t column = 0; column < m_columnCells.size(); ++column) {
+        m_columnCells[column]->setVisible(m_columns.test(column));
+    }
+
+    placeHeat();
+}
+
+void CProcessRow::placeHeat() {
+    for (const auto COLUMN : HEAT_COLUMNS) {
+        m_heat[COLUMN]->setVisible(m_columns.test(COLUMN));
+
+        if (!m_columns.test(COLUMN))
+            continue;
+
+        const auto SPAN = UI::processColumnSpan(COLUMN, m_columns);
+        m_heat[COLUMN]->rebuild()->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {SPAN.width, 1.0}})->commence();
+        m_heat[COLUMN]->setAbsolutePosition({-SPAN.right, 0.0});
+    }
+}
+
+void CProcessRow::showProcess(const Proc::SProcessUsage& process, const std::string& user, bool inGroup, const UI::SHeatScale& scale, std::optional<double> uptime) {
+    show(process, user, scale, uptime);
 
     setText(m_lead, m_shownLead, "");
     setCell(UI::PROCESS_COLUMN_PID, std::to_string(process.pid));
@@ -154,8 +182,8 @@ void CProcessRow::showProcess(const Proc::SProcessUsage& process, const std::str
         m_indent->setVisible(inGroup);
 }
 
-void CProcessRow::showGroup(const Proc::SProcessUsage& summary, const std::string& user, size_t count, bool expanded, const UI::SHeatScale& scale) {
-    show(summary, user, scale);
+void CProcessRow::showGroup(const Proc::SProcessUsage& summary, const std::string& user, size_t count, bool expanded, const UI::SHeatScale& scale, std::optional<double> uptime) {
+    show(summary, user, scale, uptime);
 
     setText(m_lead, m_shownLead, expanded ? "▾" : "▸");
 
@@ -166,11 +194,17 @@ void CProcessRow::showGroup(const Proc::SProcessUsage& summary, const std::strin
         m_indent->setVisible(false);
 }
 
-void CProcessRow::show(const Proc::SProcessUsage& process, const std::string& user, const UI::SHeatScale& scale) {
+void CProcessRow::show(const Proc::SProcessUsage& process, const std::string& user, const UI::SHeatScale& scale, std::optional<double> uptime) {
+    const auto STARTED = Proc::jiffiesToSeconds(process.startTime);
+
     setCell(UI::PROCESS_COLUMN_NAME, UI::shorten(process.name, MAX_NAME_LENGTH));
     setCell(UI::PROCESS_COLUMN_USER, std::string{user});
+    setCell(UI::PROCESS_COLUMN_NICE, std::to_string(process.nice));
+    setCell(UI::PROCESS_COLUMN_THREADS, std::to_string(process.threads));
+    setCell(UI::PROCESS_COLUMN_RUNNING_FOR, uptime && *uptime >= STARTED ? Info::readableDuration(*uptime - STARTED) : std::string{UNKNOWN});
     setCell(UI::PROCESS_COLUMN_CPU, Info::readablePercent(process.cpu));
     setCell(UI::PROCESS_COLUMN_MEMORY, Info::readableSize(process.memory));
+    setCell(UI::PROCESS_COLUMN_SWAP, Info::readableSize(process.swap));
 
     // someone else's can't be looked into, and most don't use a gpu
     setCell(UI::PROCESS_COLUMN_DISK, process.disk ? Info::readableByteRate(*process.disk) : std::string{UNKNOWN});
@@ -234,5 +268,9 @@ void CProcessRow::setText(const SP<CTextElement>& element, std::string& shown, s
 }
 
 void CProcessRow::setCell(UI::eProcessColumn column, std::string&& text) {
+    // they're set again once they're shown
+    if (!m_columns.test(column))
+        return;
+
     setText(m_cells[column], m_shown[column], std::move(text));
 }

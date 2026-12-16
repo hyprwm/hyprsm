@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ProcessColumns.hpp"
+
 #include "../helpers/Memory.hpp"
 
 #include <hyprutils/signal/Listener.hpp>
@@ -51,6 +53,7 @@ class CMainWindow {
     UP<CAboutWindow>              m_about;
     bool                          m_showKernelThreads     = false;
     bool                          m_showVirtualInterfaces = false;
+    UI::CProcessColumns           m_columns               = UI::defaultProcessColumns();
 
     // in ms
     int                  m_interval = 1000;

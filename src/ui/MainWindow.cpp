@@ -118,6 +118,21 @@ void CMainWindow::openMenu() {
         CContextMenuItem::separator(),
     };
 
+    // the name can't be hidden, it's what everything else is of
+    for (size_t i = UI::PROCESS_COLUMN_NAME + 1; i < UI::PROCESS_COLUMN_COUNT; ++i) {
+        const auto LABEL = I18n::localize(I18n::TXT_KEY_MENU_COLUMN, {{"column", UI::processColumnTitle(sc<UI::eProcessColumn>(i))}});
+
+        items.emplace_back(CContextMenuItemBuilder::begin()
+                               ->name(m_columns.test(i) ? "✓ " + LABEL : std::string{LABEL})
+                               ->onActivated([this, i](SP<CContextMenuItem>) {
+                                   m_columns.flip(i);
+                                   m_processesPage->setColumns(m_columns);
+                               })
+                               ->commence());
+    }
+
+    items.emplace_back(CContextMenuItem::separator());
+
     for (const auto INTERVAL : INTERVALS) {
         // e.g. "✓ Update every 1 s" for the one in use
         const auto LABEL = I18n::localize(I18n::TXT_KEY_MENU_INTERVAL, {{"interval", std::format("{:g} s", INTERVAL / 1000.0)}});
