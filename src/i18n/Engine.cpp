@@ -188,6 +188,8 @@ void I18n::initEngine() {
 
     engine.registerEntry("en_US", TXT_KEY_STAT_CYCLES, "Cycles");
 
+    engine.registerEntry("en_US", TXT_KEY_NET_SIGNAL, "Signal");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -366,6 +368,8 @@ void I18n::initEngine() {
 
     engine.registerEntry("pl_PL", TXT_KEY_STAT_CYCLES, "Cykle");
 
+    engine.registerEntry("pl_PL", TXT_KEY_NET_SIGNAL, "Sygnał");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -542,6 +546,8 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_SWAP_COMPRESSED, "{name}: {original} を {compressed} に圧縮 ({ratio}×)");
 
     engine.registerEntry("ja_JP", TXT_KEY_STAT_CYCLES, "サイクル数");
+
+    engine.registerEntry("ja_JP", TXT_KEY_NET_SIGNAL, "信号強度");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

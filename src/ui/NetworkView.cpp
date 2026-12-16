@@ -38,6 +38,9 @@ enum eStat : uint8_t {
     STAT_RECEIVED,
     STAT_LINK_SPEED,
     STAT_MAC,
+
+    // only of wireless ones
+    STAT_SIGNAL,
 };
 
 //NOLINTNEXTLINE
@@ -79,16 +82,15 @@ CNetworkView::CNetworkView(SP<IBackend> backend, const CSampler& sampler, std::s
     m_graph   = makeUnique<CGraph>(backend, GRAPH_THICKNESS, true, 2);
     m_maximum = UI::detailsText(m_backend, true, CFontSize::HT_FONT_SMALL);
 
-    m_stats = makeUnique<CStats>(backend,
-                                 std::vector<std::string>{
-                                     I18n::localize(I18n::TXT_KEY_NET_SEND),
-                                     I18n::localize(I18n::TXT_KEY_NET_RECEIVE),
-                                     I18n::localize(I18n::TXT_KEY_NET_SENT),
-                                     I18n::localize(I18n::TXT_KEY_NET_RECEIVED),
-                                     I18n::localize(I18n::TXT_KEY_NET_LINK_SPEED),
-                                     I18n::localize(I18n::TXT_KEY_NET_MAC),
-                                 },
-                                 STAT_COLUMNS);
+    std::vector<std::string> labels = {
+        I18n::localize(I18n::TXT_KEY_NET_SEND),     I18n::localize(I18n::TXT_KEY_NET_RECEIVE),    I18n::localize(I18n::TXT_KEY_NET_SENT),
+        I18n::localize(I18n::TXT_KEY_NET_RECEIVED), I18n::localize(I18n::TXT_KEY_NET_LINK_SPEED), I18n::localize(I18n::TXT_KEY_NET_MAC),
+    };
+
+    if (FOUND && FOUND->get().info.wireless)
+        labels.emplace_back(I18n::localize(I18n::TXT_KEY_NET_SIGNAL));
+
+    m_stats = makeUnique<CStats>(backend, std::move(labels), STAT_COLUMNS);
 
     const auto LINES =
         CColumnLayoutBuilder::begin()->gap(LINE_GAP)->align(HT_LAYOUT_ALIGN_START)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_AUTO, {1, 1}})->commence();
@@ -167,6 +169,9 @@ void CNetworkView::update(const CSampler& sampler) {
     // it's in Mb/s, the rest is in bytes
     m_stats->set(STAT_LINK_SPEED, INFO.speed ? Info::readableBitRate(sc<double>(*INFO.speed) * 1'000'000 / 8) : std::string{UNKNOWN});
     m_stats->set(STAT_MAC, INFO.mac.empty() ? std::string{UNKNOWN} : std::string{INFO.mac});
+
+    // e.g. "77% (-56 dBm)". Wired ones have no such stat, it's not set
+    m_stats->set(STAT_SIGNAL, INFO.signal ? std::format("{} ({} dBm)", Info::readablePercent(INFO.signal->quality), INFO.signal->level) : std::string{UNKNOWN});
 
     setLine(LINE_IPV4, I18n::localize(I18n::TXT_KEY_NET_IPV4, {{"addresses", joined(INFO.ipv4)}}));
     setLine(LINE_IPV6, I18n::localize(I18n::TXT_KEY_NET_IPV6, {{"addresses", joined(INFO.ipv6)}}));
