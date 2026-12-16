@@ -164,16 +164,26 @@ void CProcessTable::toggle(const std::string& groupKey) {
 }
 
 void CProcessTable::toggleDetails(int32_t pid) {
-    if (m_detailsPid == pid) {
-        m_detailsPid.reset();
-        m_detailsPanel.reset();
-    } else {
+    const auto OPENING = m_detailsPid != pid;
+
+    closeDetails();
+
+    if (OPENING) {
         m_detailsPid = pid;
-        m_detailsPanel.reset();
         updateDetails();
     }
 
     show();
+}
+
+void CProcessTable::closeDetails() {
+    // the list still has it otherwise
+    if (m_detailsLaidOut)
+        m_content->removeChild(m_detailsPanel->element());
+
+    m_detailsPid.reset();
+    m_detailsPanel.reset();
+    m_detailsLaidOut = false;
 }
 
 void CProcessTable::updateDetails() {
@@ -270,14 +280,8 @@ void CProcessTable::show() {
     }
 
     // the one the details are of is gone, or collapsed
-    if (m_detailsPanel && std::ranges::none_of(m_entries, &SEntry::details)) {
-        if (m_detailsLaidOut)
-            m_content->removeChild(m_detailsPanel->element());
-
-        m_detailsPid.reset();
-        m_detailsPanel.reset();
-        m_detailsLaidOut = false;
-    }
+    if (m_detailsPanel && std::ranges::none_of(m_entries, &SEntry::details))
+        closeDetails();
 
     // where they are, only rows are striped
     double y    = 0;

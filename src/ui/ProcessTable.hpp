@@ -72,6 +72,9 @@ class CProcessTable {
     void toggleDetails(int32_t pid);
     void updateDetails();
 
+    // taken out of the list too, with all that's kept about it
+    void closeDetails();
+
     // to end it, or all of the processes in it, on the cursor
     void openMenu(const std::string& key);
 
