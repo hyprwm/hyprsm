@@ -4,6 +4,7 @@
 
 #include <unordered_map>
 
+// what meminfo calls kB
 constexpr uint64_t            KIB = 1024;
 
 std::optional<Proc::SMemInfo> Proc::parseMemInfo(std::string_view meminfo) {
@@ -28,10 +29,18 @@ std::optional<Proc::SMemInfo> Proc::parseMemInfo(std::string_view meminfo) {
 
     // without swap, there's none of it
     return SMemInfo{
-        .total     = fields["MemTotal"],
-        .available = fields["MemAvailable"],
-        .swapTotal = fields["SwapTotal"],
-        .swapFree  = fields["SwapFree"],
+        .total               = fields["MemTotal"],
+        .available           = fields["MemAvailable"],
+        .free                = fields["MemFree"],
+        .cached              = fields["Cached"] + fields["Buffers"],
+        .modified            = fields["Dirty"] + fields["Writeback"],
+        .shared              = fields["Shmem"],
+        .kernelReclaimable   = fields["SReclaimable"],
+        .kernelUnreclaimable = fields["SUnreclaim"] + fields["KernelStack"] + fields["PageTables"],
+        .committed           = fields["Committed_AS"],
+        .commitLimit         = fields["CommitLimit"],
+        .swapTotal           = fields["SwapTotal"],
+        .swapFree            = fields["SwapFree"],
     };
 }
 
