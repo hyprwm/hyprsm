@@ -20,3 +20,14 @@ TEST(Readable, percent) {
     EXPECT_EQ(readablePercent(0.125), "12.5%");
     EXPECT_EQ(readablePercent(1), "100.0%");
 }
+
+TEST(Readable, speed) {
+    EXPECT_EQ(readableSpeed(4'385'015), "4.39 GHz");
+    EXPECT_EQ(readableSpeed(800'000), "800 MHz");
+}
+
+TEST(Readable, duration) {
+    EXPECT_EQ(readableDuration(0), "0:00:00:00");
+    EXPECT_EQ(readableDuration(26213.66), "0:07:16:53");
+    EXPECT_EQ(readableDuration((3 * 86400) + (4 * 3600) + (5 * 60) + 6), "3:04:05:06");
+}

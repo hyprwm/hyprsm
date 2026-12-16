@@ -1,5 +1,7 @@
 #include "Readable.hpp"
 
+#include "../helpers/Memory.hpp"
+
 #include <array>
 #include <format>
 
@@ -23,4 +25,17 @@ std::string          Info::readableSize(uint64_t bytes) {
 
 std::string Info::readablePercent(double fraction) {
     return std::format("{:.1f}%", fraction * 100);
+}
+
+std::string Info::readableSpeed(uint64_t kHz) {
+    if (kHz < 1'000'000)
+        return std::format("{} MHz", kHz / 1000);
+
+    return std::format("{:.2f} GHz", sc<double>(kHz) / 1'000'000);
+}
+
+std::string Info::readableDuration(double seconds) {
+    const auto TOTAL = sc<uint64_t>(seconds);
+
+    return std::format("{}:{:02}:{:02}:{:02}", TOTAL / 86400, TOTAL / 3600 % 24, TOTAL / 60 % 60, TOTAL % 60);
 }
