@@ -14,4 +14,5 @@ namespace Proc {
 
     // all of it has to be the number
     std::optional<uint64_t> number(std::string_view text);
+    std::optional<int64_t>  signedNumber(std::string_view text);
 }

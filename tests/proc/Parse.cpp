@@ -23,3 +23,9 @@ TEST(Parse, number) {
     EXPECT_EQ(number("-1"), std::nullopt);
     EXPECT_EQ(number(""), std::nullopt);
 }
+
+TEST(Parse, signedNumber) {
+    EXPECT_EQ(signedNumber("-20"), -20);
+    EXPECT_EQ(signedNumber("19"), 19);
+    EXPECT_EQ(signedNumber("1x"), std::nullopt);
+}

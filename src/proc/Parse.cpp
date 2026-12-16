@@ -44,3 +44,15 @@ std::optional<uint64_t> Proc::number(std::string_view text) {
 
     return value;
 }
+
+std::optional<int64_t> Proc::signedNumber(std::string_view text) {
+    int64_t    value = 0;
+    const auto BEGIN = std::to_address(text.begin());
+    const auto END   = std::to_address(text.end());
+
+    const auto [ptr, ec] = std::from_chars(BEGIN, END, value);
+    if (ec != std::errc{} || ptr != END)
+        return std::nullopt;
+
+    return value;
+}
