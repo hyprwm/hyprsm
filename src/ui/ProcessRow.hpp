@@ -5,6 +5,8 @@
 #include "../helpers/Memory.hpp"
 
 #include <array>
+#include <cstdint>
+#include <functional>
 #include <string>
 
 namespace Hyprtoolkit {
@@ -21,7 +23,8 @@ namespace Proc {
 // a process in the list
 class CProcessRow {
   public:
-    CProcessRow(SP<Hyprtoolkit::IBackend> backend);
+    // onMenu gets the pid and the name, on a right click
+    CProcessRow(SP<Hyprtoolkit::IBackend> backend, std::function<void(int32_t, const std::string&)> onMenu);
     ~CProcessRow() = default;
 
     CProcessRow(const CProcessRow&) = delete;
@@ -41,5 +44,6 @@ class CProcessRow {
     // what's shown, every new one is a new texture
     std::array<std::string, UI::PROCESS_COLUMN_COUNT> m_shown;
 
+    int32_t                                           m_pid     = 0;
     bool                                              m_hovered = false;
 };

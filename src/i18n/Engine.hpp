@@ -18,6 +18,9 @@ namespace I18n {
         TXT_KEY_COLUMN_CPU,
         TXT_KEY_COLUMN_MEMORY,
 
+        TXT_KEY_MENU_END,
+        TXT_KEY_MENU_KILL,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

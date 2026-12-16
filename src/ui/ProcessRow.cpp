@@ -16,7 +16,7 @@ constexpr double ROW_HEIGHT = 24;
 constexpr size_t GAP        = 12;
 constexpr float  PADDING    = 4;
 
-CProcessRow::CProcessRow(SP<IBackend> backend) {
+CProcessRow::CProcessRow(SP<IBackend> backend, std::function<void(int32_t, const std::string&)> onMenu) {
     const auto WEAK = WP<IBackend>{backend};
 
     m_background = CRectangleBuilder::begin()
@@ -52,6 +52,11 @@ CProcessRow::CProcessRow(SP<IBackend> backend) {
         m_hovered = false;
         m_background->refreshColors();
     });
+
+    m_background->setMouseButton([this, onMenu = std::move(onMenu)](Input::eMouseButton button, bool down) {
+        if (button == Input::MOUSE_BUTTON_RIGHT && down)
+            onMenu(m_pid, m_shown[UI::PROCESS_COLUMN_NAME]);
+    });
 }
 
 SP<IElement> CProcessRow::element() const {
@@ -59,6 +64,8 @@ SP<IElement> CProcessRow::element() const {
 }
 
 void CProcessRow::update(const Proc::SProcessUsage& process, const std::string& user) {
+    m_pid = process.pid;
+
     setCell(UI::PROCESS_COLUMN_NAME, std::string{process.name});
     setCell(UI::PROCESS_COLUMN_PID, std::to_string(process.pid));
     setCell(UI::PROCESS_COLUMN_USER, std::string{user});

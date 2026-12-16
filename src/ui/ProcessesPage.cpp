@@ -3,6 +3,7 @@
 #include "ProcessRow.hpp"
 
 #include "../i18n/Engine.hpp"
+#include "../proc/Signal.hpp"
 #include "../sampler/Sampler.hpp"
 
 #include <array>
@@ -13,6 +14,8 @@
 #include <hyprtoolkit/element/ScrollArea.hpp>
 #include <hyprtoolkit/element/Text.hpp>
 #include <hyprtoolkit/palette/Palette.hpp>
+#include <hyprtoolkit/window/ContextMenu.hpp>
+#include <hyprtoolkit/window/Window.hpp>
 
 using namespace Hyprtoolkit;
 
@@ -30,13 +33,20 @@ constexpr auto   HEADERS = std::to_array<I18n::eTextKeys>({
 
 static_assert(HEADERS.size() == UI::PROCESS_COLUMN_COUNT);
 
-CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<CSampler> sampler) : m_backend(backend), m_sampler(sampler) {
+// the name is the process'
+static SP<CContextMenuItem> menuItem(I18n::eTextKeys key, const std::string& name, std::function<void()>&& action) {
+    return CContextMenuItemBuilder::begin()->name(I18n::localize(key, {{"name", name}}))->onActivated([action = std::move(action)](SP<CContextMenuItem>) { action(); })->commence();
+}
+
+CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<IWindow> window, WP<CSampler> sampler) : m_backend(backend), m_window(window), m_sampler(sampler) {
     m_layout = CColumnLayoutBuilder::begin()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
 
     const auto SCROLL = CScrollAreaBuilder::begin()->scrollY(true)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1, 0}})->commence();
     SCROLL->setGrow(true);
 
     m_list = CColumnLayoutBuilder::begin()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_AUTO, {1, 1}})->commence();
+
+    m_menu = CContextMenuBuilder::begin()->commence();
 
     SCROLL->addChild(m_list);
     m_layout->addChild(header());
@@ -82,6 +92,18 @@ SP<IElement> CProcessesPage::header() {
     return ROW;
 }
 
+void CProcessesPage::openMenu(int32_t pid, const std::string& name) {
+    m_menu->rebuild()
+        ->items({
+            menuItem(I18n::TXT_KEY_MENU_END, name, [pid] { Proc::terminate(pid); }),
+            menuItem(I18n::TXT_KEY_MENU_KILL, name, [pid] { Proc::kill(pid); }),
+        })
+        ->commence();
+
+    const auto WINDOW = m_window.lock();
+    m_menu->open(WINDOW, WINDOW->cursorPos());
+}
+
 void CProcessesPage::sortBy(UI::eProcessColumn column) {
     m_sort = UI::nextSort(m_sort, column);
 
@@ -107,7 +129,7 @@ void CProcessesPage::update() {
 
     for (const auto& process : processes) {
         auto node = m_rows.extract(process.pid);
-        auto row  = node ? std::move(node.mapped()) : makeUnique<CProcessRow>(m_backend.lock());
+        auto row  = node ? std::move(node.mapped()) : makeUnique<CProcessRow>(m_backend.lock(), [this](int32_t pid, const std::string& name) { openMenu(pid, name); });
         row->update(process, m_users.name(process.uid));
 
         order.emplace_back(process.pid);

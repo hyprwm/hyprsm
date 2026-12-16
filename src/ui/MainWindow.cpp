@@ -26,7 +26,7 @@ CMainWindow::CMainWindow(SP<IBackend> backend, WP<CSampler> sampler) {
                                 ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})
                                 ->commence();
 
-    m_processesPage = makeUnique<CProcessesPage>(backend, sampler);
+    m_processesPage = makeUnique<CProcessesPage>(backend, m_window, sampler);
 
     m_tabs = makeUnique<CTabs>();
     m_tabs->element()->setMargin(MARGIN);

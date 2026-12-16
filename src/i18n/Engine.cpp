@@ -20,6 +20,9 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_COLUMN_CPU, "CPU");
     engine.registerEntry("en_US", TXT_KEY_COLUMN_MEMORY, "Memory");
 
+    engine.registerEntry("en_US", TXT_KEY_MENU_END, "End {name}");
+    engine.registerEntry("en_US", TXT_KEY_MENU_KILL, "Kill {name}");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -30,6 +33,9 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_COLUMN_USER, "Użytkownik");
     engine.registerEntry("pl_PL", TXT_KEY_COLUMN_MEMORY, "Pamięć");
 
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_END, "Zakończ {name}");
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_KILL, "Zabij {name}");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -39,6 +45,9 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_COLUMN_NAME, "名前");
     engine.registerEntry("ja_JP", TXT_KEY_COLUMN_USER, "ユーザー");
     engine.registerEntry("ja_JP", TXT_KEY_COLUMN_MEMORY, "メモリ");
+
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_END, "{name} を終了");
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_KILL, "{name} を強制終了");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {
