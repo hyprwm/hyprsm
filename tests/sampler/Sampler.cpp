@@ -16,6 +16,9 @@ TEST(Sampler, readsTheSystem) {
 
     const auto& LATEST = sampler.latest();
     EXPECT_FALSE(LATEST.processes.empty());
+    EXPECT_GE(LATEST.threads, LATEST.processes.size());
+    EXPECT_TRUE(LATEST.uptime);
+    EXPECT_GT(sampler.cpuInfo().threads, 0);
     EXPECT_FALSE(LATEST.cores.empty());
     ASSERT_TRUE(LATEST.memory);
 

@@ -13,16 +13,24 @@ static double fraction(uint64_t part, uint64_t whole) {
     return sc<double>(part) / sc<double>(whole);
 }
 
-CSampler::CSampler() : m_cpuHistory(HISTORY_LENGTH), m_memoryHistory(HISTORY_LENGTH), m_swapHistory(HISTORY_LENGTH) {
+CSampler::CSampler() : m_cpuInfo(Proc::readCpuInfo()), m_cpuHistory(HISTORY_LENGTH), m_memoryHistory(HISTORY_LENGTH), m_swapHistory(HISTORY_LENGTH) {
     ;
 }
 
 void CSampler::sample() {
     const auto CPU = Proc::readCpuStat();
 
+    auto       processes = Proc::readProcesses();
+
+    m_latest.threads = 0;
+    for (const auto& process : processes) {
+        m_latest.threads += process.threads;
+    }
+
     // what each process ran is compared to what all of the cores ran
-    m_latest.processes = m_processList.update(Proc::readProcesses(), CPU ? CPU->all.total : 0);
+    m_latest.processes = m_processList.update(std::move(processes), CPU ? CPU->all.total : 0);
     m_latest.apps      = m_appFinder.find();
+    m_latest.uptime    = Proc::readUptime();
 
     sampleCpu(CPU);
     sampleMemory();
@@ -31,6 +39,7 @@ void CSampler::sample() {
 }
 
 void CSampler::sampleCpu(const std::optional<Proc::SCpuStat>& cpu) {
+    m_latest.cpuSpeed = Proc::readCpuSpeed();
     m_latest.cores.assign(cpu ? cpu->cores.size() : 0, 0.0);
 
     // the first one has nothing to compare to, and cores can go offline
@@ -58,6 +67,10 @@ void CSampler::sampleMemory() {
 
 const SSample& CSampler::latest() const {
     return m_latest;
+}
+
+const Proc::SCpuInfo& CSampler::cpuInfo() const {
+    return m_cpuInfo;
 }
 
 const CHistory& CSampler::cpuHistory() const {

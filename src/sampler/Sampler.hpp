@@ -5,6 +5,7 @@
 #include "../apps/AppFinder.hpp"
 
 #include "../proc/Cpu.hpp"
+#include "../proc/CpuInfo.hpp"
 #include "../proc/MemInfo.hpp"
 #include "../proc/ProcessList.hpp"
 
@@ -25,6 +26,14 @@ struct SSample {
 
     // of the processes connected to the display
     std::unordered_set<int32_t> apps;
+
+    // in kHz, on average
+    std::optional<uint64_t> cpuSpeed;
+
+    // of all of the processes
+    size_t                threads = 0;
+
+    std::optional<double> uptime;
 };
 
 // reads the system when it's told to, and keeps some history of it
@@ -38,6 +47,9 @@ class CSampler {
     void           sample();
 
     const SSample& latest() const;
+
+    // what doesn't change, read once
+    const Proc::SCpuInfo& cpuInfo() const;
 
     // 0 - 1, of all of the cores together. Empty until there are two samples to compare
     const CHistory& cpuHistory() const;
@@ -55,6 +67,7 @@ class CSampler {
     void                          sampleMemory();
 
     SSample                       m_latest;
+    Proc::SCpuInfo                m_cpuInfo;
     CProcessList                  m_processList;
     CAppFinder                    m_appFinder;
     std::optional<Proc::SCpuStat> m_lastCpu;
