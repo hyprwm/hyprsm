@@ -16,6 +16,7 @@
 #include "../proc/Pressure.hpp"
 #include "../proc/Sensors.hpp"
 #include "../proc/ProcessList.hpp"
+#include "../proc/Zram.hpp"
 
 #include <chrono>
 #include <optional>
@@ -30,6 +31,9 @@ struct SSample {
     std::vector<double>           cores;
 
     std::optional<Proc::SMemInfo> memory;
+
+    // nothing without it
+    std::optional<Proc::SZram> zram;
 
     // of the processes connected to the display
     std::unordered_set<int32_t> apps;

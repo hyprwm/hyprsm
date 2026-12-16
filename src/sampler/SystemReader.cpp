@@ -99,6 +99,8 @@ void CSystemReader::sampleCpu(const std::optional<Proc::SCpuStat>& cpu) {
 
 void CSystemReader::sampleMemory() {
     m_latest.memory = Proc::readMemInfo();
+    m_latest.zram   = Proc::readZram();
+
     if (!m_latest.memory)
         return;
 

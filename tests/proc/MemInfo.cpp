@@ -20,6 +20,8 @@ constexpr std::string_view MEMINFO = "MemTotal:       16303428 kB\n"
                                      "Committed_AS:   23456789 kB\n"
                                      "SwapTotal:       4194300 kB\n"
                                      "SwapFree:        4000000 kB\n"
+                                     "Zswap:             25000 kB\n"
+                                     "Zswapped:         100000 kB\n"
                                      "HugePages_Total:       0\n"
                                      "Hugepagesize:       2048 kB\n";
 
@@ -40,6 +42,8 @@ TEST(MemInfo, everything) {
     EXPECT_EQ(RESULT->kernelUnreclaimable, (600000ULL + 55000 + 200000) * 1024);
     EXPECT_EQ(RESULT->committed, 23456789ULL * 1024);
     EXPECT_EQ(RESULT->commitLimit, 12345678ULL * 1024);
+    EXPECT_EQ(RESULT->zswapPool, 25000ULL * 1024);
+    EXPECT_EQ(RESULT->zswapStored, 100000ULL * 1024);
 }
 
 TEST(MemInfo, noSwap) {
@@ -48,6 +52,7 @@ TEST(MemInfo, noSwap) {
 
     EXPECT_EQ(RESULT->swapTotal, 0);
     EXPECT_EQ(RESULT->swapFree, 0);
+    EXPECT_EQ(RESULT->zswapStored, 0);
 }
 
 TEST(MemInfo, broken) {

@@ -28,6 +28,10 @@ namespace Proc {
 
         uint64_t swapTotal = 0;
         uint64_t swapFree  = 0;
+
+        // what zswap holds, compressed into its pool, before it's swapped
+        uint64_t zswapPool   = 0;
+        uint64_t zswapStored = 0;
     };
 
     // from the contents of /proc/meminfo

@@ -41,6 +41,8 @@ std::optional<Proc::SMemInfo> Proc::parseMemInfo(std::string_view meminfo) {
         .commitLimit         = fields["CommitLimit"],
         .swapTotal           = fields["SwapTotal"],
         .swapFree            = fields["SwapFree"],
+        .zswapPool           = fields["Zswap"],
+        .zswapStored         = fields["Zswapped"],
     };
 }
 
