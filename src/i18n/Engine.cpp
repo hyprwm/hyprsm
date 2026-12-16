@@ -93,6 +93,19 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_STATE_STOPPED, "Stopped");
     engine.registerEntry("en_US", TXT_KEY_STATE_IDLE, "Idle");
 
+    engine.registerEntry("en_US", TXT_KEY_DISK_TITLE, "Disk {name}");
+    engine.registerEntry("en_US", TXT_KEY_DISK_SSD, "SSD");
+    engine.registerEntry("en_US", TXT_KEY_DISK_HDD, "HDD");
+    engine.registerEntry("en_US", TXT_KEY_GRAPH_ACTIVE_TIME, "Active time");
+    engine.registerEntry("en_US", TXT_KEY_GRAPH_TRANSFER, "Transfer rate");
+    engine.registerEntry("en_US", TXT_KEY_STAT_RESPONSE_TIME, "Average response time");
+    engine.registerEntry("en_US", TXT_KEY_STAT_READ_SPEED, "Read speed");
+    engine.registerEntry("en_US", TXT_KEY_STAT_WRITE_SPEED, "Write speed");
+    engine.registerEntry("en_US", TXT_KEY_STAT_CAPACITY, "Capacity");
+    engine.registerEntry("en_US", TXT_KEY_STAT_TYPE, "Type");
+    engine.registerEntry("en_US", TXT_KEY_DISK_VOLUME, "{mount} ({type}): {free} free of {total}");
+    engine.registerEntry("en_US", TXT_KEY_MILLISECONDS, "{ms} ms");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -176,6 +189,19 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_STATE_STOPPED, "Zatrzymany");
     engine.registerEntry("pl_PL", TXT_KEY_STATE_IDLE, "Bezczynny");
 
+    engine.registerEntry("pl_PL", TXT_KEY_DISK_TITLE, "Dysk {name}");
+    engine.registerEntry("pl_PL", TXT_KEY_DISK_SSD, "SSD");
+    engine.registerEntry("pl_PL", TXT_KEY_DISK_HDD, "HDD");
+    engine.registerEntry("pl_PL", TXT_KEY_GRAPH_ACTIVE_TIME, "Czas aktywności");
+    engine.registerEntry("pl_PL", TXT_KEY_GRAPH_TRANSFER, "Szybkość transferu");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_RESPONSE_TIME, "Średni czas odpowiedzi");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_READ_SPEED, "Szybkość odczytu");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_WRITE_SPEED, "Szybkość zapisu");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_CAPACITY, "Pojemność");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_TYPE, "Typ");
+    engine.registerEntry("pl_PL", TXT_KEY_DISK_VOLUME, "{mount} ({type}): {free} wolne z {total}");
+    engine.registerEntry("pl_PL", TXT_KEY_MILLISECONDS, "{ms} ms");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -257,6 +283,19 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_STATE_ZOMBIE, "ゾンビ");
     engine.registerEntry("ja_JP", TXT_KEY_STATE_STOPPED, "停止");
     engine.registerEntry("ja_JP", TXT_KEY_STATE_IDLE, "アイドル");
+
+    engine.registerEntry("ja_JP", TXT_KEY_DISK_TITLE, "ディスク {name}");
+    engine.registerEntry("ja_JP", TXT_KEY_DISK_SSD, "SSD");
+    engine.registerEntry("ja_JP", TXT_KEY_DISK_HDD, "HDD");
+    engine.registerEntry("ja_JP", TXT_KEY_GRAPH_ACTIVE_TIME, "アクティブ時間");
+    engine.registerEntry("ja_JP", TXT_KEY_GRAPH_TRANSFER, "転送速度");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_RESPONSE_TIME, "平均応答時間");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_READ_SPEED, "読み取り速度");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_WRITE_SPEED, "書き込み速度");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_CAPACITY, "容量");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_TYPE, "種類");
+    engine.registerEntry("ja_JP", TXT_KEY_DISK_VOLUME, "{mount} ({type}): {total} 中 {free} 空き");
+    engine.registerEntry("ja_JP", TXT_KEY_MILLISECONDS, "{ms} ミリ秒");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

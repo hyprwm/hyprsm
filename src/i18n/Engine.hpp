@@ -91,6 +91,19 @@ namespace I18n {
         TXT_KEY_STATE_STOPPED,
         TXT_KEY_STATE_IDLE,
 
+        TXT_KEY_DISK_TITLE,
+        TXT_KEY_DISK_SSD,
+        TXT_KEY_DISK_HDD,
+        TXT_KEY_GRAPH_ACTIVE_TIME,
+        TXT_KEY_GRAPH_TRANSFER,
+        TXT_KEY_STAT_RESPONSE_TIME,
+        TXT_KEY_STAT_READ_SPEED,
+        TXT_KEY_STAT_WRITE_SPEED,
+        TXT_KEY_STAT_CAPACITY,
+        TXT_KEY_STAT_TYPE,
+        TXT_KEY_DISK_VOLUME,
+        TXT_KEY_MILLISECONDS,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };
