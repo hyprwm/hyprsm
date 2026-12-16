@@ -60,6 +60,11 @@ namespace I18n {
         TXT_KEY_STAT_KERNEL_UNRECLAIMABLE,
         TXT_KEY_STAT_FREE,
 
+        TXT_KEY_GRAPH_UTILIZATION,
+        TXT_KEY_GRAPH_MEMORY,
+        TXT_KEY_GRAPH_SWAP,
+        TXT_KEY_GRAPH_SECONDS,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

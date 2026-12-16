@@ -12,21 +12,23 @@
 
 using namespace Hyprtoolkit;
 
-constexpr double GRAPH_HEIGHT = 200;
+constexpr double GRAPH_HEIGHT    = 200;
+constexpr int    GRAPH_THICKNESS = 2;
 
 // e.g. "3.4 GiB of 16.0 GiB"
 static std::string usedOf(const Proc::SMemInfo& memory) {
     return I18n::localize(I18n::TXT_KEY_UTILIZATION_USED, {{"used", Info::readableSize(memory.swapTotal - memory.swapFree)}, {"total", Info::readableSize(memory.swapTotal)}});
 }
 
-CSwapView::CSwapView(SP<IBackend> backend) : m_backend(backend) {
-    m_layout = UI::detailsLayout();
-    m_total  = UI::detailsText(m_backend, true, CFontSize::HT_FONT_H3);
-    m_graph  = makeUnique<CGraph>(backend);
-    m_used   = UI::detailsText(m_backend);
+CSwapView::CSwapView(SP<IBackend> backend, const CSampler& sampler) : m_backend(backend) {
+    m_layout  = UI::detailsLayout();
+    m_total   = UI::detailsText(m_backend, true, CFontSize::HT_FONT_H3);
+    m_graph   = makeUnique<CGraph>(backend, GRAPH_THICKNESS, true);
+    m_maximum = UI::detailsText(m_backend, true, CFontSize::HT_FONT_SMALL);
+    m_used    = UI::detailsText(m_backend);
 
     m_layout->addChild(UI::detailsHeader(m_backend, title(), m_total));
-    m_layout->addChild(UI::graphBox(m_graph, GRAPH_HEIGHT));
+    m_layout->addChild(UI::markedGraph(m_backend, m_graph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_SWAP), m_maximum, sampler.swapHistory().length()));
     m_layout->addChild(m_used);
 }
 
@@ -60,6 +62,7 @@ void CSwapView::update(const CSampler& sampler) {
         return;
 
     m_total->setText(Info::readableSize(MEMORY->swapTotal));
+    m_maximum->setText(Info::readableSize(MEMORY->swapTotal));
     m_graph->setHistory(sampler.swapHistory());
     m_used->setText(usedOf(*MEMORY));
 }

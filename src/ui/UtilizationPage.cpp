@@ -46,8 +46,8 @@ CUtilizationPage::CUtilizationPage(SP<IBackend> backend, WP<CSampler> sampler) :
     m_layout->addChild(SCROLL);
 
     add(backend, makeUnique<CCpuView>(backend, *sampler));
-    add(backend, makeUnique<CMemoryView>(backend));
-    add(backend, makeUnique<CSwapView>(backend));
+    add(backend, makeUnique<CMemoryView>(backend, *sampler));
+    add(backend, makeUnique<CSwapView>(backend, *sampler));
     select(0);
 
     m_sampledListener = sampler->m_events.sampled.listen([this] { update(); });

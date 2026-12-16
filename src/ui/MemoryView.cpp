@@ -18,8 +18,9 @@
 
 using namespace Hyprtoolkit;
 
-constexpr double GRAPH_HEIGHT = 200;
-constexpr size_t STAT_COLUMNS = 4;
+constexpr double GRAPH_HEIGHT    = 200;
+constexpr int    GRAPH_THICKNESS = 2;
+constexpr size_t STAT_COLUMNS    = 4;
 
 // of the accent, for what can be dropped
 constexpr float CACHED_ALPHA = 0.45F;
@@ -60,12 +61,13 @@ UI::SMemoryComposition UI::memoryComposition(const Proc::SMemInfo& memory) {
     };
 }
 
-CMemoryView::CMemoryView(SP<IBackend> backend) : m_backend(backend) {
+CMemoryView::CMemoryView(SP<IBackend> backend, const CSampler& sampler) : m_backend(backend) {
     const auto WEAK = m_backend;
 
-    m_layout = UI::detailsLayout();
-    m_total  = UI::detailsText(m_backend, true, CFontSize::HT_FONT_H3);
-    m_graph  = makeUnique<CGraph>(backend);
+    m_layout  = UI::detailsLayout();
+    m_total   = UI::detailsText(m_backend, true, CFontSize::HT_FONT_H3);
+    m_graph   = makeUnique<CGraph>(backend, GRAPH_THICKNESS, true);
+    m_maximum = UI::detailsText(m_backend, true, CFontSize::HT_FONT_SMALL);
 
     m_composition = makeUnique<CCompositionBar>(backend,
                                                 std::vector<CCompositionBar::SPart>{
@@ -106,7 +108,7 @@ CMemoryView::CMemoryView(SP<IBackend> backend) : m_backend(backend) {
                                  STAT_COLUMNS);
 
     m_layout->addChild(UI::detailsHeader(m_backend, title(), m_total));
-    m_layout->addChild(UI::graphBox(m_graph, GRAPH_HEIGHT));
+    m_layout->addChild(UI::markedGraph(m_backend, m_graph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_MEMORY), m_maximum, sampler.memoryHistory().length()));
     m_layout->addChild(m_composition->element());
     m_layout->addChild(m_stats->element());
 }
@@ -146,6 +148,7 @@ void CMemoryView::update(const CSampler& sampler) {
     const auto COMPOSITION = UI::memoryComposition(*MEMORY);
 
     m_total->setText(Info::readableSize(MEMORY->total));
+    m_maximum->setText(Info::readableSize(MEMORY->total));
     m_graph->setHistory(sampler.memoryHistory());
 
     m_composition->set({

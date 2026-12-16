@@ -18,10 +18,11 @@
 
 using namespace Hyprtoolkit;
 
-constexpr double GRAPH_HEIGHT = 200;
-constexpr size_t GAP          = 8;
-constexpr double CORE_HEIGHT  = 20;
-constexpr double BAR_HEIGHT   = 8;
+constexpr double GRAPH_HEIGHT    = 200;
+constexpr int    GRAPH_THICKNESS = 2;
+constexpr size_t GAP             = 8;
+constexpr double CORE_HEIGHT     = 20;
+constexpr double BAR_HEIGHT      = 8;
 
 constexpr size_t CORE_COLUMNS     = 4;
 constexpr double CORE_GAP         = 24;
@@ -81,7 +82,7 @@ static double current(const CHistory& history) {
 
 CCpuView::CCpuView(SP<IBackend> backend, const CSampler& sampler) : m_backend(backend) {
     m_layout   = UI::detailsLayout();
-    m_graph    = makeUnique<CGraph>(backend);
+    m_graph    = makeUnique<CGraph>(backend, GRAPH_THICKNESS, true);
     m_coreGrid = CColumnLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_AUTO, {1, 1}})->commence();
 
     const auto NAME = UI::detailsText(m_backend, true, CFontSize::HT_FONT_H3);
@@ -100,7 +101,10 @@ CCpuView::CCpuView(SP<IBackend> backend, const CSampler& sampler) : m_backend(ba
     }
 
     m_layout->addChild(UI::detailsHeader(m_backend, title(), NAME));
-    m_layout->addChild(UI::graphBox(m_graph, GRAPH_HEIGHT));
+    const auto MAXIMUM = UI::detailsText(m_backend, true, CFontSize::HT_FONT_SMALL);
+    MAXIMUM->setText(Info::readablePercent(1));
+
+    m_layout->addChild(UI::markedGraph(m_backend, m_graph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_UTILIZATION), MAXIMUM, sampler.cpuHistory().length()));
     m_layout->addChild(m_stats->element());
     m_layout->addChild(m_coreGrid);
 }

@@ -24,8 +24,9 @@ namespace UI {
     // a big title, with something on the other side of it
     SP<Hyprtoolkit::IElement> detailsHeader(const WP<Hyprtoolkit::IBackend>& backend, std::string&& title, SP<Hyprtoolkit::IElement> other);
 
-    // a graph is as big as what it's in
-    SP<Hyprtoolkit::IElement> graphBox(const UP<CGraph>& graph, double height);
+    // like on a chart: what it's of and its maximum over it, and the time it spans under it
+    SP<Hyprtoolkit::IElement> markedGraph(const WP<Hyprtoolkit::IBackend>& backend, const UP<CGraph>& graph, double height, std::string&& title, SP<Hyprtoolkit::IElement> maximum,
+                                          size_t seconds);
 
     // the details, one under the other
     SP<Hyprtoolkit::CColumnLayoutElement> detailsLayout();

@@ -33,7 +33,7 @@ namespace UI {
 // how full the memory is, and with what
 class CMemoryView : public IUtilizationView {
   public:
-    CMemoryView(SP<Hyprtoolkit::IBackend> backend);
+    CMemoryView(SP<Hyprtoolkit::IBackend> backend, const CSampler& sampler);
     virtual ~CMemoryView();
 
     CMemoryView(const CMemoryView&) = delete;
@@ -52,6 +52,7 @@ class CMemoryView : public IUtilizationView {
 
     SP<Hyprtoolkit::CTextElement>         m_total;
     UP<CGraph>                            m_graph;
+    SP<Hyprtoolkit::CTextElement>         m_maximum;
     UP<CCompositionBar>                   m_composition;
     UP<CStats>                            m_stats;
 };

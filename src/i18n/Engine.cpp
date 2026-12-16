@@ -62,6 +62,11 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_STAT_KERNEL_UNRECLAIMABLE, "Kernel, unreclaimable");
     engine.registerEntry("en_US", TXT_KEY_STAT_FREE, "Free");
 
+    engine.registerEntry("en_US", TXT_KEY_GRAPH_UTILIZATION, "% Utilization");
+    engine.registerEntry("en_US", TXT_KEY_GRAPH_MEMORY, "Memory usage");
+    engine.registerEntry("en_US", TXT_KEY_GRAPH_SWAP, "Swap usage");
+    engine.registerEntry("en_US", TXT_KEY_GRAPH_SECONDS, "{seconds} seconds");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -114,6 +119,11 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_STAT_KERNEL_UNRECLAIMABLE, "Jądro, nie do odzyskania");
     engine.registerEntry("pl_PL", TXT_KEY_STAT_FREE, "Wolna");
 
+    engine.registerEntry("pl_PL", TXT_KEY_GRAPH_UTILIZATION, "% wykorzystania");
+    engine.registerEntry("pl_PL", TXT_KEY_GRAPH_MEMORY, "Użycie pamięci");
+    engine.registerEntry("pl_PL", TXT_KEY_GRAPH_SWAP, "Użycie pamięci wymiany");
+    engine.registerEntry("pl_PL", TXT_KEY_GRAPH_SECONDS, "{seconds} sekund");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -164,6 +174,11 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_STAT_KERNEL_RECLAIMABLE, "カーネル（回収可能）");
     engine.registerEntry("ja_JP", TXT_KEY_STAT_KERNEL_UNRECLAIMABLE, "カーネル（回収不可）");
     engine.registerEntry("ja_JP", TXT_KEY_STAT_FREE, "空き");
+
+    engine.registerEntry("ja_JP", TXT_KEY_GRAPH_UTILIZATION, "使用率 (%)");
+    engine.registerEntry("ja_JP", TXT_KEY_GRAPH_MEMORY, "メモリ使用量");
+    engine.registerEntry("ja_JP", TXT_KEY_GRAPH_SWAP, "スワップ使用量");
+    engine.registerEntry("ja_JP", TXT_KEY_GRAPH_SECONDS, "{seconds} 秒");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

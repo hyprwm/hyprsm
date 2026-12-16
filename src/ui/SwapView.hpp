@@ -13,7 +13,7 @@ class CGraph;
 // how full the swap is
 class CSwapView : public IUtilizationView {
   public:
-    CSwapView(SP<Hyprtoolkit::IBackend> backend);
+    CSwapView(SP<Hyprtoolkit::IBackend> backend, const CSampler& sampler);
     virtual ~CSwapView();
 
     CSwapView(const CSwapView&) = delete;
@@ -32,5 +32,6 @@ class CSwapView : public IUtilizationView {
 
     SP<Hyprtoolkit::CTextElement>         m_total;
     UP<CGraph>                            m_graph;
+    SP<Hyprtoolkit::CTextElement>         m_maximum;
     SP<Hyprtoolkit::CTextElement>         m_used;
 };
