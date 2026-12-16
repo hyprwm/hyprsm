@@ -42,7 +42,8 @@ static std::string_view unwrapped(std::string_view name) {
 }
 
 std::string Proc::processName(std::string_view comm, std::string_view cmdline) {
-    const auto ARGV0     = cmdline.substr(0, cmdline.find('\0'));
+    // some, e.g. electron, put all of their arguments in argv[0]
+    const auto ARGV0     = cmdline.substr(0, cmdline.find_first_of(std::string_view{"\0 ", 2}));
     const auto SLASH     = ARGV0.rfind('/');
     const auto CANDIDATE = SLASH == std::string_view::npos ? ARGV0 : ARGV0.substr(SLASH + 1);
 

@@ -80,6 +80,9 @@ TEST(Process, cutNames) {
 
     // kernel threads
     EXPECT_EQ(processName("kworker/u132:16", ""), "kworker/u132:16");
+
+    // all of the arguments in argv[0]
+    EXPECT_EQ(processName("tutanota-deskto", "/opt/tutanota-desktop --enable-features=UseOzonePlatform --ozone-platform=wayland"), "tutanota-desktop");
 }
 
 TEST(Process, nixWrappers) {
