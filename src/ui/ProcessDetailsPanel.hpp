@@ -30,8 +30,6 @@ namespace UI {
     // e.g. "Flatpak (org.mozilla.firefox)"
     std::string containerName(const Proc::SContainer& container);
 
-    // every panel is as tall, so the list knows where everything is without laying it out
-    constexpr double PROCESS_DETAILS_HEIGHT = 414;
 }
 
 // all that's known about a process, under its row
@@ -51,6 +49,9 @@ class CProcessDetailsPanel {
     // in the list it's absolutely positioned in
     void setPosition(double y);
 
+    // known without laying it out, so the list knows where everything is
+    double height() const;
+
   private:
     void                                         setLine(size_t index, std::string&& text);
 
@@ -60,4 +61,5 @@ class CProcessDetailsPanel {
     std::array<SP<Hyprtoolkit::CTextElement>, 5> m_lines;
     std::array<std::string, 5>                   m_shownLines;
     std::optional<double>                        m_y;
+    double                                       m_height = 0;
 };

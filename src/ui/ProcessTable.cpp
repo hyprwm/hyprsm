@@ -273,7 +273,7 @@ void CProcessTable::revealDetails() {
         return;
 
     // with the row they're of, right above them
-    m_scroll->ensureVisible(Hyprutils::Math::CBox{0.0, DETAILS->y - UI::PROCESS_ROW_HEIGHT, 1.0, UI::PROCESS_ROW_HEIGHT + UI::PROCESS_DETAILS_HEIGHT});
+    m_scroll->ensureVisible(Hyprutils::Math::CBox{0.0, DETAILS->y - UI::PROCESS_ROW_HEIGHT, 1.0, UI::PROCESS_ROW_HEIGHT + m_detailsPanel->height()});
 }
 
 void CProcessTable::closeDetails() {
@@ -457,7 +457,7 @@ void CProcessTable::show() {
 
     for (auto& entry : m_entries) {
         entry.y = y;
-        y += entry.details ? UI::PROCESS_DETAILS_HEIGHT : UI::PROCESS_ROW_HEIGHT;
+        y += entry.details ? m_detailsPanel->height() : UI::PROCESS_ROW_HEIGHT;
 
         if (!entry.details)
             entry.striped = rows++ % 2 == 1;

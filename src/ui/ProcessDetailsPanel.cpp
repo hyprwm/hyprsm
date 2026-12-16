@@ -22,6 +22,9 @@ constexpr size_t GAP          = 12;
 constexpr size_t LINE_GAP     = 4;
 constexpr float  PADDING      = 12;
 
+// of what's always there, the rest is added to it
+constexpr double BASE_HEIGHT = 414;
+
 // in characters, a command line can be very long
 constexpr size_t MAX_LINE_LENGTH = 160;
 
@@ -105,9 +108,10 @@ CProcessDetailsPanel::CProcessDetailsPanel(SP<IBackend> backend) {
     m_background = CRectangleBuilder::begin()
                        ->color([WEAK] { return WEAK->getPalette()->m_colors.background; })
                        ->rounding(backend->getPalette()->m_vars.smallRounding)
-                       ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, UI::PROCESS_DETAILS_HEIGHT}})
+                       ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, BASE_HEIGHT}})
                        ->commence();
     m_background->setPositionMode(IElement::HT_POSITION_ABSOLUTE);
+    m_height = BASE_HEIGHT;
 
     const auto LAYOUT =
         CColumnLayoutBuilder::begin()->gap(GAP)->align(HT_LAYOUT_ALIGN_START)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
@@ -183,6 +187,10 @@ void CProcessDetailsPanel::update(const Proc::SProcessDetails& details, std::opt
     setLine(LINE_DIRECTORY, I18n::localize(I18n::TXT_KEY_DETAILS_DIRECTORY, {{"path", orUnknown(details.workingDirectory)}}));
     setLine(LINE_UNIT, I18n::localize(I18n::TXT_KEY_DETAILS_UNIT, {{"unit", orUnknown(details.unit)}}));
     setLine(LINE_CONTAINER, I18n::localize(I18n::TXT_KEY_DETAILS_CONTAINER, {{"container", details.container ? UI::containerName(*details.container) : std::string{UNKNOWN}}}));
+}
+
+double CProcessDetailsPanel::height() const {
+    return m_height;
 }
 
 void CProcessDetailsPanel::setPosition(double y) {
