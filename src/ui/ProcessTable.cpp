@@ -1,15 +1,17 @@
 #include "ProcessTable.hpp"
 #include "AppIcons.hpp"
 #include "ProcessColumns.hpp"
+#include "ProcessDetailsPanel.hpp"
 #include "ProcessRow.hpp"
 
 #include "../i18n/Engine.hpp"
+#include "../proc/CpuInfo.hpp"
+#include "../proc/ProcessDetails.hpp"
 #include "../proc/Signal.hpp"
 
 #include <algorithm>
 #include <format>
 #include <iterator>
-#include <cmath>
 #include <utility>
 
 #include <hyprtoolkit/core/Backend.hpp>
@@ -145,6 +147,9 @@ void CProcessTable::updateHeader() {
 std::string CProcessTable::key(const SEntry& entry) const {
     const auto& GROUP = m_groups[entry.group];
 
+    if (entry.details && entry.process)
+        return std::format("d:{}", GROUP.processes[*entry.process].pid);
+
     if (entry.process)
         return std::format("p:{}", GROUP.processes[*entry.process].pid);
 
@@ -156,6 +161,33 @@ void CProcessTable::toggle(const std::string& groupKey) {
         m_expanded.emplace(groupKey);
 
     show();
+}
+
+void CProcessTable::toggleDetails(int32_t pid) {
+    if (m_detailsPid == pid) {
+        m_detailsPid.reset();
+        m_detailsPanel.reset();
+    } else {
+        m_detailsPid = pid;
+        m_detailsPanel.reset();
+        updateDetails();
+    }
+
+    show();
+}
+
+void CProcessTable::updateDetails() {
+    if (!m_detailsPid)
+        return;
+
+    const auto DETAILS = Proc::readProcessDetails(*m_detailsPid);
+    if (!DETAILS)
+        return;
+
+    if (!m_detailsPanel)
+        m_detailsPanel = makeUnique<CProcessDetailsPanel>(m_backend.lock());
+
+    m_detailsPanel->update(*DETAILS, Proc::readUptime());
 }
 
 void CProcessTable::openMenu(const std::string& key) {
@@ -201,6 +233,8 @@ void CProcessTable::setGroups(std::vector<Apps::SProcessGroup>&& groups) {
     }
 
     m_groups = std::move(groups);
+
+    updateDetails();
     show();
 }
 
@@ -209,11 +243,19 @@ void CProcessTable::show() {
 
     m_entries.clear();
 
+    // a process, and its details if they're open
+    const auto addProcess = [this](size_t group, size_t process) {
+        m_entries.emplace_back(SEntry{.group = group, .process = process});
+
+        if (m_detailsPid == m_groups[group].processes[process].pid && m_detailsPanel)
+            m_entries.emplace_back(SEntry{.group = group, .process = process, .details = true});
+    };
+
     for (size_t i = 0; i < m_groups.size(); ++i) {
         const auto& GROUP = m_groups[i];
 
         if (GROUP.processes.size() == 1) {
-            m_entries.emplace_back(SEntry{.group = i, .process = 0});
+            addProcess(i, 0);
             continue;
         }
 
@@ -223,8 +265,30 @@ void CProcessTable::show() {
             continue;
 
         for (size_t process = 0; process < GROUP.processes.size(); ++process) {
-            m_entries.emplace_back(SEntry{.group = i, .process = process});
+            addProcess(i, process);
         }
+    }
+
+    // the one the details are of is gone, or collapsed
+    if (m_detailsPanel && std::ranges::none_of(m_entries, &SEntry::details)) {
+        if (m_detailsLaidOut)
+            m_content->removeChild(m_detailsPanel->element());
+
+        m_detailsPid.reset();
+        m_detailsPanel.reset();
+        m_detailsLaidOut = false;
+    }
+
+    // where they are, only rows are striped
+    double y    = 0;
+    size_t rows = 0;
+
+    for (auto& entry : m_entries) {
+        entry.y = y;
+        y += entry.details ? UI::PROCESS_DETAILS_HEIGHT : UI::PROCESS_ROW_HEIGHT;
+
+        if (!entry.details)
+            entry.striped = rows++ % 2 == 1;
     }
 
     // the rows of what isn't shown anymore go with it
@@ -243,32 +307,51 @@ void CProcessTable::show() {
         return true;
     });
 
-    m_content->rebuild()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, sc<double>(m_entries.size()) * UI::PROCESS_ROW_HEIGHT}})->commence();
+    m_content->rebuild()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, y}})->commence();
 
     layoutRows();
 }
 
 void CProcessTable::layoutRows() {
-    const auto                      SCROLL = m_scroll->getCurrentScroll().y;
-    const auto                      FIRST  = std::min(m_entries.size(), sc<size_t>(std::max(0.0, std::floor(SCROLL / UI::PROCESS_ROW_HEIGHT))));
-    const auto                      LAST   = std::min(m_entries.size(), sc<size_t>(std::ceil((SCROLL + m_scroll->size().y) / UI::PROCESS_ROW_HEIGHT)) + 1);
+    const auto TOP    = m_scroll->getCurrentScroll().y;
+    const auto BOTTOM = TOP + m_scroll->size().y;
+
+    // the first one that ends below the top
+    auto first = std::ranges::upper_bound(m_entries, TOP, {}, &SEntry::y);
+    if (first != m_entries.begin())
+        --first;
 
     std::unordered_set<std::string> laidOut;
+    bool                            detailsLaidOut = false;
 
-    for (size_t i = FIRST; i < LAST; ++i) {
-        const auto& ENTRY = m_entries[i];
+    for (auto it = first; it != m_entries.end() && it->y < BOTTOM; ++it) {
+        const auto& ENTRY = *it;
         const auto& GROUP = m_groups[ENTRY.group];
-        const auto  KEY   = key(ENTRY);
 
-        auto&       row = m_rows[KEY];
+        if (ENTRY.details) {
+            m_detailsPanel->setPosition(ENTRY.y);
+
+            if (!m_detailsLaidOut)
+                m_content->addChild(m_detailsPanel->element());
+
+            detailsLaidOut = true;
+            continue;
+        }
+
+        const auto KEY = key(ENTRY);
+
+        auto&      row = m_rows[KEY];
         if (!row) {
             const auto GROUP_KEY = "g:" + GROUP.key;
-            const auto IS_GROUP  = !ENTRY.process;
+            const auto PID       = ENTRY.process ? std::optional{GROUP.processes[*ENTRY.process].pid} : std::nullopt;
 
+            // a group opens, a process shows what it's doing
             row = makeUnique<CProcessRow>(
                 m_backend.lock(), m_icons != nullptr,
-                [this, GROUP_KEY, IS_GROUP] {
-                    if (IS_GROUP)
+                [this, GROUP_KEY, PID] {
+                    if (PID)
+                        toggleDetails(*PID);
+                    else
                         toggle(GROUP_KEY);
                 },
                 [this, KEY] { openMenu(KEY); });
@@ -284,7 +367,7 @@ void CProcessTable::layoutRows() {
         if (m_icons)
             row->setIcon(ENTRY.process && GROUP.processes.size() > 1 ? nullptr : m_icons->icon(GROUP.summary.name));
 
-        row->setIndex(i);
+        row->setPlace(ENTRY.y, ENTRY.striped);
 
         if (!m_laidOut.contains(KEY))
             m_content->addChild(row->element());
@@ -298,5 +381,9 @@ void CProcessTable::layoutRows() {
             m_content->removeChild(m_rows[KEY]->element());
     }
 
-    m_laidOut = std::move(laidOut);
+    if (m_detailsLaidOut && !detailsLaidOut)
+        m_content->removeChild(m_detailsPanel->element());
+
+    m_laidOut        = std::move(laidOut);
+    m_detailsLaidOut = detailsLaidOut;
 }

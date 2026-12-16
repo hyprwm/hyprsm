@@ -44,8 +44,8 @@ class CProcessRow {
     // nothing for none
     void setIcon(SP<SAppIcon> icon);
 
-    // where it is in the list it's absolutely positioned in
-    void setIndex(size_t index);
+    // where it is in the list it's absolutely positioned in, every other one is striped
+    void setPlace(double y, bool striped);
 
   private:
     void                                                                show(const Proc::SProcessUsage& process, const std::string& user);
@@ -67,6 +67,7 @@ class CProcessRow {
     std::array<std::string, UI::PROCESS_COLUMN_COUNT> m_shown;
     std::string                                       m_shownLead;
 
-    std::optional<size_t>                             m_index;
+    std::optional<double>                             m_y;
+    bool                                              m_striped = false;
     bool                                              m_hovered = false;
 };

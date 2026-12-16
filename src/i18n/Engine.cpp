@@ -67,6 +67,32 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_GRAPH_SWAP, "Swap usage");
     engine.registerEntry("en_US", TXT_KEY_GRAPH_SECONDS, "{seconds} seconds");
 
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_STATE, "State");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_RUNNING_FOR, "Running for");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_CPU_TIME, "CPU time");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_PRIORITY, "Priority");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_NICE, "Nice");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_POLICY, "Scheduling");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_PARENT, "Parent");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_PRIVATE_MEMORY, "Private memory");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_FILE_MEMORY, "File memory");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_VIRTUAL_MEMORY, "Virtual memory");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_PEAK_MEMORY, "Peak memory");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_READ, "Read");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_WRITTEN, "Written");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_OPEN_FILES, "Open files");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_OOM_SCORE, "OOM score");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_SWITCHES, "Context switches");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_COMMAND, "Command: {command}");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_EXECUTABLE, "Executable: {path}");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_DIRECTORY, "Working directory: {path}");
+    engine.registerEntry("en_US", TXT_KEY_STATE_RUNNING, "Running");
+    engine.registerEntry("en_US", TXT_KEY_STATE_SLEEPING, "Sleeping");
+    engine.registerEntry("en_US", TXT_KEY_STATE_WAITING, "Waiting");
+    engine.registerEntry("en_US", TXT_KEY_STATE_ZOMBIE, "Zombie");
+    engine.registerEntry("en_US", TXT_KEY_STATE_STOPPED, "Stopped");
+    engine.registerEntry("en_US", TXT_KEY_STATE_IDLE, "Idle");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -124,6 +150,32 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_GRAPH_SWAP, "Użycie pamięci wymiany");
     engine.registerEntry("pl_PL", TXT_KEY_GRAPH_SECONDS, "{seconds} sekund");
 
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_STATE, "Stan");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_RUNNING_FOR, "Działa od");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_CPU_TIME, "Czas procesora");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_PRIORITY, "Priorytet");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_NICE, "Nice");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_POLICY, "Szeregowanie");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_PARENT, "Rodzic");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_PRIVATE_MEMORY, "Pamięć prywatna");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_FILE_MEMORY, "Pamięć plików");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_VIRTUAL_MEMORY, "Pamięć wirtualna");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_PEAK_MEMORY, "Szczytowa pamięć");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_READ, "Odczytano");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_WRITTEN, "Zapisano");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_OPEN_FILES, "Otwarte pliki");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_OOM_SCORE, "Wynik OOM");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_SWITCHES, "Przełączenia kontekstu");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_COMMAND, "Polecenie: {command}");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_EXECUTABLE, "Plik wykonywalny: {path}");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_DIRECTORY, "Katalog roboczy: {path}");
+    engine.registerEntry("pl_PL", TXT_KEY_STATE_RUNNING, "Działa");
+    engine.registerEntry("pl_PL", TXT_KEY_STATE_SLEEPING, "Uśpiony");
+    engine.registerEntry("pl_PL", TXT_KEY_STATE_WAITING, "Czeka");
+    engine.registerEntry("pl_PL", TXT_KEY_STATE_ZOMBIE, "Zombie");
+    engine.registerEntry("pl_PL", TXT_KEY_STATE_STOPPED, "Zatrzymany");
+    engine.registerEntry("pl_PL", TXT_KEY_STATE_IDLE, "Bezczynny");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -179,6 +231,32 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_GRAPH_MEMORY, "メモリ使用量");
     engine.registerEntry("ja_JP", TXT_KEY_GRAPH_SWAP, "スワップ使用量");
     engine.registerEntry("ja_JP", TXT_KEY_GRAPH_SECONDS, "{seconds} 秒");
+
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_STATE, "状態");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_RUNNING_FOR, "実行時間");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_CPU_TIME, "CPU 時間");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_PRIORITY, "優先度");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_NICE, "nice 値");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_POLICY, "スケジューリング");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_PARENT, "親プロセス");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_PRIVATE_MEMORY, "プライベートメモリ");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_FILE_MEMORY, "ファイルメモリ");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_VIRTUAL_MEMORY, "仮想メモリ");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_PEAK_MEMORY, "ピークメモリ");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_READ, "読み取り");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_WRITTEN, "書き込み");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_OPEN_FILES, "開いているファイル");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_OOM_SCORE, "OOM スコア");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_SWITCHES, "コンテキストスイッチ");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_COMMAND, "コマンド: {command}");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_EXECUTABLE, "実行ファイル: {path}");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_DIRECTORY, "作業ディレクトリ: {path}");
+    engine.registerEntry("ja_JP", TXT_KEY_STATE_RUNNING, "実行中");
+    engine.registerEntry("ja_JP", TXT_KEY_STATE_SLEEPING, "スリープ");
+    engine.registerEntry("ja_JP", TXT_KEY_STATE_WAITING, "待機中");
+    engine.registerEntry("ja_JP", TXT_KEY_STATE_ZOMBIE, "ゾンビ");
+    engine.registerEntry("ja_JP", TXT_KEY_STATE_STOPPED, "停止");
+    engine.registerEntry("ja_JP", TXT_KEY_STATE_IDLE, "アイドル");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

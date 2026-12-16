@@ -45,20 +45,19 @@ static SP<CTextElement> text(const WP<IBackend>& backend) {
 CProcessRow::CProcessRow(SP<IBackend> backend, bool withIcon, std::function<void()> onClick, std::function<void()> onMenu) {
     const auto WEAK = WP<IBackend>{backend};
 
-    m_background =
-        CRectangleBuilder::begin()
-            ->color([this, WEAK] -> CHyprColor {
-                const auto& COLORS = WEAK->getPalette()->m_colors;
+    m_background = CRectangleBuilder::begin()
+                       ->color([this, WEAK] -> CHyprColor {
+                           const auto& COLORS = WEAK->getPalette()->m_colors;
 
-                // every other one is a bit different, so they're easier to follow
-                if (m_hovered)
-                    return COLORS.alternateBase;
+                           // every other one is a bit different, so they're easier to follow
+                           if (m_hovered)
+                               return COLORS.alternateBase;
 
-                return m_index.value_or(0) % 2 == 1 ? CHyprColor{sc<float>(COLORS.text.r), sc<float>(COLORS.text.g), sc<float>(COLORS.text.b), STRIPE} : CHyprColor{0, 0, 0, 0};
-            })
-            ->rounding(backend->getPalette()->m_vars.smallRounding)
-            ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, UI::PROCESS_ROW_HEIGHT}})
-            ->commence();
+                           return m_striped ? CHyprColor{sc<float>(COLORS.text.r), sc<float>(COLORS.text.g), sc<float>(COLORS.text.b), STRIPE} : CHyprColor{0, 0, 0, 0};
+                       })
+                       ->rounding(backend->getPalette()->m_vars.smallRounding)
+                       ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, UI::PROCESS_ROW_HEIGHT}})
+                       ->commence();
 
     const auto LAYOUT = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
     LAYOUT->setMargin(PADDING);
@@ -175,18 +174,18 @@ void CProcessRow::setIcon(SP<SAppIcon> icon) {
     m_iconSlot->addChild(builder->commence());
 }
 
-void CProcessRow::setIndex(size_t index) {
+void CProcessRow::setPlace(double y, bool striped) {
     // every move is another layout
-    if (m_index == index)
+    if (m_y != y) {
+        m_y = y;
+        m_background->setAbsolutePosition({0.0, y});
+    }
+
+    if (m_striped == striped)
         return;
 
-    const auto STRIPED = m_index.value_or(0) % 2 != index % 2;
-
-    m_index = index;
-    m_background->setAbsolutePosition({0.0, sc<double>(index) * UI::PROCESS_ROW_HEIGHT});
-
-    if (STRIPED)
-        m_background->refreshColors();
+    m_striped = striped;
+    m_background->refreshColors();
 }
 
 void CProcessRow::setText(const SP<CTextElement>& element, std::string& shown, std::string&& text) {

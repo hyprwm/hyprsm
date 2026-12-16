@@ -27,6 +27,7 @@ namespace Hyprtoolkit {
 }
 
 class CAppIcons;
+class CProcessDetailsPanel;
 class CProcessRow;
 
 // groups of processes under a header that sorts them, that can be expanded into their processes. Only the rows that can be seen are laid out, there can be a lot of them
@@ -45,10 +46,15 @@ class CProcessTable {
     void setGroups(std::vector<Apps::SProcessGroup>&& groups);
 
   private:
-    // a row in the list: a group, or a process. One that's alone isn't shown as a group
+    // in the list: a group, a process, or a process' details. One that's alone isn't shown as a group
     struct SEntry {
         size_t                group = 0;
         std::optional<size_t> process;
+        bool                  details = false;
+
+        // where it is, and whether it's every other row
+        double y       = 0;
+        bool   striped = false;
     };
 
     SP<Hyprtoolkit::IElement> header();
@@ -61,6 +67,10 @@ class CProcessTable {
     std::string key(const SEntry& entry) const;
 
     void        toggle(const std::string& groupKey);
+
+    // only one is open at a time
+    void toggleDetails(int32_t pid);
+    void updateDetails();
 
     // to end it, or all of the processes in it, on the cursor
     void openMenu(const std::string& key);
@@ -96,6 +106,11 @@ class CProcessTable {
 
     // of the scroll area, the rows are laid out again when it changes
     double m_viewportHeight = 0;
+
+    // of a process, under it
+    std::optional<int32_t>   m_detailsPid;
+    UP<CProcessDetailsPanel> m_detailsPanel;
+    bool                     m_detailsLaidOut = false;
 
     // what came while the menu was open
     std::optional<std::vector<Apps::SProcessGroup>> m_pending;
