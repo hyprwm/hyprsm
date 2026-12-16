@@ -8,10 +8,13 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+
+#include <hyprutils/signal/Listener.hpp>
 
 namespace Hyprtoolkit {
     class CContextMenu;
@@ -37,7 +40,8 @@ class CProcessTable {
 
     SP<Hyprtoolkit::IElement> element() const;
 
-    void                      setProcesses(std::vector<Proc::SProcessUsage>&& processes);
+    // held back while its menu is open, so nothing moves
+    void setProcesses(std::vector<Proc::SProcessUsage>&& processes);
 
   private:
     SP<Hyprtoolkit::IElement> header();
@@ -76,5 +80,10 @@ class CProcessTable {
     // of the scroll area, the rows are laid out again when it changes
     double m_viewportHeight = 0;
 
-    CUsers m_users;
+    // what came while the menu was open
+    std::optional<std::vector<Proc::SProcessUsage>> m_pending;
+
+    CUsers                                          m_users;
+
+    Hyprutils::Signal::CHyprSignalListener          m_menuClosedListener;
 };

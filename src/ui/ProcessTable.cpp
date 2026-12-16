@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #include <hyprtoolkit/core/Backend.hpp>
 #include <hyprtoolkit/element/ColumnLayout.hpp>
@@ -61,6 +62,14 @@ CProcessTable::CProcessTable(SP<IBackend> backend, WP<IWindow> window) : m_backe
 
     m_content = CNullBuilder::begin()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1, 0}})->commence();
     m_menu    = CContextMenuBuilder::begin()->commence();
+
+    // not from the menu's own handler
+    m_menuClosedListener = m_menu->m_events.closed.listen([this] {
+        m_backend->addIdle([this] {
+            if (m_pending)
+                setProcesses(*std::exchange(m_pending, std::nullopt));
+        });
+    });
 
     m_scroll->addChild(m_content);
     LAYOUT->addChild(header());
@@ -130,6 +139,12 @@ void CProcessTable::openMenu(int32_t pid, const std::string& name) {
 }
 
 void CProcessTable::setProcesses(std::vector<Proc::SProcessUsage>&& processes) {
+    // what the menu is for would move away from under it
+    if (m_menu->isOpen()) {
+        m_pending = std::move(processes);
+        return;
+    }
+
     m_processes = std::move(processes);
 
     // the rows of the gone ones go with them
