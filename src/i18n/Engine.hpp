@@ -167,6 +167,9 @@ namespace I18n {
         TXT_KEY_COLUMN_SWAP,
         TXT_KEY_MENU_COLUMN,
 
+        TXT_KEY_DETAILS_UNIT,
+        TXT_KEY_DETAILS_CONTAINER,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

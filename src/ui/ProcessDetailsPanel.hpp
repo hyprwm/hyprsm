@@ -14,6 +14,7 @@ namespace Hyprtoolkit {
 }
 
 namespace Proc {
+    struct SContainer;
     struct SProcessDetails;
 }
 
@@ -26,8 +27,11 @@ namespace UI {
     // e.g. "SCHED_FIFO", they're known by those
     std::string schedulingPolicy(uint32_t policy);
 
+    // e.g. "Flatpak (org.mozilla.firefox)"
+    std::string containerName(const Proc::SContainer& container);
+
     // every panel is as tall, so the list knows where everything is without laying it out
-    constexpr double PROCESS_DETAILS_HEIGHT = 370;
+    constexpr double PROCESS_DETAILS_HEIGHT = 414;
 }
 
 // all that's known about a process, under its row
@@ -53,7 +57,7 @@ class CProcessDetailsPanel {
     SP<Hyprtoolkit::CRectangleElement>           m_background;
     UP<CStats>                                   m_stats;
 
-    std::array<SP<Hyprtoolkit::CTextElement>, 3> m_lines;
-    std::array<std::string, 3>                   m_shownLines;
+    std::array<SP<Hyprtoolkit::CTextElement>, 5> m_lines;
+    std::array<std::string, 5>                   m_shownLines;
     std::optional<double>                        m_y;
 };

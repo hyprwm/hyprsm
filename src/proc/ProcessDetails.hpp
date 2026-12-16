@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Cgroup.hpp"
+
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -53,6 +55,10 @@ namespace Proc {
         std::string               commandLine;
         std::string               executable;
         std::string               workingDirectory;
+
+        // the systemd one, e.g. "pipewire.service", empty if it's in none
+        std::string               unit;
+        std::optional<SContainer> container;
     };
 
     std::optional<SProcessScheduling> parseScheduling(std::string_view stat);

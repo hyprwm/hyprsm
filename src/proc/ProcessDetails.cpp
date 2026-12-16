@@ -132,6 +132,10 @@ std::optional<Proc::SProcessDetails> Proc::readProcessDetails(int32_t pid) {
         .commandLine = parseCommandLine(readFile(DIRECTORY + "/cmdline").value_or("")),
     };
 
+    const auto CGROUP = readCgroupPath(pid);
+    details.unit      = cgroupUnit(CGROUP);
+    details.container = cgroupContainer(CGROUP);
+
     if (const auto SCORE = readFile(DIRECTORY + "/oom_score"); SCORE && !words(*SCORE).empty())
         details.oomScore = signedNumber(words(*SCORE).front());
 

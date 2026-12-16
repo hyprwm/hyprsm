@@ -169,6 +169,9 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_COLUMN_SWAP, "Swap");
     engine.registerEntry("en_US", TXT_KEY_MENU_COLUMN, "{column} column");
 
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_UNIT, "Unit: {unit}");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_CONTAINER, "Container: {container}");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -328,6 +331,9 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_COLUMN_SWAP, "Swap");
     engine.registerEntry("pl_PL", TXT_KEY_MENU_COLUMN, "Kolumna {column}");
 
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_UNIT, "Jednostka: {unit}");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_CONTAINER, "Kontener: {container}");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -485,6 +491,9 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_COLUMN_RUNNING_FOR, "実行時間");
     engine.registerEntry("ja_JP", TXT_KEY_COLUMN_SWAP, "スワップ");
     engine.registerEntry("ja_JP", TXT_KEY_MENU_COLUMN, "{column} 列");
+
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_UNIT, "ユニット: {unit}");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_CONTAINER, "コンテナー: {container}");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

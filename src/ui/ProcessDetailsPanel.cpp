@@ -57,6 +57,8 @@ enum eLine : uint8_t {
     LINE_COMMAND = 0,
     LINE_EXECUTABLE,
     LINE_DIRECTORY,
+    LINE_UNIT,
+    LINE_CONTAINER,
 };
 
 std::string UI::processState(char state) {
@@ -85,6 +87,15 @@ std::string UI::schedulingPolicy(uint32_t policy) {
         case 5: return "SCHED_IDLE";
         case 6: return "SCHED_DEADLINE";
         default: return std::to_string(policy);
+    }
+}
+
+std::string UI::containerName(const Proc::SContainer& container) {
+    switch (container.kind) {
+        case Proc::CONTAINER_FLATPAK: return std::format("Flatpak ({})", container.name);
+        case Proc::CONTAINER_PODMAN: return std::format("Podman ({})", container.name);
+        case Proc::CONTAINER_DOCKER: return std::format("Docker ({})", container.name);
+        default: return container.name;
     }
 }
 
@@ -170,6 +181,8 @@ void CProcessDetailsPanel::update(const Proc::SProcessDetails& details, std::opt
     setLine(LINE_COMMAND, I18n::localize(I18n::TXT_KEY_DETAILS_COMMAND, {{"command", orUnknown(details.commandLine)}}));
     setLine(LINE_EXECUTABLE, I18n::localize(I18n::TXT_KEY_DETAILS_EXECUTABLE, {{"path", orUnknown(details.executable)}}));
     setLine(LINE_DIRECTORY, I18n::localize(I18n::TXT_KEY_DETAILS_DIRECTORY, {{"path", orUnknown(details.workingDirectory)}}));
+    setLine(LINE_UNIT, I18n::localize(I18n::TXT_KEY_DETAILS_UNIT, {{"unit", orUnknown(details.unit)}}));
+    setLine(LINE_CONTAINER, I18n::localize(I18n::TXT_KEY_DETAILS_CONTAINER, {{"container", details.container ? UI::containerName(*details.container) : std::string{UNKNOWN}}}));
 }
 
 void CProcessDetailsPanel::setPosition(double y) {
