@@ -184,6 +184,8 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_SENSOR_TEMPERATURE, "Temperature {index}");
     engine.registerEntry("en_US", TXT_KEY_SENSOR_FAN, "Fan {index}");
 
+    engine.registerEntry("en_US", TXT_KEY_SWAP_COMPRESSED, "{name}: {original} compressed to {compressed} ({ratio}×)");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -358,6 +360,8 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_SENSOR_TEMPERATURE, "Temperatura {index}");
     engine.registerEntry("pl_PL", TXT_KEY_SENSOR_FAN, "Wentylator {index}");
 
+    engine.registerEntry("pl_PL", TXT_KEY_SWAP_COMPRESSED, "{name}: {original} skompresowane do {compressed} ({ratio}×)");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -530,6 +534,8 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_GRAPH_HOTTEST, "最高温度");
     engine.registerEntry("ja_JP", TXT_KEY_SENSOR_TEMPERATURE, "温度 {index}");
     engine.registerEntry("ja_JP", TXT_KEY_SENSOR_FAN, "ファン {index}");
+
+    engine.registerEntry("ja_JP", TXT_KEY_SWAP_COMPRESSED, "{name}: {original} を {compressed} に圧縮 ({ratio}×)");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

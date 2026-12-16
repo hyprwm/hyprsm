@@ -34,4 +34,8 @@ class CSwapView : public IUtilizationView {
     UP<CGraph>                            m_graph;
     SP<Hyprtoolkit::CTextElement>         m_maximum;
     SP<Hyprtoolkit::CTextElement>         m_used;
+
+    // how much is compressed into memory before it's swapped, or swapped into it. Hidden when they're not used
+    SP<Hyprtoolkit::CTextElement> m_zswap;
+    SP<Hyprtoolkit::CTextElement> m_zram;
 };

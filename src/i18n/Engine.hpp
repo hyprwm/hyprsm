@@ -182,6 +182,8 @@ namespace I18n {
         TXT_KEY_SENSOR_TEMPERATURE,
         TXT_KEY_SENSOR_FAN,
 
+        TXT_KEY_SWAP_COMPRESSED,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };
