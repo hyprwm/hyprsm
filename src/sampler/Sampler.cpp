@@ -108,6 +108,10 @@ const CHistory& CSampler::swapHistory() const {
     return m_snapshot.swapHistory;
 }
 
+const CHistory& CSampler::temperatureHistory() const {
+    return m_snapshot.temperatureHistory;
+}
+
 const std::vector<SDiskSample>& CSampler::disks() const {
     return m_snapshot.disks;
 }

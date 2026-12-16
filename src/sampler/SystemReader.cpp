@@ -13,7 +13,8 @@ static double fraction(uint64_t part, uint64_t whole) {
 }
 
 CSystemReader::CSystemReader() :
-    m_cpuInfo(Proc::readCpuInfo()), m_cpuHistory(DEFAULT_HISTORY_LENGTH), m_memoryHistory(DEFAULT_HISTORY_LENGTH), m_swapHistory(DEFAULT_HISTORY_LENGTH) {
+    m_cpuInfo(Proc::readCpuInfo()), m_cpuHistory(DEFAULT_HISTORY_LENGTH), m_memoryHistory(DEFAULT_HISTORY_LENGTH), m_swapHistory(DEFAULT_HISTORY_LENGTH),
+    m_temperatureHistory(DEFAULT_HISTORY_LENGTH) {
     ;
 }
 
@@ -54,6 +55,9 @@ void CSystemReader::sample() {
     auto hwmons             = Proc::readHwmons(READ_DISK_SENSORS);
     m_latest.hwmons         = READ_DISK_SENSORS ? std::move(hwmons) : Proc::withDiskHwmons(std::move(hwmons), m_latest.hwmons);
     m_latest.cpuTemperature = Proc::cpuTemperature(m_latest.hwmons);
+
+    if (const auto HOTTEST = Proc::hottestTemperature(m_latest.hwmons); HOTTEST)
+        m_temperatureHistory.push(*HOTTEST);
 
     m_disks.sample(ELAPSED, m_latest.hwmons);
     m_network.sample(ELAPSED);
@@ -111,9 +115,10 @@ void CSystemReader::sampleMemory() {
 }
 
 void CSystemReader::resetHistory() {
-    m_cpuHistory    = CHistory{DEFAULT_HISTORY_LENGTH};
-    m_memoryHistory = CHistory{DEFAULT_HISTORY_LENGTH};
-    m_swapHistory   = CHistory{DEFAULT_HISTORY_LENGTH};
+    m_cpuHistory         = CHistory{DEFAULT_HISTORY_LENGTH};
+    m_memoryHistory      = CHistory{DEFAULT_HISTORY_LENGTH};
+    m_swapHistory        = CHistory{DEFAULT_HISTORY_LENGTH};
+    m_temperatureHistory = CHistory{DEFAULT_HISTORY_LENGTH};
 
     // they keep histories of their own
     m_disks     = CDiskSampler{};
@@ -124,14 +129,15 @@ void CSystemReader::resetHistory() {
 
 SSnapshot CSystemReader::snapshot() const {
     return SSnapshot{
-        .sample        = m_latest,
-        .cpuHistory    = m_cpuHistory,
-        .memoryHistory = m_memoryHistory,
-        .swapHistory   = m_swapHistory,
-        .disks         = m_disks.disks(),
-        .interfaces    = m_network.interfaces(),
-        .gpus          = m_gpus.gpus(),
-        .batteries     = m_batteries.batteries(),
+        .sample             = m_latest,
+        .cpuHistory         = m_cpuHistory,
+        .memoryHistory      = m_memoryHistory,
+        .swapHistory        = m_swapHistory,
+        .temperatureHistory = m_temperatureHistory,
+        .disks              = m_disks.disks(),
+        .interfaces         = m_network.interfaces(),
+        .gpus               = m_gpus.gpus(),
+        .batteries          = m_batteries.batteries(),
     };
 }
 

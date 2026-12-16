@@ -49,6 +49,9 @@ class CSampler {
     const CHistory& memoryHistory() const;
     const CHistory& swapHistory() const;
 
+    // in °C, of the hottest sensor
+    const CHistory& temperatureHistory() const;
+
     // the physical ones, by name
     const std::vector<SDiskSample>& disks() const;
 

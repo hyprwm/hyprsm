@@ -62,9 +62,12 @@ struct SSnapshot {
     SSample sample;
 
     // 0 - 1, of all of the cores together, and of the memory and swap there is
-    CHistory                      cpuHistory    = CHistory{DEFAULT_HISTORY_LENGTH};
-    CHistory                      memoryHistory = CHistory{DEFAULT_HISTORY_LENGTH};
-    CHistory                      swapHistory   = CHistory{DEFAULT_HISTORY_LENGTH};
+    CHistory cpuHistory    = CHistory{DEFAULT_HISTORY_LENGTH};
+    CHistory memoryHistory = CHistory{DEFAULT_HISTORY_LENGTH};
+    CHistory swapHistory   = CHistory{DEFAULT_HISTORY_LENGTH};
+
+    // in °C, of the hottest sensor
+    CHistory                      temperatureHistory = CHistory{DEFAULT_HISTORY_LENGTH};
 
     std::vector<SDiskSample>      disks;
     std::vector<SInterfaceSample> interfaces;
@@ -107,6 +110,7 @@ class CSystemReader {
     CHistory                      m_cpuHistory;
     CHistory                      m_memoryHistory;
     CHistory                      m_swapHistory;
+    CHistory                      m_temperatureHistory;
 
     CDiskSampler                  m_disks;
     CNetworkSampler               m_network;

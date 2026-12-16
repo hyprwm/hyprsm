@@ -90,6 +90,18 @@ std::optional<double> Proc::cpuTemperature(const std::vector<SHwmon>& hwmons) {
     return std::nullopt;
 }
 
+std::optional<double> Proc::hottestTemperature(const std::vector<SHwmon>& hwmons) {
+    std::optional<double> result;
+
+    for (const auto& hwmon : hwmons) {
+        for (const auto& temperature : hwmon.temperatures) {
+            result = std::max(result.value_or(temperature.celsius), temperature.celsius);
+        }
+    }
+
+    return result;
+}
+
 std::optional<double> Proc::deviceTemperature(const std::vector<SHwmon>& hwmons, const std::string& device) {
     const auto HWMON = deviceHwmon(hwmons, device);
     if (!HWMON || HWMON->temperatures.empty())

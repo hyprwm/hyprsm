@@ -46,6 +46,9 @@ namespace Proc {
     // from its driver, e.g. k10temp's "Tctl"
     std::optional<double> cpuTemperature(const std::vector<SHwmon>& hwmons);
 
+    // of every sensor, nothing if there's none
+    std::optional<double> hottestTemperature(const std::vector<SHwmon>& hwmons);
+
     // the first one of whatever monitors that device, by its real path
     std::optional<double> deviceTemperature(const std::vector<SHwmon>& hwmons, const std::string& device);
 

@@ -23,6 +23,12 @@ TEST(Sensors, intel) {
     EXPECT_EQ(cpuTemperature(HWMONS), 45);
 }
 
+TEST(Sensors, hottest) {
+    EXPECT_EQ(hottestTemperature(HWMONS), 60);
+    EXPECT_EQ(hottestTemperature({}), std::nullopt);
+    EXPECT_EQ(hottestTemperature({{.name = "hidpp_battery_0"}}), std::nullopt);
+}
+
 TEST(Sensors, device) {
     EXPECT_EQ(deviceTemperature(HWMONS, "/sys/devices/pci/nvme/nvme0"), 41.9);
     EXPECT_EQ(deviceTemperature(HWMONS, "/sys/devices/pci/nvme/nvme1"), std::nullopt);
