@@ -1,4 +1,5 @@
 #include "UtilizationPage.hpp"
+#include "BatteryView.hpp"
 #include "CpuView.hpp"
 #include "DeviceButton.hpp"
 #include "DiskView.hpp"
@@ -103,6 +104,13 @@ std::vector<CUtilizationPage::SWantedPart> CUtilizationPage::wantedParts() const
         result.emplace_back(SWantedPart{
             .key  = "net:" + interface.info.name,
             .make = [BACKEND, &SAMPLER, name = interface.info.name] { return UP<IUtilizationView>{makeUnique<CNetworkView>(BACKEND, SAMPLER, name)}; },
+        });
+    }
+
+    for (const auto& battery : SAMPLER.batteries()) {
+        result.emplace_back(SWantedPart{
+            .key  = "battery:" + battery.battery.name,
+            .make = [BACKEND, &SAMPLER, name = battery.battery.name] { return UP<IUtilizationView>{makeUnique<CBatteryView>(BACKEND, SAMPLER, name)}; },
         });
     }
 

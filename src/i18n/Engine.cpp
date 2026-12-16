@@ -136,6 +136,19 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_STAT_STALLED, "Stalled");
     engine.registerEntry("en_US", TXT_KEY_STAT_IO_STALLED, "I/O stalled");
 
+    engine.registerEntry("en_US", TXT_KEY_BATTERY_TITLE, "Battery {name}");
+    engine.registerEntry("en_US", TXT_KEY_BATTERY_CHARGING, "Charging");
+    engine.registerEntry("en_US", TXT_KEY_BATTERY_DISCHARGING, "Discharging");
+    engine.registerEntry("en_US", TXT_KEY_BATTERY_NOT_CHARGING, "Not charging");
+    engine.registerEntry("en_US", TXT_KEY_BATTERY_FULL, "Full");
+    engine.registerEntry("en_US", TXT_KEY_BATTERY_UNKNOWN, "Unknown");
+    engine.registerEntry("en_US", TXT_KEY_BATTERY_PERIPHERAL, "Peripheral");
+    engine.registerEntry("en_US", TXT_KEY_GRAPH_CHARGE, "Charge");
+    engine.registerEntry("en_US", TXT_KEY_STAT_STATUS, "Status");
+    engine.registerEntry("en_US", TXT_KEY_STAT_TIME_LEFT, "Time left");
+    engine.registerEntry("en_US", TXT_KEY_STAT_ENERGY, "Energy");
+    engine.registerEntry("en_US", TXT_KEY_STAT_HEALTH, "Health");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -262,6 +275,19 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_STAT_STALLED, "Wstrzymane");
     engine.registerEntry("pl_PL", TXT_KEY_STAT_IO_STALLED, "Wstrzymane I/O");
 
+    engine.registerEntry("pl_PL", TXT_KEY_BATTERY_TITLE, "Bateria {name}");
+    engine.registerEntry("pl_PL", TXT_KEY_BATTERY_CHARGING, "Ładowanie");
+    engine.registerEntry("pl_PL", TXT_KEY_BATTERY_DISCHARGING, "Rozładowywanie");
+    engine.registerEntry("pl_PL", TXT_KEY_BATTERY_NOT_CHARGING, "Nie ładuje się");
+    engine.registerEntry("pl_PL", TXT_KEY_BATTERY_FULL, "Naładowana");
+    engine.registerEntry("pl_PL", TXT_KEY_BATTERY_UNKNOWN, "Nieznany");
+    engine.registerEntry("pl_PL", TXT_KEY_BATTERY_PERIPHERAL, "Urządzenie peryferyjne");
+    engine.registerEntry("pl_PL", TXT_KEY_GRAPH_CHARGE, "Naładowanie");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_STATUS, "Stan");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_TIME_LEFT, "Pozostały czas");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_ENERGY, "Energia");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_HEALTH, "Kondycja");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -386,6 +412,19 @@ void I18n::initEngine() {
 
     engine.registerEntry("ja_JP", TXT_KEY_STAT_STALLED, "ストール");
     engine.registerEntry("ja_JP", TXT_KEY_STAT_IO_STALLED, "I/O ストール");
+
+    engine.registerEntry("ja_JP", TXT_KEY_BATTERY_TITLE, "バッテリー {name}");
+    engine.registerEntry("ja_JP", TXT_KEY_BATTERY_CHARGING, "充電中");
+    engine.registerEntry("ja_JP", TXT_KEY_BATTERY_DISCHARGING, "放電中");
+    engine.registerEntry("ja_JP", TXT_KEY_BATTERY_NOT_CHARGING, "充電していません");
+    engine.registerEntry("ja_JP", TXT_KEY_BATTERY_FULL, "満充電");
+    engine.registerEntry("ja_JP", TXT_KEY_BATTERY_UNKNOWN, "不明");
+    engine.registerEntry("ja_JP", TXT_KEY_BATTERY_PERIPHERAL, "周辺機器");
+    engine.registerEntry("ja_JP", TXT_KEY_GRAPH_CHARGE, "充電量");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_STATUS, "状態");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_TIME_LEFT, "残り時間");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_ENERGY, "エネルギー");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_HEALTH, "劣化度");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

@@ -134,6 +134,19 @@ namespace I18n {
         TXT_KEY_STAT_STALLED,
         TXT_KEY_STAT_IO_STALLED,
 
+        TXT_KEY_BATTERY_TITLE,
+        TXT_KEY_BATTERY_CHARGING,
+        TXT_KEY_BATTERY_DISCHARGING,
+        TXT_KEY_BATTERY_NOT_CHARGING,
+        TXT_KEY_BATTERY_FULL,
+        TXT_KEY_BATTERY_UNKNOWN,
+        TXT_KEY_BATTERY_PERIPHERAL,
+        TXT_KEY_GRAPH_CHARGE,
+        TXT_KEY_STAT_STATUS,
+        TXT_KEY_STAT_TIME_LEFT,
+        TXT_KEY_STAT_ENERGY,
+        TXT_KEY_STAT_HEALTH,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };
