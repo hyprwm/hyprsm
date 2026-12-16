@@ -2,24 +2,22 @@
 
 #include "../helpers/Memory.hpp"
 
-#include <string>
 #include <vector>
 
 #include <hyprutils/signal/Listener.hpp>
 
 namespace Hyprtoolkit {
-    class CColumnLayoutElement;
-    class CProgressBarElement;
-    class CScrollAreaElement;
-    class CTextElement;
+    class CNullElement;
+    class CRowLayoutElement;
     class IBackend;
     class IElement;
 }
 
-class CGraph;
+class CDeviceButton;
 class CSampler;
+class IUtilizationView;
 
-// how busy the cpu is, and how full the memory is
+// the parts of the system on the side, with the details of the picked one next to them
 class CUtilizationPage {
   public:
     CUtilizationPage(SP<Hyprtoolkit::IBackend> backend, WP<CSampler> sampler);
@@ -31,40 +29,25 @@ class CUtilizationPage {
     SP<Hyprtoolkit::IElement> element() const;
 
   private:
-    struct SCore {
-        SP<Hyprtoolkit::CProgressBarElement> bar;
-        SP<Hyprtoolkit::CTextElement>        value;
+    struct SPart {
+        UP<IUtilizationView> view;
+        UP<CDeviceButton>    button;
     };
 
-    // a title, with value on the other side
-    SP<Hyprtoolkit::IElement>     section(std::string&& title, SP<Hyprtoolkit::CTextElement> value) const;
-    SP<Hyprtoolkit::CTextElement> text() const;
-
-    // they're only known with a sample, and can go offline
-    void buildCores(size_t count);
+    void add(SP<Hyprtoolkit::IBackend> backend, UP<IUtilizationView>&& view);
+    void select(size_t index);
 
     // from the latest sample
-    void                                  update();
-    void                                  updateCpu();
-    void                                  updateMemory();
+    void                                   update();
 
-    WP<Hyprtoolkit::IBackend>             m_backend;
-    WP<CSampler>                          m_sampler;
+    WP<CSampler>                           m_sampler;
 
-    SP<Hyprtoolkit::CScrollAreaElement>   m_scroll;
+    SP<Hyprtoolkit::CRowLayoutElement>     m_layout;
+    SP<Hyprtoolkit::IElement>              m_sidebar;
+    SP<Hyprtoolkit::CNullElement>          m_details;
 
-    SP<Hyprtoolkit::CTextElement>         m_cpuValue;
-    UP<CGraph>                            m_cpuGraph;
-    SP<Hyprtoolkit::CColumnLayoutElement> m_coreGrid;
-    std::vector<SCore>                    m_cores;
-
-    SP<Hyprtoolkit::CTextElement>         m_memoryValue;
-    UP<CGraph>                            m_memoryGraph;
-
-    // only with swap
-    SP<Hyprtoolkit::IElement>              m_swapSection;
-    SP<Hyprtoolkit::CTextElement>          m_swapValue;
-    SP<Hyprtoolkit::CProgressBarElement>   m_swapBar;
+    std::vector<SPart>                     m_parts;
+    size_t                                 m_selected = 0;
 
     Hyprutils::Signal::CHyprSignalListener m_sampledListener;
 };

@@ -1,0 +1,36 @@
+#pragma once
+
+#include "UtilizationView.hpp"
+
+namespace Hyprtoolkit {
+    class CColumnLayoutElement;
+    class CTextElement;
+    class IBackend;
+}
+
+class CGraph;
+
+// how full the memory is, and with what
+class CMemoryView : public IUtilizationView {
+  public:
+    CMemoryView(SP<Hyprtoolkit::IBackend> backend);
+    virtual ~CMemoryView();
+
+    CMemoryView(const CMemoryView&) = delete;
+    CMemoryView(CMemoryView&&)      = delete;
+
+    virtual std::string               title() const;
+    virtual bool                      available(const CSampler& sampler) const;
+    virtual std::string               subtitle(const CSampler& sampler) const;
+    virtual const CHistory&           history(const CSampler& sampler) const;
+    virtual SP<Hyprtoolkit::IElement> element() const;
+    virtual void                      update(const CSampler& sampler);
+
+  private:
+    WP<Hyprtoolkit::IBackend>             m_backend;
+    SP<Hyprtoolkit::CColumnLayoutElement> m_layout;
+
+    SP<Hyprtoolkit::CTextElement>         m_total;
+    UP<CGraph>                            m_graph;
+    SP<Hyprtoolkit::CTextElement>         m_used;
+};
