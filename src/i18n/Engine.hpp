@@ -21,6 +21,12 @@ namespace I18n {
         TXT_KEY_MENU_END,
         TXT_KEY_MENU_KILL,
 
+        TXT_KEY_UTILIZATION_CPU,
+        TXT_KEY_UTILIZATION_CORE,
+        TXT_KEY_UTILIZATION_MEMORY,
+        TXT_KEY_UTILIZATION_SWAP,
+        TXT_KEY_UTILIZATION_USED,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

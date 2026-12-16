@@ -14,6 +14,7 @@ namespace Hyprtoolkit {
 class CProcessesPage;
 class CSampler;
 class CTabs;
+class CUtilizationPage;
 
 class CMainWindow {
   public:
@@ -35,6 +36,7 @@ class CMainWindow {
     SP<Hyprtoolkit::IWindow> m_window;
     UP<CTabs>                m_tabs;
     UP<CProcessesPage>       m_processesPage;
+    UP<CUtilizationPage>     m_utilizationPage;
 
     struct {
         Hyprutils::Signal::CHyprSignalListener closeRequest;

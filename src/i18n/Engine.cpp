@@ -23,6 +23,12 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_MENU_END, "End {name}");
     engine.registerEntry("en_US", TXT_KEY_MENU_KILL, "Kill {name}");
 
+    engine.registerEntry("en_US", TXT_KEY_UTILIZATION_CPU, "CPU");
+    engine.registerEntry("en_US", TXT_KEY_UTILIZATION_CORE, "Core {index}");
+    engine.registerEntry("en_US", TXT_KEY_UTILIZATION_MEMORY, "Memory");
+    engine.registerEntry("en_US", TXT_KEY_UTILIZATION_SWAP, "Swap");
+    engine.registerEntry("en_US", TXT_KEY_UTILIZATION_USED, "{used} of {total}");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -36,6 +42,12 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_MENU_END, "Zakończ {name}");
     engine.registerEntry("pl_PL", TXT_KEY_MENU_KILL, "Zabij {name}");
 
+    engine.registerEntry("pl_PL", TXT_KEY_UTILIZATION_CPU, "Procesor");
+    engine.registerEntry("pl_PL", TXT_KEY_UTILIZATION_CORE, "Rdzeń {index}");
+    engine.registerEntry("pl_PL", TXT_KEY_UTILIZATION_MEMORY, "Pamięć");
+    engine.registerEntry("pl_PL", TXT_KEY_UTILIZATION_SWAP, "Pamięć wymiany");
+    engine.registerEntry("pl_PL", TXT_KEY_UTILIZATION_USED, "{used} z {total}");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -48,6 +60,11 @@ void I18n::initEngine() {
 
     engine.registerEntry("ja_JP", TXT_KEY_MENU_END, "{name} を終了");
     engine.registerEntry("ja_JP", TXT_KEY_MENU_KILL, "{name} を強制終了");
+
+    engine.registerEntry("ja_JP", TXT_KEY_UTILIZATION_CORE, "コア {index}");
+    engine.registerEntry("ja_JP", TXT_KEY_UTILIZATION_MEMORY, "メモリ");
+    engine.registerEntry("ja_JP", TXT_KEY_UTILIZATION_SWAP, "スワップ");
+    engine.registerEntry("ja_JP", TXT_KEY_UTILIZATION_USED, "{used} / {total}");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {
