@@ -7,6 +7,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 
 namespace Hyprtoolkit {
@@ -35,6 +36,9 @@ class CProcessRow {
     // only what changed is set again
     void update(const Proc::SProcessUsage& process, const std::string& user);
 
+    // where it is in the list it's absolutely positioned in
+    void setIndex(size_t index);
+
   private:
     void                                                                setCell(UI::eProcessColumn column, std::string&& text);
 
@@ -44,6 +48,7 @@ class CProcessRow {
     // what's shown, every new one is a new texture
     std::array<std::string, UI::PROCESS_COLUMN_COUNT> m_shown;
 
+    std::optional<size_t>                             m_index;
     int32_t                                           m_pid     = 0;
     bool                                              m_hovered = false;
 };

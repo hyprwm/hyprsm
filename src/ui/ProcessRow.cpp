@@ -12,9 +12,8 @@
 using namespace Hyprtoolkit;
 using namespace Hyprutils::Math;
 
-constexpr double ROW_HEIGHT = 24;
-constexpr size_t GAP        = 12;
-constexpr float  PADDING    = 4;
+constexpr size_t GAP     = 12;
+constexpr float  PADDING = 4;
 
 CProcessRow::CProcessRow(SP<IBackend> backend, std::function<void(int32_t, const std::string&)> onMenu) {
     const auto WEAK = WP<IBackend>{backend};
@@ -22,7 +21,7 @@ CProcessRow::CProcessRow(SP<IBackend> backend, std::function<void(int32_t, const
     m_background = CRectangleBuilder::begin()
                        ->color([this, WEAK] { return m_hovered ? WEAK->getPalette()->m_colors.alternateBase : CHyprColor{0, 0, 0, 0}; })
                        ->rounding(backend->getPalette()->m_vars.smallRounding)
-                       ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, ROW_HEIGHT}})
+                       ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, UI::PROCESS_ROW_HEIGHT}})
                        ->commence();
 
     const auto LAYOUT = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
@@ -40,6 +39,7 @@ CProcessRow::CProcessRow(SP<IBackend> backend, std::function<void(int32_t, const
     }
 
     m_background->addChild(LAYOUT);
+    m_background->setPositionMode(IElement::HT_POSITION_ABSOLUTE);
 
     m_background->setReceivesMouse(true);
 
@@ -71,6 +71,15 @@ void CProcessRow::update(const Proc::SProcessUsage& process, const std::string& 
     setCell(UI::PROCESS_COLUMN_USER, std::string{user});
     setCell(UI::PROCESS_COLUMN_CPU, Info::readablePercent(process.cpu));
     setCell(UI::PROCESS_COLUMN_MEMORY, Info::readableSize(process.memory));
+}
+
+void CProcessRow::setIndex(size_t index) {
+    // every move is another layout
+    if (m_index == index)
+        return;
+
+    m_index = index;
+    m_background->setAbsolutePosition({0.0, sc<double>(index) * UI::PROCESS_ROW_HEIGHT});
 }
 
 void CProcessRow::setCell(UI::eProcessColumn column, std::string&& text) {

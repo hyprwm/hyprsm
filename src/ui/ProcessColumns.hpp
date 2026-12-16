@@ -21,6 +21,9 @@ namespace UI {
         PROCESS_COLUMN_COUNT,
     };
 
+    // every row is as tall, so the ones that can be seen are known without laying them out
+    constexpr double PROCESS_ROW_HEIGHT = 24;
+
     // as wide as the column, with what's in it aligned like the column is. The name takes what the rest don't
     SP<Hyprtoolkit::IElement> processCell(eProcessColumn column, SP<Hyprtoolkit::IElement> content);
 }
