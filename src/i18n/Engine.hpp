@@ -37,6 +37,9 @@ namespace I18n {
         TXT_KEY_MENU_SHOW_KERNEL,
         TXT_KEY_MENU_HIDE_KERNEL,
 
+        TXT_KEY_APPS,
+        TXT_KEY_BACKGROUND_PROCESSES,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

@@ -43,8 +43,10 @@ static SP<CContextMenuItem> menuItem(I18n::eTextKeys key, const std::string& nam
 }
 
 CProcessTable::CProcessTable(SP<IBackend> backend, WP<IWindow> window) : m_backend(backend), m_window(window) {
-    const auto LAYOUT = CColumnLayoutBuilder::begin()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
-    m_layout          = LAYOUT;
+    // whatever the layout it's in leaves
+    const auto LAYOUT = CColumnLayoutBuilder::begin()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1, 0}})->commence();
+    LAYOUT->setGrow(true);
+    m_layout = LAYOUT;
 
     m_scroll = CScrollAreaBuilder::begin()
                    ->scrollY(true)

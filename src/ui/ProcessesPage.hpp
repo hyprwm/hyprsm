@@ -1,10 +1,15 @@
 #pragma once
 
 #include "../helpers/Memory.hpp"
+#include "../i18n/Engine.hpp"
+
+#include <string>
 
 #include <hyprutils/signal/Listener.hpp>
 
 namespace Hyprtoolkit {
+    class CColumnLayoutElement;
+    class CTextElement;
     class IBackend;
     class IElement;
     class IWindow;
@@ -13,10 +18,10 @@ namespace Hyprtoolkit {
 class CProcessTable;
 class CSampler;
 
-// every process, by name unless it's sorted otherwise
+// apps above, everything else under them. By name unless they're sorted otherwise
 class CProcessesPage {
   public:
-    // the menu is opened on the window
+    // the menus are opened on the window
     CProcessesPage(SP<Hyprtoolkit::IBackend> backend, WP<Hyprtoolkit::IWindow> window, WP<CSampler> sampler);
     ~CProcessesPage();
 
@@ -29,12 +34,26 @@ class CProcessesPage {
     void setShowKernelThreads(bool show);
 
   private:
+    // a title over a table, half of the page
+    SP<Hyprtoolkit::IElement> half(const SP<Hyprtoolkit::CTextElement>& title, const UP<CProcessTable>& table) const;
+    void                      setTitle(const SP<Hyprtoolkit::CTextElement>& title, std::string& shown, I18n::eTextKeys key, size_t count);
+
     // from the latest sample
     void                                   update();
 
+    WP<Hyprtoolkit::IBackend>              m_backend;
     WP<CSampler>                           m_sampler;
     bool                                   m_showKernelThreads = false;
-    UP<CProcessTable>                      m_table;
+
+    SP<Hyprtoolkit::CColumnLayoutElement>  m_layout;
+
+    SP<Hyprtoolkit::CTextElement>          m_appsTitle;
+    UP<CProcessTable>                      m_apps;
+    std::string                            m_appsShown;
+
+    SP<Hyprtoolkit::CTextElement>          m_backgroundTitle;
+    UP<CProcessTable>                      m_background;
+    std::string                            m_backgroundShown;
 
     Hyprutils::Signal::CHyprSignalListener m_sampledListener;
 };
