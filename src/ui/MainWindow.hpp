@@ -11,6 +11,8 @@ namespace Hyprtoolkit {
 }
 
 // the one window there is
+class CTabs;
+
 class CMainWindow {
   public:
     CMainWindow(SP<Hyprtoolkit::IBackend> backend);
@@ -29,6 +31,7 @@ class CMainWindow {
 
   private:
     SP<Hyprtoolkit::IWindow> m_window;
+    UP<CTabs>                m_tabs;
 
     struct {
         Hyprutils::Signal::CHyprSignalListener closeRequest;

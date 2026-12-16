@@ -11,11 +11,20 @@ void I18n::initEngine() {
     // en_US (English)
     engine.registerEntry("en_US", TXT_KEY_TITLE, "System Monitor");
 
+    engine.registerEntry("en_US", TXT_KEY_TAB_PROCESSES, "Processes");
+    engine.registerEntry("en_US", TXT_KEY_TAB_UTILIZATION, "Utilization");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
+    engine.registerEntry("pl_PL", TXT_KEY_TAB_PROCESSES, "Procesy");
+    engine.registerEntry("pl_PL", TXT_KEY_TAB_UTILIZATION, "Wykorzystanie");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
+
+    engine.registerEntry("ja_JP", TXT_KEY_TAB_PROCESSES, "プロセス");
+    engine.registerEntry("ja_JP", TXT_KEY_TAB_UTILIZATION, "使用状況");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

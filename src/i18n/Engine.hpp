@@ -9,6 +9,9 @@ namespace I18n {
     enum eTextKeys : uint64_t {
         TXT_KEY_TITLE = 0,
 
+        TXT_KEY_TAB_PROCESSES,
+        TXT_KEY_TAB_UTILIZATION,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

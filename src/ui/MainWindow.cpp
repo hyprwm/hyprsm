@@ -1,13 +1,17 @@
 #include "MainWindow.hpp"
+#include "Tabs.hpp"
 
 #include "../i18n/Engine.hpp"
 
 #include <hyprtoolkit/core/Backend.hpp>
+#include <hyprtoolkit/element/Null.hpp>
 #include <hyprtoolkit/element/Rectangle.hpp>
 #include <hyprtoolkit/palette/Palette.hpp>
 #include <hyprtoolkit/window/Window.hpp>
 
 using namespace Hyprtoolkit;
+
+constexpr float MARGIN = 8;
 
 CMainWindow::CMainWindow(SP<IBackend> backend) {
     m_window = CWindowBuilder::begin()->appTitle(I18n::localize(I18n::TXT_KEY_TITLE))->appClass("hyprsm")->preferredSize({960, 640})->commence();
@@ -21,9 +25,15 @@ CMainWindow::CMainWindow(SP<IBackend> backend) {
                                 ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})
                                 ->commence();
 
+    m_tabs = makeUnique<CTabs>();
+    m_tabs->element()->setMargin(MARGIN);
+    m_tabs->add(I18n::localize(I18n::TXT_KEY_TAB_PROCESSES), CNullBuilder::begin()->commence());
+    m_tabs->add(I18n::localize(I18n::TXT_KEY_TAB_UTILIZATION), CNullBuilder::begin()->commence());
+
     m_listeners.closeRequest = m_window->m_events.closeRequest.listen([this] { m_events.closed.emit(); });
 
     m_window->m_rootElement->addChild(BACKGROUND);
+    BACKGROUND->addChild(m_tabs->element());
 }
 
 CMainWindow::~CMainWindow() {
