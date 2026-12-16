@@ -8,6 +8,7 @@
 #include <array>
 #include <filesystem>
 #include <format>
+#include <iterator>
 #include <utility>
 
 #include <hyprutils/string/String.hpp>
@@ -16,6 +17,9 @@ constexpr std::string_view HWMON = "/sys/class/hwmon";
 
 // there's no more than a handful of each
 constexpr size_t MAX_SENSORS = 16;
+
+// of nvme and sata disks
+constexpr std::array<std::string_view, 2> DISK_HWMONS = {"nvme", "drivetemp"};
 
 // the cpu's drivers, and their sensor that's of the whole cpu
 constexpr auto     CPU_SENSORS = std::to_array<std::pair<std::string_view, std::string_view>>({
@@ -29,16 +33,22 @@ static std::string trimmedFile(const std::filesystem::path& path) {
     return std::string{Hyprutils::String::trim(Proc::readFile(path).value_or(""))};
 }
 
-std::vector<Proc::SHwmon> Proc::readHwmons() {
+bool Proc::isDiskHwmon(const SHwmon& hwmon) {
+    return std::ranges::contains(DISK_HWMONS, hwmon.name);
+}
+
+std::vector<Proc::SHwmon> Proc::readHwmons(bool withDisks) {
     std::vector<SHwmon> result;
     std::error_code     ec;
 
     for (const auto& entry : std::filesystem::directory_iterator(HWMON, ec)) {
         const auto& PATH  = entry.path();
-        SHwmon      hwmon = {
-                 .name   = trimmedFile(PATH / "name"),
-                 .device = std::filesystem::canonical(PATH / "device", ec).string(),
-        };
+        SHwmon      hwmon = {.name = trimmedFile(PATH / "name")};
+
+        if (!withDisks && isDiskHwmon(hwmon))
+            continue;
+
+        hwmon.device = std::filesystem::canonical(PATH / "device", ec).string();
 
         // e.g. temp1_input, in millidegrees. They can start at 1 or 0, and skip some
         for (size_t i = 0; i <= MAX_SENSORS; ++i) {
@@ -58,6 +68,11 @@ std::vector<Proc::SHwmon> Proc::readHwmons() {
     }
 
     return result;
+}
+
+std::vector<Proc::SHwmon> Proc::withDiskHwmons(std::vector<SHwmon> read, const std::vector<SHwmon>& before) {
+    std::ranges::copy_if(before, std::back_inserter(read), isDiskHwmon);
+    return read;
 }
 
 std::optional<double> Proc::cpuTemperature(const std::vector<SHwmon>& hwmons) {

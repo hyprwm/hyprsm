@@ -2,6 +2,8 @@
 
 #include "../helpers/Memory.hpp"
 
+constexpr auto DISK_SENSORS_EVERY = std::chrono::seconds{5};
+
 // 0 - 1, nothing out of nothing
 static double fraction(uint64_t part, uint64_t whole) {
     if (whole == 0)
@@ -43,7 +45,13 @@ void CSystemReader::sample() {
     m_latest.memoryPressure = Proc::readPressure("memory");
     m_latest.ioPressure     = Proc::readPressure("io");
 
-    m_latest.hwmons         = Proc::readHwmons();
+    // the disks' change slowly, and asking them is slow
+    const auto READ_DISK_SENSORS = !m_diskSensorsRead || NOW - *m_diskSensorsRead >= DISK_SENSORS_EVERY;
+    if (READ_DISK_SENSORS)
+        m_diskSensorsRead = NOW;
+
+    auto hwmons             = Proc::readHwmons(READ_DISK_SENSORS);
+    m_latest.hwmons         = READ_DISK_SENSORS ? std::move(hwmons) : Proc::withDiskHwmons(std::move(hwmons), m_latest.hwmons);
     m_latest.cpuTemperature = Proc::cpuTemperature(m_latest.hwmons);
 
     m_disks.sample(ELAPSED, m_latest.hwmons);

@@ -28,3 +28,13 @@ TEST(Sensors, device) {
     EXPECT_EQ(deviceTemperature(HWMONS, "/sys/devices/pci/nvme/nvme1"), std::nullopt);
     EXPECT_EQ(deviceTemperature(HWMONS, ""), std::nullopt);
 }
+
+// they're read less often, what's newly read keeps the disks' from before
+TEST(Sensors, disksFromBefore) {
+    const auto RESULT = withDiskHwmons({HWMONS[1]}, HWMONS);
+
+    ASSERT_EQ(RESULT.size(), 2);
+    EXPECT_EQ(RESULT[0].name, "k10temp");
+    EXPECT_EQ(RESULT[1].name, "nvme");
+    EXPECT_EQ(deviceTemperature(RESULT, "/sys/devices/pci/nvme/nvme0"), 41.9);
+}

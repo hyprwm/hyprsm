@@ -107,6 +107,7 @@ class CSystemReader {
     CGpuSampler                   m_gpus;
     CBatterySampler               m_batteries;
 
-    // when the last sample was taken
+    // when the last sample was taken, and when the disks' sensors were read
     std::optional<std::chrono::steady_clock::time_point> m_lastSample;
+    std::optional<std::chrono::steady_clock::time_point> m_diskSensorsRead;
 };

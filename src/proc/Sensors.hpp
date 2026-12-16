@@ -29,7 +29,14 @@ namespace Proc {
         std::optional<double> power;
     };
 
-    std::vector<SHwmon> readHwmons();
+    // reading a disk's asks the disk itself, which is slow
+    bool isDiskHwmon(const SHwmon& hwmon);
+
+    // the disks' only with withDisks
+    std::vector<SHwmon> readHwmons(bool withDisks = true);
+
+    // what was read without the disks', with the disks' from before
+    std::vector<SHwmon> withDiskHwmons(std::vector<SHwmon> read, const std::vector<SHwmon>& before);
 
     // from its driver, e.g. k10temp's "Tctl"
     std::optional<double> cpuTemperature(const std::vector<SHwmon>& hwmons);
