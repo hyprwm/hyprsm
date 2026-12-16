@@ -8,8 +8,11 @@ A simple system monitor for Wayland compositors written in hyprtoolkit
 hyprsm
 ```
 
-- Processes: every process, with its user, CPU and memory. Click a column to sort by it, right click a process to end or kill it
-- Utilization: how busy the CPU and each core are, and how full the memory and swap are, over the last minute
+- Processes: apps, and the processes in the background, with their user, CPU and memory
+  - Apps are what's connected to the display, with what they started. It works with any compositor, and with Xwayland
+  - Background processes are grouped by name, kernel threads can be shown from the `⋯` menu
+  - Click a column to sort by it, click a group to expand it, right click to end or kill
+- Utilization: the CPU, memory and swap, with a minute of history, and details like the CPU's speed and caches, or what the memory is used for
 
 See `--help` for more.
 
