@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include <hyprutils/signal/Signal.hpp>
+
 namespace Hyprtoolkit {
     class CButtonElement;
     class CColumnLayoutElement;
@@ -29,6 +31,11 @@ class CTabs {
     // the first one is shown
     void add(std::string&& name, SP<Hyprtoolkit::IElement> page);
     void show(size_t index);
+
+    struct {
+        // its index, by a click or show()
+        Hyprutils::Signal::CSignalT<size_t> shown;
+    } m_events;
 
   private:
     struct STab {

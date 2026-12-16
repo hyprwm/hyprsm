@@ -23,8 +23,8 @@ class CApp {
   private:
     void quit(int exitCode);
 
-    // how often it's sampled
-    void                             setInterval(std::chrono::milliseconds interval);
+    // every interval, from now
+    void                             startSampling(std::chrono::milliseconds interval);
 
     SP<Hyprtoolkit::IBackend>        m_backend;
     UP<CSampler>                     m_sampler;

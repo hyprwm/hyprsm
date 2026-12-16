@@ -8,6 +8,7 @@
 #include "NetworkView.hpp"
 #include "SwapView.hpp"
 
+#include "../config/Settings.hpp"
 #include "../sampler/Sampler.hpp"
 
 #include <algorithm>
@@ -28,7 +29,8 @@ constexpr float  PADDING       = 4;
 // of hyprtoolkit's scrollbar, with a bit of space
 constexpr double SCROLLBAR_ROOM = 12;
 
-CUtilizationPage::CUtilizationPage(SP<IBackend> backend, WP<CSampler> sampler) : m_backend(backend), m_sampler(sampler) {
+CUtilizationPage::CUtilizationPage(SP<IBackend> backend, WP<CSampler> sampler) :
+    m_backend(backend), m_sampler(sampler), m_selected(Config::settings()->get("utilization").value_or("")) {
     m_layout = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
     m_layout->setMargin(PADDING);
 
@@ -172,6 +174,7 @@ void CUtilizationPage::select(const std::string& key) {
         return;
 
     m_selected = key;
+    Config::settings()->set("utilization", key);
 
     for (const auto& part : m_parts) {
         part.button->setSelected(part.key == key);

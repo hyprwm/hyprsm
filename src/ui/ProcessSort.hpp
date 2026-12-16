@@ -2,6 +2,9 @@
 
 #include "ProcessColumns.hpp"
 
+#include <optional>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace Proc {
@@ -27,6 +30,10 @@ namespace UI {
 
     // by what all of their processes use, and the processes in each of them too
     void sortGroups(std::vector<Apps::SProcessGroup>& groups, const SProcessSort& sort, CUsers& users);
+
+    // e.g. "3:1" for the cpu, descending
+    std::string                 serializeSort(const SProcessSort& sort);
+    std::optional<SProcessSort> parseSort(std::string_view text);
 
     // the same column turns it around, another one starts the way it's usually wanted: names from A, the biggest numbers first
     SProcessSort nextSort(const SProcessSort& current, eProcessColumn clicked);

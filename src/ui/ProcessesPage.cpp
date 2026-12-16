@@ -34,9 +34,9 @@ CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<IWindow> window, WP<CSam
     };
 
     m_appsTitle       = TITLE();
-    m_apps            = makeUnique<CProcessTable>(backend, window, makeShared<CAppIcons>(backend));
+    m_apps            = makeUnique<CProcessTable>(backend, window, "sort.apps", makeShared<CAppIcons>(backend));
     m_backgroundTitle = TITLE();
-    m_background      = makeUnique<CProcessTable>(backend, window);
+    m_background      = makeUnique<CProcessTable>(backend, window, "sort.background");
 
     const auto SEARCH = CTextboxBuilder::begin()
                             ->placeholder(I18n::localize(I18n::TXT_KEY_SEARCH_PROCESSES))
