@@ -7,7 +7,7 @@
 #include <hyprutils/signal/Listener.hpp>
 
 namespace Hyprtoolkit {
-    class CNullElement;
+    class CColumnLayoutElement;
     class CRowLayoutElement;
     class IBackend;
     class IElement;
@@ -44,7 +44,7 @@ class CUtilizationPage {
 
     SP<Hyprtoolkit::CRowLayoutElement>     m_layout;
     SP<Hyprtoolkit::IElement>              m_sidebar;
-    SP<Hyprtoolkit::CNullElement>          m_details;
+    SP<Hyprtoolkit::CColumnLayoutElement>  m_details;
 
     std::vector<SPart>                     m_parts;
     size_t                                 m_selected = 0;

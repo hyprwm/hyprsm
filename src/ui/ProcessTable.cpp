@@ -27,6 +27,9 @@ constexpr double HEADER_HEIGHT = 24;
 constexpr size_t GAP           = 12;
 constexpr float  PADDING       = 4;
 
+// of hyprtoolkit's scroll areas
+constexpr double SCROLLBAR_WIDTH = 6;
+
 constexpr auto   HEADERS = std::to_array<I18n::eTextKeys>({
     I18n::TXT_KEY_COLUMN_NAME,
     I18n::TXT_KEY_COLUMN_PID,
@@ -50,6 +53,7 @@ CProcessTable::CProcessTable(SP<IBackend> backend, WP<IWindow> window) : m_backe
 
     m_scroll = CScrollAreaBuilder::begin()
                    ->scrollY(true)
+                   ->showScrollbar(true)
                    ->onScrolled([this](SP<CScrollAreaElement>, const Hyprutils::Math::Vector2D&) { layoutRows(); })
                    ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1, 0}})
                    ->commence();
@@ -88,8 +92,9 @@ SP<IElement> CProcessTable::element() const {
 
 SP<IElement> CProcessTable::header() {
     const auto WEAK = m_backend;
-    const auto ROW  = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, HEADER_HEIGHT}})->commence();
+    const auto ROW  = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {0.0, 1.0}})->commence();
     ROW->setMargin(PADDING);
+    ROW->setGrow(true);
 
     for (size_t i = 0; i < HEADERS.size(); ++i) {
         const auto COLUMN = sc<UI::eProcessColumn>(i);
@@ -113,7 +118,13 @@ SP<IElement> CProcessTable::header() {
     }
 
     updateHeader();
-    return ROW;
+
+    // the rows are narrower by the scrollbar, the columns would be off
+    const auto HEADER = CRowLayoutBuilder::begin()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, HEADER_HEIGHT}})->commence();
+    HEADER->addChild(ROW);
+    HEADER->addChild(CNullBuilder::begin()->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_ABSOLUTE, {SCROLLBAR_WIDTH, 1.0}})->commence());
+
+    return HEADER;
 }
 
 void CProcessTable::sortBy(UI::eProcessColumn column) {

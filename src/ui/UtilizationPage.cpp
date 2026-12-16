@@ -19,6 +19,9 @@ constexpr size_t SIDEBAR_GAP   = 4;
 constexpr double SIDEBAR_WIDTH = 260;
 constexpr float  PADDING       = 4;
 
+// of hyprtoolkit's scrollbar, with a bit of space
+constexpr double SCROLLBAR_ROOM = 12;
+
 CUtilizationPage::CUtilizationPage(SP<IBackend> backend, WP<CSampler> sampler) : m_sampler(sampler) {
     m_layout = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
     m_layout->setMargin(PADDING);
@@ -26,12 +29,19 @@ CUtilizationPage::CUtilizationPage(SP<IBackend> backend, WP<CSampler> sampler) :
     m_sidebar = CColumnLayoutBuilder::begin()->gap(SIDEBAR_GAP)->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {SIDEBAR_WIDTH, 1.0}})->commence();
 
     // whatever the sidebar leaves, there can be a lot of cores
-    const auto SCROLL = CScrollAreaBuilder::begin()->scrollY(true)->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {0.0, 1.0}})->commence();
+    const auto SCROLL =
+        CScrollAreaBuilder::begin()->scrollY(true)->showScrollbar(true)->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {0.0, 1.0}})->commence();
     SCROLL->setGrow(true);
 
-    m_details = CNullBuilder::begin()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_AUTO, {1, 1}})->commence();
+    m_details = CColumnLayoutBuilder::begin()->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_AUTO, {0.0, 1.0}})->commence();
+    m_details->setGrow(true);
 
-    SCROLL->addChild(m_details);
+    // the scrollbar goes over the end of what's laid out by itself, there's room for it instead
+    const auto CONTENT = CRowLayoutBuilder::begin()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_AUTO, {1, 1}})->commence();
+    CONTENT->addChild(m_details);
+    CONTENT->addChild(CNullBuilder::begin()->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_ABSOLUTE, {SCROLLBAR_ROOM, 1.0}})->commence());
+
+    SCROLL->addChild(CONTENT);
     m_layout->addChild(m_sidebar);
     m_layout->addChild(SCROLL);
 
