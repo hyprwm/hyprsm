@@ -125,14 +125,11 @@ void CUtilizationPage::setShowVirtualInterfaces(bool show) {
 }
 
 void CUtilizationPage::rebuild() {
-    const auto SELECTED = m_selected;
-
     m_parts.clear();
     m_sidebar->clearChildren();
     m_details->clearChildren();
 
     syncParts();
-    select(std::ranges::contains(m_parts, SELECTED, &SPart::key) ? SELECTED : m_parts.front().key);
 }
 
 void CUtilizationPage::syncParts() {
@@ -163,9 +160,8 @@ void CUtilizationPage::syncParts() {
         m_sidebar->addChild(part.button->element());
     }
 
-    // the one that was picked is gone
-    if (std::ranges::find(m_parts, m_selected, &SPart::key) == m_parts.end())
-        select(m_parts.front().key);
+    // the one that was picked, unless it's gone
+    select(std::ranges::contains(m_parts, m_selected, &SPart::key) ? m_selected : m_parts.front().key);
 }
 
 void CUtilizationPage::select(const std::string& key) {
