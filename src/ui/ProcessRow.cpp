@@ -1,4 +1,5 @@
 #include "ProcessRow.hpp"
+#include "Shorten.hpp"
 
 #include "../info/Readable.hpp"
 #include "../proc/ProcessList.hpp"
@@ -14,6 +15,9 @@ using namespace Hyprutils::Math;
 
 constexpr size_t GAP     = 12;
 constexpr float  PADDING = 4;
+
+// in characters, some processes have a whole command line as their name
+constexpr size_t MAX_NAME_LENGTH = 48;
 // of the text color, so it works with light and dark ones
 constexpr float STRIPE = 0.03F;
 
@@ -77,7 +81,7 @@ SP<IElement> CProcessRow::element() const {
 void CProcessRow::update(const Proc::SProcessUsage& process, const std::string& user) {
     m_pid = process.pid;
 
-    setCell(UI::PROCESS_COLUMN_NAME, std::string{process.name});
+    setCell(UI::PROCESS_COLUMN_NAME, UI::shorten(process.name, MAX_NAME_LENGTH));
     setCell(UI::PROCESS_COLUMN_PID, std::to_string(process.pid));
     setCell(UI::PROCESS_COLUMN_USER, std::string{user});
     setCell(UI::PROCESS_COLUMN_CPU, Info::readablePercent(process.cpu));
