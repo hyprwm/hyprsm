@@ -17,6 +17,7 @@ namespace Proc {
         double   cpu = 0;
 
         uint64_t memory = 0;
+        bool     kernel = false;
     };
 }
 

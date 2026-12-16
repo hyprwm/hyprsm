@@ -13,8 +13,12 @@ constexpr uint64_t KIB = 1024;
 constexpr size_t COMM_LENGTH = 15;
 
 // after the name, counting from the state, which is the 3rd field in proc(5)
+constexpr size_t FLAGS_WORD = 9 - 3;
 constexpr size_t UTIME_WORD = 14 - 3;
 constexpr size_t STIME_WORD = 15 - 3;
+
+// in the flags, from linux/sched.h
+constexpr uint64_t PF_KTHREAD = 0x00200000;
 
 // in "Uid:" there's the real one, then the effective one
 constexpr size_t EFFECTIVE_UID_WORD = 2;
@@ -61,14 +65,16 @@ std::optional<Proc::SProcessStat> Proc::parseProcessStat(std::string_view stat) 
     if (WORDS.size() <= STIME_WORD)
         return std::nullopt;
 
+    const auto FLAGS = number(WORDS[FLAGS_WORD]);
     const auto UTIME = number(WORDS[UTIME_WORD]);
     const auto STIME = number(WORDS[STIME_WORD]);
-    if (!UTIME || !STIME)
+    if (!FLAGS || !UTIME || !STIME)
         return std::nullopt;
 
     return SProcessStat{
         .name    = std::string{stat.substr(OPEN + 1, CLOSE - OPEN - 1)},
         .cpuTime = *UTIME + *STIME,
+        .kernel  = (*FLAGS & PF_KTHREAD) != 0,
     };
 }
 
@@ -120,6 +126,7 @@ static std::optional<Proc::SProcess> readProcess(int32_t pid) {
         .uid     = PARSED_STATUS->uid,
         .cpuTime = PARSED_STAT->cpuTime,
         .memory  = PARSED_STATUS->memory,
+        .kernel  = PARSED_STAT->kernel,
     };
 }
 

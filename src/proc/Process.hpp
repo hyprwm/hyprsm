@@ -14,6 +14,9 @@ namespace Proc {
 
         // user and system, in jiffies
         uint64_t cpuTime = 0;
+
+        // the kernel's own work, e.g. kworker
+        bool kernel = false;
     };
 
     // from /proc/<pid>/status
@@ -31,6 +34,7 @@ namespace Proc {
         uint32_t    uid     = 0;
         uint64_t    cpuTime = 0;
         uint64_t    memory  = 0;
+        bool        kernel  = false;
     };
 
     // the whole name of one the kernel cut, or of one of nix's wrappers, from argv[0]: e.g. "dbus-broker-launch" for "dbus-broker-lau", "Hyprland" for ".Hyprland-wrapp"

@@ -28,6 +28,7 @@ std::vector<Proc::SProcessUsage> CProcessList::update(std::vector<Proc::SProcess
             .uid    = process.uid,
             .cpu    = cpu,
             .memory = process.memory,
+            .kernel = process.kernel,
         });
     }
 

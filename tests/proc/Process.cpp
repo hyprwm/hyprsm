@@ -13,6 +13,14 @@ TEST(Process, stat) {
 
     EXPECT_EQ(RESULT->name, "my (odd) name");
     EXPECT_EQ(RESULT->cpuTime, 200);
+    EXPECT_FALSE(RESULT->kernel);
+}
+
+TEST(Process, kernelThreadStat) {
+    const auto RESULT = parseProcessStat("2 (kthreadd) S 0 0 0 0 -1 2129984 0 0 0 0 0 1 0 0 20 0 1 0 2 0 0 18446744073709551615\n");
+    ASSERT_TRUE(RESULT);
+
+    EXPECT_TRUE(RESULT->kernel);
 }
 
 TEST(Process, brokenStat) {
@@ -55,6 +63,7 @@ TEST(Process, findsItself) {
 
     EXPECT_EQ(IT->name, "hyprsm_tests");
     EXPECT_GT(IT->memory, 0);
+    EXPECT_FALSE(IT->kernel);
 }
 
 TEST(Process, cutNames) {
