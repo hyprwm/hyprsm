@@ -122,6 +122,17 @@ void CUtilizationPage::setShowVirtualInterfaces(bool show) {
     update();
 }
 
+void CUtilizationPage::rebuild() {
+    const auto SELECTED = m_selected;
+
+    m_parts.clear();
+    m_sidebar->clearChildren();
+    m_details->clearChildren();
+
+    syncParts();
+    select(std::ranges::contains(m_parts, SELECTED, &SPart::key) ? SELECTED : m_parts.front().key);
+}
+
 void CUtilizationPage::syncParts() {
     auto wanted = wantedParts();
 

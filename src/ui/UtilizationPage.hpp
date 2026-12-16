@@ -33,6 +33,9 @@ class CUtilizationPage {
     // e.g. bridges and VPNs, they're hidden at first
     void setShowVirtualInterfaces(bool show);
 
+    // every part again, e.g. their graphs span another time
+    void rebuild();
+
   private:
     struct SPart {
         // the same between samples, e.g. "disk:nvme0n1"

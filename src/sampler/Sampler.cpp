@@ -2,6 +2,8 @@
 
 #include "../helpers/Memory.hpp"
 
+#include <cmath>
+
 // 0 - 1, nothing out of nothing
 static double fraction(uint64_t part, uint64_t whole) {
     if (whole == 0)
@@ -98,6 +100,24 @@ void CSampler::sampleMemory() {
 
     m_memoryHistory.push(fraction(MEMORY.total - MEMORY.available, MEMORY.total));
     m_swapHistory.push(fraction(MEMORY.swapTotal - MEMORY.swapFree, MEMORY.swapTotal));
+}
+
+void CSampler::setInterval(double interval) {
+    m_interval = interval;
+
+    m_cpuHistory    = CHistory{DEFAULT_HISTORY_LENGTH};
+    m_memoryHistory = CHistory{DEFAULT_HISTORY_LENGTH};
+    m_swapHistory   = CHistory{DEFAULT_HISTORY_LENGTH};
+
+    // they keep histories of their own
+    m_disks     = CDiskSampler{};
+    m_network   = CNetworkSampler{};
+    m_gpus      = CGpuSampler{};
+    m_batteries = CBatterySampler{};
+}
+
+size_t CSampler::historySeconds() const {
+    return sc<size_t>(std::round(sc<double>(DEFAULT_HISTORY_LENGTH) * m_interval));
 }
 
 const SSample& CSampler::latest() const {

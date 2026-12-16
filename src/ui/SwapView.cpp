@@ -28,7 +28,7 @@ CSwapView::CSwapView(SP<IBackend> backend, const CSampler& sampler) : m_backend(
     m_used    = UI::detailsText(m_backend);
 
     m_layout->addChild(UI::detailsHeader(m_backend, title(), m_total));
-    m_layout->addChild(UI::markedGraph(m_backend, m_graph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_SWAP), m_maximum, sampler.swapHistory().length()));
+    m_layout->addChild(UI::markedGraph(m_backend, m_graph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_SWAP), m_maximum, sampler.historySeconds()));
     m_layout->addChild(m_used);
 }
 

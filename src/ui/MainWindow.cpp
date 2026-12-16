@@ -6,6 +6,10 @@
 
 #include "../i18n/Engine.hpp"
 
+#include <array>
+#include <format>
+#include <vector>
+
 #include <hyprtoolkit/core/Backend.hpp>
 #include <hyprtoolkit/element/Button.hpp>
 #include <hyprtoolkit/element/Rectangle.hpp>
@@ -17,6 +21,9 @@ using namespace Hyprtoolkit;
 
 constexpr float  MARGIN           = 8;
 constexpr double MENU_BUTTON_SIZE = 30;
+
+// in ms, the ones to pick from
+constexpr std::array INTERVALS = {500, 1000, 2000, 5000};
 
 CMainWindow::CMainWindow(SP<IBackend> backend, WP<CSampler> sampler) : m_backend(backend) {
     m_window = CWindowBuilder::begin()->appTitle(I18n::localize(I18n::TXT_KEY_TITLE))->appClass("hyprsm")->preferredSize({960, 640})->commence();
@@ -74,31 +81,50 @@ bool CMainWindow::open() {
 }
 
 void CMainWindow::openMenu() {
-    const auto KERNEL_THREADS     = m_showKernelThreads ? I18n::TXT_KEY_MENU_HIDE_KERNEL : I18n::TXT_KEY_MENU_SHOW_KERNEL;
-    const auto VIRTUAL_INTERFACES = m_showVirtualInterfaces ? I18n::TXT_KEY_MENU_HIDE_VIRTUAL : I18n::TXT_KEY_MENU_SHOW_VIRTUAL;
+    const auto                        KERNEL_THREADS     = m_showKernelThreads ? I18n::TXT_KEY_MENU_HIDE_KERNEL : I18n::TXT_KEY_MENU_SHOW_KERNEL;
+    const auto                        VIRTUAL_INTERFACES = m_showVirtualInterfaces ? I18n::TXT_KEY_MENU_HIDE_VIRTUAL : I18n::TXT_KEY_MENU_SHOW_VIRTUAL;
 
-    m_menu->rebuild()
-        ->items({
-            CContextMenuItemBuilder::begin()
-                ->name(I18n::localize(KERNEL_THREADS))
-                ->onActivated([this](SP<CContextMenuItem>) {
-                    m_showKernelThreads = !m_showKernelThreads;
-                    m_processesPage->setShowKernelThreads(m_showKernelThreads);
-                })
-                ->commence(),
-            CContextMenuItemBuilder::begin()
-                ->name(I18n::localize(VIRTUAL_INTERFACES))
-                ->onActivated([this](SP<CContextMenuItem>) {
-                    m_showVirtualInterfaces = !m_showVirtualInterfaces;
-                    m_utilizationPage->setShowVirtualInterfaces(m_showVirtualInterfaces);
-                })
-                ->commence(),
-            CContextMenuItem::separator(),
-            CContextMenuItemBuilder::begin()->name(I18n::localize(I18n::TXT_KEY_MENU_ABOUT))->onActivated([this](SP<CContextMenuItem>) { showAbout(); })->commence(),
-        })
-        ->commence();
+    std::vector<SP<CContextMenuItem>> items = {
+        CContextMenuItemBuilder::begin()
+            ->name(I18n::localize(KERNEL_THREADS))
+            ->onActivated([this](SP<CContextMenuItem>) {
+                m_showKernelThreads = !m_showKernelThreads;
+                m_processesPage->setShowKernelThreads(m_showKernelThreads);
+            })
+            ->commence(),
+        CContextMenuItemBuilder::begin()
+            ->name(I18n::localize(VIRTUAL_INTERFACES))
+            ->onActivated([this](SP<CContextMenuItem>) {
+                m_showVirtualInterfaces = !m_showVirtualInterfaces;
+                m_utilizationPage->setShowVirtualInterfaces(m_showVirtualInterfaces);
+            })
+            ->commence(),
+        CContextMenuItem::separator(),
+    };
 
+    for (const auto INTERVAL : INTERVALS) {
+        // e.g. "✓ Update every 1 s" for the one in use
+        const auto LABEL = I18n::localize(I18n::TXT_KEY_MENU_INTERVAL, {{"interval", std::format("{:g} s", INTERVAL / 1000.0)}});
+
+        items.emplace_back(CContextMenuItemBuilder::begin()
+                               ->name(INTERVAL == m_interval ? "✓ " + LABEL : std::string{LABEL})
+                               ->onActivated([this, INTERVAL](SP<CContextMenuItem>) { pickInterval(INTERVAL); })
+                               ->commence());
+    }
+
+    items.emplace_back(CContextMenuItem::separator());
+    items.emplace_back(CContextMenuItemBuilder::begin()->name(I18n::localize(I18n::TXT_KEY_MENU_ABOUT))->onActivated([this](SP<CContextMenuItem>) { showAbout(); })->commence());
+
+    m_menu->rebuild()->items(std::move(items))->commence();
     m_menu->open(m_window, m_window->cursorPos());
+}
+
+void CMainWindow::pickInterval(int interval) {
+    m_interval = interval;
+
+    // the sampler starts over first, then the graphs span the new time
+    m_events.intervalPicked.emit(interval);
+    m_utilizationPage->rebuild();
 }
 
 void CMainWindow::showAbout() {

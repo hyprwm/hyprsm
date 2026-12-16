@@ -69,8 +69,8 @@ CGpuView::CGpuView(SP<IBackend> backend, const CSampler& sampler, std::string na
                                  STAT_COLUMNS);
 
     m_layout->addChild(UI::detailsHeader(m_backend, title(), m_vendor));
-    m_layout->addChild(UI::markedGraph(m_backend, m_busyGraph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_UTILIZATION), BUSY_MAXIMUM, DEFAULT_HISTORY_LENGTH));
-    m_layout->addChild(UI::markedGraph(m_backend, m_vramGraph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_DEDICATED), m_vramMaximum, DEFAULT_HISTORY_LENGTH));
+    m_layout->addChild(UI::markedGraph(m_backend, m_busyGraph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_UTILIZATION), BUSY_MAXIMUM, sampler.historySeconds()));
+    m_layout->addChild(UI::markedGraph(m_backend, m_vramGraph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_DEDICATED), m_vramMaximum, sampler.historySeconds()));
     m_layout->addChild(m_stats->element());
 
     update(sampler);

@@ -32,12 +32,18 @@ class CMainWindow {
     struct {
         // the user wants out
         Hyprutils::Signal::CSignalT<> closed;
+
+        // how often to sample, in ms
+        Hyprutils::Signal::CSignalT<int> intervalPicked;
     } m_events;
 
   private:
     // on the cursor
-    void                          openMenu();
-    void                          showAbout();
+    void openMenu();
+    void showAbout();
+
+    // in ms
+    void                          pickInterval(int interval);
 
     WP<Hyprtoolkit::IBackend>     m_backend;
     SP<Hyprtoolkit::IWindow>      m_window;
@@ -45,9 +51,12 @@ class CMainWindow {
     UP<CAboutWindow>              m_about;
     bool                          m_showKernelThreads     = false;
     bool                          m_showVirtualInterfaces = false;
-    UP<CTabs>                     m_tabs;
-    UP<CProcessesPage>            m_processesPage;
-    UP<CUtilizationPage>          m_utilizationPage;
+
+    // in ms
+    int                  m_interval = 1000;
+    UP<CTabs>            m_tabs;
+    UP<CProcessesPage>   m_processesPage;
+    UP<CUtilizationPage> m_utilizationPage;
 
     struct {
         Hyprutils::Signal::CHyprSignalListener closeRequest;

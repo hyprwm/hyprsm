@@ -62,7 +62,13 @@ class CSampler {
     CSampler(const CSampler&) = delete;
     CSampler(CSampler&&)      = delete;
 
-    void           sample();
+    void sample();
+
+    // in seconds, how often it's sampled. The history starts over, it'd mean something else
+    void setInterval(double interval);
+
+    // of the history, e.g. 60 when it's every second
+    size_t         historySeconds() const;
 
     const SSample& latest() const;
 
@@ -112,6 +118,8 @@ class CSampler {
     CNetworkSampler               m_network;
     CGpuSampler                   m_gpus;
     CBatterySampler               m_batteries;
+
+    double                        m_interval = 1;
 
     // when the last sample was taken
     std::optional<std::chrono::steady_clock::time_point> m_lastSample;

@@ -113,7 +113,7 @@ CMemoryView::CMemoryView(SP<IBackend> backend, const CSampler& sampler) : m_back
                                  STAT_COLUMNS);
 
     m_layout->addChild(UI::detailsHeader(m_backend, title(), m_total));
-    m_layout->addChild(UI::markedGraph(m_backend, m_graph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_MEMORY), m_maximum, sampler.memoryHistory().length()));
+    m_layout->addChild(UI::markedGraph(m_backend, m_graph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_MEMORY), m_maximum, sampler.historySeconds()));
     m_layout->addChild(m_composition->element());
     m_layout->addChild(m_stats->element());
 }

@@ -2,6 +2,8 @@
 
 #include "../helpers/Memory.hpp"
 
+#include <chrono>
+
 namespace Hyprtoolkit {
     class CRepeatingTimer;
     class IBackend;
@@ -19,7 +21,10 @@ class CApp {
     int run();
 
   private:
-    void                             quit(int exitCode);
+    void quit(int exitCode);
+
+    // how often it's sampled
+    void                             setInterval(std::chrono::milliseconds interval);
 
     SP<Hyprtoolkit::IBackend>        m_backend;
     UP<CSampler>                     m_sampler;

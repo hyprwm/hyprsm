@@ -107,7 +107,7 @@ CCpuView::CCpuView(SP<IBackend> backend, const CSampler& sampler) : m_backend(ba
     const auto MAXIMUM = UI::detailsText(m_backend, true, CFontSize::HT_FONT_SMALL);
     MAXIMUM->setText(Info::readablePercent(1));
 
-    m_layout->addChild(UI::markedGraph(m_backend, m_graph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_UTILIZATION), MAXIMUM, sampler.cpuHistory().length()));
+    m_layout->addChild(UI::markedGraph(m_backend, m_graph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_UTILIZATION), MAXIMUM, sampler.historySeconds()));
     m_layout->addChild(m_stats->element());
     m_layout->addChild(m_coreGrid);
 }

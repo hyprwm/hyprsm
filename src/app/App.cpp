@@ -11,7 +11,7 @@
 
 using namespace Hyprtoolkit;
 
-constexpr auto SAMPLE_INTERVAL = std::chrono::seconds{1};
+constexpr auto SAMPLE_INTERVAL = std::chrono::milliseconds{1000};
 
 CApp::CApp() = default;
 
@@ -34,17 +34,31 @@ int CApp::run() {
 
     m_window = makeUnique<CMainWindow>(m_backend, m_sampler);
     m_window->m_events.closed.listenStatic([this] { quit(0); });
+    m_window->m_events.intervalPicked.listenStatic([this](int interval) {
+        setInterval(std::chrono::milliseconds{interval});
+
+        // what the history was of is gone, disks and the like come back with a sample
+        m_sampler->sample();
+    });
 
     if (!m_window->open()) {
         g_logger->log(LOG_CRIT, "Couldn't open a window");
         return 1;
     }
 
-    m_sampleTimer = m_backend->addRepeatingTimer(SAMPLE_INTERVAL, [this] { m_sampler->sample(); });
+    setInterval(SAMPLE_INTERVAL);
 
     m_backend->enterLoop();
 
     return m_exitCode;
+}
+
+void CApp::setInterval(std::chrono::milliseconds interval) {
+    if (m_sampleTimer)
+        m_sampleTimer->cancel();
+
+    m_sampler->setInterval(std::chrono::duration<double>(interval).count());
+    m_sampleTimer = m_backend->addRepeatingTimer(interval, [this] { m_sampler->sample(); });
 }
 
 void CApp::quit(int exitCode) {

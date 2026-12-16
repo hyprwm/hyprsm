@@ -81,7 +81,7 @@ CBatteryView::CBatteryView(SP<IBackend> backend, const CSampler& sampler, std::s
                                  STAT_COLUMNS);
 
     m_layout->addChild(UI::detailsHeader(m_backend, title(), KIND));
-    m_layout->addChild(UI::markedGraph(m_backend, m_graph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_CHARGE), MAXIMUM, DEFAULT_HISTORY_LENGTH));
+    m_layout->addChild(UI::markedGraph(m_backend, m_graph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_CHARGE), MAXIMUM, sampler.historySeconds()));
     m_layout->addChild(m_stats->element());
 
     update(sampler);

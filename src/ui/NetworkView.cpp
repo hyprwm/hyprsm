@@ -101,7 +101,7 @@ CNetworkView::CNetworkView(SP<IBackend> backend, const CSampler& sampler, std::s
     const auto NOTHING = UI::detailsText(m_backend);
 
     m_layout->addChild(UI::detailsHeader(m_backend, title(), NOTHING));
-    m_layout->addChild(UI::markedGraph(m_backend, m_graph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_THROUGHPUT), m_maximum, DEFAULT_HISTORY_LENGTH));
+    m_layout->addChild(UI::markedGraph(m_backend, m_graph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_THROUGHPUT), m_maximum, sampler.historySeconds()));
     m_layout->addChild(m_stats->element());
     m_layout->addChild(LINES);
 

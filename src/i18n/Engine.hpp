@@ -159,6 +159,8 @@ namespace I18n {
         TXT_KEY_MENU_COPY_COMMAND,
         TXT_KEY_MENU_OPEN_LOCATION,
 
+        TXT_KEY_MENU_INTERVAL,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

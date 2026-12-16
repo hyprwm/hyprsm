@@ -73,7 +73,7 @@ CDiskView::CDiskView(SP<IBackend> backend, const CSampler& sampler, std::string 
                                  },
                                  STAT_COLUMNS);
 
-    const auto SECONDS = DEFAULT_HISTORY_LENGTH;
+    const auto SECONDS = sampler.historySeconds();
 
     m_layout->addChild(UI::detailsHeader(m_backend, title(), m_model));
     m_layout->addChild(UI::markedGraph(m_backend, m_activeGraph, GRAPH_HEIGHT, I18n::localize(I18n::TXT_KEY_GRAPH_ACTIVE_TIME), ACTIVE_MAXIMUM, SECONDS));
