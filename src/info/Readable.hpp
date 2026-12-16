@@ -16,6 +16,12 @@ namespace Info {
     // e.g. "12.5%", from 0 - 1
     std::string readablePercent(double fraction);
 
+    // e.g. "54 °C"
+    std::string readableTemperature(double celsius);
+
+    // e.g. "45.2 W"
+    std::string readablePower(double watts);
+
     // e.g. "4.39 GHz", from kHz
     std::string readableSpeed(uint64_t kHz);
 

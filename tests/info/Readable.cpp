@@ -44,3 +44,8 @@ TEST(Readable, bitRate) {
     EXPECT_EQ(readableBitRate(11'787'500), "94.3 Mbps");
     EXPECT_EQ(readableBitRate(125'000'000), "1.0 Gbps");
 }
+
+TEST(Readable, temperatureAndPower) {
+    EXPECT_EQ(readableTemperature(54.4), "54 °C");
+    EXPECT_EQ(readablePower(45.25), "45.2 W");
+}

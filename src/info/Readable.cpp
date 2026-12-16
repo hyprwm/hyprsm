@@ -50,6 +50,14 @@ std::string Info::readablePercent(double fraction) {
     return std::format("{:.1f}%", fraction * 100);
 }
 
+std::string Info::readableTemperature(double celsius) {
+    return std::format("{:.0f} °C", celsius);
+}
+
+std::string Info::readablePower(double watts) {
+    return std::format("{:.1f} W", watts);
+}
+
 std::string Info::readableSpeed(uint64_t kHz) {
     if (kHz < 1'000'000)
         return std::format("{} MHz", kHz / 1000);
