@@ -1,4 +1,5 @@
 #include "MainWindow.hpp"
+#include "ProcessesPage.hpp"
 #include "Tabs.hpp"
 
 #include "../i18n/Engine.hpp"
@@ -13,7 +14,7 @@ using namespace Hyprtoolkit;
 
 constexpr float MARGIN = 8;
 
-CMainWindow::CMainWindow(SP<IBackend> backend) {
+CMainWindow::CMainWindow(SP<IBackend> backend, WP<CSampler> sampler) {
     m_window = CWindowBuilder::begin()->appTitle(I18n::localize(I18n::TXT_KEY_TITLE))->appClass("hyprsm")->preferredSize({960, 640})->commence();
 
     if (!m_window)
@@ -25,9 +26,11 @@ CMainWindow::CMainWindow(SP<IBackend> backend) {
                                 ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})
                                 ->commence();
 
+    m_processesPage = makeUnique<CProcessesPage>(backend, sampler);
+
     m_tabs = makeUnique<CTabs>();
     m_tabs->element()->setMargin(MARGIN);
-    m_tabs->add(I18n::localize(I18n::TXT_KEY_TAB_PROCESSES), CNullBuilder::begin()->commence());
+    m_tabs->add(I18n::localize(I18n::TXT_KEY_TAB_PROCESSES), m_processesPage->element());
     m_tabs->add(I18n::localize(I18n::TXT_KEY_TAB_UTILIZATION), CNullBuilder::begin()->commence());
 
     m_listeners.closeRequest = m_window->m_events.closeRequest.listen([this] { m_events.closed.emit(); });

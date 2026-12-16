@@ -1,11 +1,17 @@
 #include "App.hpp"
 
 #include "../helpers/Logger.hpp"
+#include "../sampler/Sampler.hpp"
 #include "../ui/MainWindow.hpp"
 
+#include <chrono>
+
 #include <hyprtoolkit/core/Backend.hpp>
+#include <hyprtoolkit/core/Timer.hpp>
 
 using namespace Hyprtoolkit;
+
+constexpr auto SAMPLE_INTERVAL = std::chrono::seconds{1};
 
 CApp::CApp() = default;
 
@@ -22,13 +28,19 @@ int CApp::run() {
         return 1;
     }
 
-    m_window = makeUnique<CMainWindow>(m_backend);
+    // there's something to show from the start
+    m_sampler = makeUnique<CSampler>();
+    m_sampler->sample();
+
+    m_window = makeUnique<CMainWindow>(m_backend, m_sampler);
     m_window->m_events.closed.listenStatic([this] { quit(0); });
 
     if (!m_window->open()) {
         g_logger->log(LOG_CRIT, "Couldn't open a window");
         return 1;
     }
+
+    m_sampleTimer = m_backend->addRepeatingTimer(SAMPLE_INTERVAL, [this] { m_sampler->sample(); });
 
     m_backend->enterLoop();
 
@@ -40,6 +52,7 @@ void CApp::quit(int exitCode) {
 
     // not from a handler, whatever is calling us might get destroyed
     m_backend->addIdle([this] {
+        m_sampleTimer->cancel();
         m_window.reset();
         m_backend->destroy();
     });

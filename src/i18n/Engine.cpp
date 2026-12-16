@@ -14,17 +14,31 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_TAB_PROCESSES, "Processes");
     engine.registerEntry("en_US", TXT_KEY_TAB_UTILIZATION, "Utilization");
 
+    engine.registerEntry("en_US", TXT_KEY_COLUMN_NAME, "Name");
+    engine.registerEntry("en_US", TXT_KEY_COLUMN_PID, "PID");
+    engine.registerEntry("en_US", TXT_KEY_COLUMN_USER, "User");
+    engine.registerEntry("en_US", TXT_KEY_COLUMN_CPU, "CPU");
+    engine.registerEntry("en_US", TXT_KEY_COLUMN_MEMORY, "Memory");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
     engine.registerEntry("pl_PL", TXT_KEY_TAB_PROCESSES, "Procesy");
     engine.registerEntry("pl_PL", TXT_KEY_TAB_UTILIZATION, "Wykorzystanie");
 
+    engine.registerEntry("pl_PL", TXT_KEY_COLUMN_NAME, "Nazwa");
+    engine.registerEntry("pl_PL", TXT_KEY_COLUMN_USER, "Użytkownik");
+    engine.registerEntry("pl_PL", TXT_KEY_COLUMN_MEMORY, "Pamięć");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
     engine.registerEntry("ja_JP", TXT_KEY_TAB_PROCESSES, "プロセス");
     engine.registerEntry("ja_JP", TXT_KEY_TAB_UTILIZATION, "使用状況");
+
+    engine.registerEntry("ja_JP", TXT_KEY_COLUMN_NAME, "名前");
+    engine.registerEntry("ja_JP", TXT_KEY_COLUMN_USER, "ユーザー");
+    engine.registerEntry("ja_JP", TXT_KEY_COLUMN_MEMORY, "メモリ");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

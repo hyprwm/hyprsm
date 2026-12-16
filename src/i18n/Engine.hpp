@@ -12,6 +12,12 @@ namespace I18n {
         TXT_KEY_TAB_PROCESSES,
         TXT_KEY_TAB_UTILIZATION,
 
+        TXT_KEY_COLUMN_NAME,
+        TXT_KEY_COLUMN_PID,
+        TXT_KEY_COLUMN_USER,
+        TXT_KEY_COLUMN_CPU,
+        TXT_KEY_COLUMN_MEMORY,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

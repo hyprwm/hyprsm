@@ -11,11 +11,13 @@ namespace Hyprtoolkit {
 }
 
 // the one window there is
+class CProcessesPage;
+class CSampler;
 class CTabs;
 
 class CMainWindow {
   public:
-    CMainWindow(SP<Hyprtoolkit::IBackend> backend);
+    CMainWindow(SP<Hyprtoolkit::IBackend> backend, WP<CSampler> sampler);
     ~CMainWindow();
 
     CMainWindow(const CMainWindow&) = delete;
@@ -32,6 +34,7 @@ class CMainWindow {
   private:
     SP<Hyprtoolkit::IWindow> m_window;
     UP<CTabs>                m_tabs;
+    UP<CProcessesPage>       m_processesPage;
 
     struct {
         Hyprutils::Signal::CHyprSignalListener closeRequest;

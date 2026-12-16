@@ -1,0 +1,75 @@
+#include "ProcessRow.hpp"
+
+#include "../info/Readable.hpp"
+#include "../proc/ProcessList.hpp"
+
+#include <hyprtoolkit/core/Backend.hpp>
+#include <hyprtoolkit/element/Rectangle.hpp>
+#include <hyprtoolkit/element/RowLayout.hpp>
+#include <hyprtoolkit/element/Text.hpp>
+#include <hyprtoolkit/palette/Palette.hpp>
+
+using namespace Hyprtoolkit;
+using namespace Hyprutils::Math;
+
+constexpr double ROW_HEIGHT = 24;
+constexpr size_t GAP        = 12;
+constexpr float  PADDING    = 4;
+
+CProcessRow::CProcessRow(SP<IBackend> backend) {
+    const auto WEAK = WP<IBackend>{backend};
+
+    m_background = CRectangleBuilder::begin()
+                       ->color([this, WEAK] { return m_hovered ? WEAK->getPalette()->m_colors.base : CHyprColor{0, 0, 0, 0}; })
+                       ->rounding(backend->getPalette()->m_vars.smallRounding)
+                       ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, ROW_HEIGHT}})
+                       ->commence();
+
+    const auto LAYOUT = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
+    LAYOUT->setMargin(PADDING);
+
+    for (size_t column = 0; column < m_cells.size(); ++column) {
+        m_cells[column] = CTextBuilder::begin()
+                              ->markup(false)
+                              ->color([WEAK] { return WEAK->getPalette()->m_colors.text; })
+                              ->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_AUTO, {1, 1}})
+                              ->noEllipsize(true)
+                              ->commence();
+
+        LAYOUT->addChild(UI::processCell(sc<UI::eProcessColumn>(column), m_cells[column]));
+    }
+
+    m_background->addChild(LAYOUT);
+
+    m_background->setReceivesMouse(true);
+
+    m_background->setMouseEnter([this](const Vector2D&) {
+        m_hovered = true;
+        m_background->refreshColors();
+    });
+
+    m_background->setMouseLeave([this] {
+        m_hovered = false;
+        m_background->refreshColors();
+    });
+}
+
+SP<IElement> CProcessRow::element() const {
+    return m_background;
+}
+
+void CProcessRow::update(const Proc::SProcessUsage& process, const std::string& user) {
+    setCell(UI::PROCESS_COLUMN_NAME, std::string{process.name});
+    setCell(UI::PROCESS_COLUMN_PID, std::to_string(process.pid));
+    setCell(UI::PROCESS_COLUMN_USER, std::string{user});
+    setCell(UI::PROCESS_COLUMN_CPU, Info::readablePercent(process.cpu));
+    setCell(UI::PROCESS_COLUMN_MEMORY, Info::readableSize(process.memory));
+}
+
+void CProcessRow::setCell(UI::eProcessColumn column, std::string&& text) {
+    if (m_shown[column] == text)
+        return;
+
+    m_shown[column] = std::move(text);
+    m_cells[column]->setText(m_shown[column]);
+}
