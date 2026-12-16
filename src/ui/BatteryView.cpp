@@ -36,6 +36,7 @@ enum eStat : uint8_t {
     STAT_TIME_LEFT,
     STAT_ENERGY,
     STAT_HEALTH,
+    STAT_CYCLES,
 };
 
 static std::string status(Proc::eBatteryStatus status) {
@@ -77,6 +78,7 @@ CBatteryView::CBatteryView(SP<IBackend> backend, const CSampler& sampler, std::s
                                      I18n::localize(I18n::TXT_KEY_STAT_TIME_LEFT),
                                      I18n::localize(I18n::TXT_KEY_STAT_ENERGY),
                                      I18n::localize(I18n::TXT_KEY_STAT_HEALTH),
+                                     I18n::localize(I18n::TXT_KEY_STAT_CYCLES),
                                  },
                                  STAT_COLUMNS);
 
@@ -143,4 +145,6 @@ void CBatteryView::update(const CSampler& sampler) {
         m_stats->set(STAT_HEALTH, Info::readablePercent(*BATTERY.energyFull / *BATTERY.energyDesign));
     else
         m_stats->set(STAT_HEALTH, std::string{UNKNOWN});
+
+    m_stats->set(STAT_CYCLES, BATTERY.cycles ? std::to_string(*BATTERY.cycles) : std::string{UNKNOWN});
 }

@@ -184,6 +184,8 @@ namespace I18n {
 
         TXT_KEY_SWAP_COMPRESSED,
 
+        TXT_KEY_STAT_CYCLES,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };
