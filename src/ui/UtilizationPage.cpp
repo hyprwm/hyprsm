@@ -6,6 +6,7 @@
 #include "GpuView.hpp"
 #include "MemoryView.hpp"
 #include "NetworkView.hpp"
+#include "SensorsView.hpp"
 #include "SwapView.hpp"
 
 #include "../sampler/Sampler.hpp"
@@ -127,6 +128,11 @@ std::vector<CUtilizationPage::SWantedPart> CUtilizationPage::wantedParts() const
             .make = [BACKEND, &SAMPLER, name = battery.battery.name] { return UP<IUtilizationView>{makeUnique<CBatteryView>(BACKEND, SAMPLER, name)}; },
         });
     }
+
+    // e.g. in a virtual machine there's none
+    const auto READS = [](const Proc::SHwmon& hwmon) { return !hwmon.temperatures.empty() || !hwmon.fans.empty() || hwmon.power; };
+    if (std::ranges::any_of(SAMPLER.latest().hwmons, READS))
+        result.emplace_back(SWantedPart{.key = "sensors", .make = [BACKEND, &SAMPLER] { return UP<IUtilizationView>{makeUnique<CSensorsView>(BACKEND, SAMPLER)}; }});
 
     return result;
 }

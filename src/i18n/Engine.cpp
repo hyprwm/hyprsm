@@ -179,6 +179,11 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_CONNECTION_CONNECTING, "Connecting");
     engine.registerEntry("en_US", TXT_KEY_CONNECTION_CLOSING, "Closing");
 
+    engine.registerEntry("en_US", TXT_KEY_UTILIZATION_SENSORS, "Sensors");
+    engine.registerEntry("en_US", TXT_KEY_GRAPH_HOTTEST, "Hottest temperature");
+    engine.registerEntry("en_US", TXT_KEY_SENSOR_TEMPERATURE, "Temperature {index}");
+    engine.registerEntry("en_US", TXT_KEY_SENSOR_FAN, "Fan {index}");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -348,6 +353,11 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_CONNECTION_CONNECTING, "Łączenie");
     engine.registerEntry("pl_PL", TXT_KEY_CONNECTION_CLOSING, "Zamykanie");
 
+    engine.registerEntry("pl_PL", TXT_KEY_UTILIZATION_SENSORS, "Czujniki");
+    engine.registerEntry("pl_PL", TXT_KEY_GRAPH_HOTTEST, "Najwyższa temperatura");
+    engine.registerEntry("pl_PL", TXT_KEY_SENSOR_TEMPERATURE, "Temperatura {index}");
+    engine.registerEntry("pl_PL", TXT_KEY_SENSOR_FAN, "Wentylator {index}");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -515,6 +525,11 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_CONNECTION_ESTABLISHED, "確立");
     engine.registerEntry("ja_JP", TXT_KEY_CONNECTION_CONNECTING, "接続中");
     engine.registerEntry("ja_JP", TXT_KEY_CONNECTION_CLOSING, "切断中");
+
+    engine.registerEntry("ja_JP", TXT_KEY_UTILIZATION_SENSORS, "センサー");
+    engine.registerEntry("ja_JP", TXT_KEY_GRAPH_HOTTEST, "最高温度");
+    engine.registerEntry("ja_JP", TXT_KEY_SENSOR_TEMPERATURE, "温度 {index}");
+    engine.registerEntry("ja_JP", TXT_KEY_SENSOR_FAN, "ファン {index}");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

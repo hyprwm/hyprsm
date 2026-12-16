@@ -177,6 +177,11 @@ namespace I18n {
         TXT_KEY_CONNECTION_CONNECTING,
         TXT_KEY_CONNECTION_CLOSING,
 
+        TXT_KEY_UTILIZATION_SENSORS,
+        TXT_KEY_GRAPH_HOTTEST,
+        TXT_KEY_SENSOR_TEMPERATURE,
+        TXT_KEY_SENSOR_FAN,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };
