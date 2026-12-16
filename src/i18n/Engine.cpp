@@ -123,6 +123,16 @@ void I18n::initEngine() {
 
     engine.registerEntry("en_US", TXT_KEY_STAT_TEMPERATURE, "Temperature");
 
+    engine.registerEntry("en_US", TXT_KEY_GPU_TITLE, "GPU {name}");
+    engine.registerEntry("en_US", TXT_KEY_GRAPH_DEDICATED, "Dedicated memory usage");
+    engine.registerEntry("en_US", TXT_KEY_STAT_DEDICATED, "Dedicated memory");
+    engine.registerEntry("en_US", TXT_KEY_STAT_SHARED_GPU, "Shared memory");
+    engine.registerEntry("en_US", TXT_KEY_STAT_CLOCK, "Clock");
+    engine.registerEntry("en_US", TXT_KEY_STAT_MEMORY_CLOCK, "Memory clock");
+    engine.registerEntry("en_US", TXT_KEY_STAT_POWER, "Power");
+    engine.registerEntry("en_US", TXT_KEY_STAT_FAN, "Fan");
+    engine.registerEntry("en_US", TXT_KEY_RPM, "{rpm} RPM");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -236,6 +246,16 @@ void I18n::initEngine() {
 
     engine.registerEntry("pl_PL", TXT_KEY_STAT_TEMPERATURE, "Temperatura");
 
+    engine.registerEntry("pl_PL", TXT_KEY_GPU_TITLE, "GPU {name}");
+    engine.registerEntry("pl_PL", TXT_KEY_GRAPH_DEDICATED, "Użycie pamięci dedykowanej");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_DEDICATED, "Pamięć dedykowana");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_SHARED_GPU, "Pamięć współdzielona");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_CLOCK, "Taktowanie");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_MEMORY_CLOCK, "Taktowanie pamięci");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_POWER, "Moc");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_FAN, "Wentylator");
+    engine.registerEntry("pl_PL", TXT_KEY_RPM, "{rpm} obr./min");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -347,6 +367,16 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_MENU_HIDE_VIRTUAL, "仮想ネットワークインターフェースを隠す");
 
     engine.registerEntry("ja_JP", TXT_KEY_STAT_TEMPERATURE, "温度");
+
+    engine.registerEntry("ja_JP", TXT_KEY_GPU_TITLE, "GPU {name}");
+    engine.registerEntry("ja_JP", TXT_KEY_GRAPH_DEDICATED, "専用メモリ使用量");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_DEDICATED, "専用メモリ");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_SHARED_GPU, "共有メモリ");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_CLOCK, "クロック");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_MEMORY_CLOCK, "メモリクロック");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_POWER, "電力");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_FAN, "ファン");
+    engine.registerEntry("ja_JP", TXT_KEY_RPM, "{rpm} RPM");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

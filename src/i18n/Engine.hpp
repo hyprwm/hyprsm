@@ -121,6 +121,16 @@ namespace I18n {
 
         TXT_KEY_STAT_TEMPERATURE,
 
+        TXT_KEY_GPU_TITLE,
+        TXT_KEY_GRAPH_DEDICATED,
+        TXT_KEY_STAT_DEDICATED,
+        TXT_KEY_STAT_SHARED_GPU,
+        TXT_KEY_STAT_CLOCK,
+        TXT_KEY_STAT_MEMORY_CLOCK,
+        TXT_KEY_STAT_POWER,
+        TXT_KEY_STAT_FAN,
+        TXT_KEY_RPM,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

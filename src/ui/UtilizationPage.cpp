@@ -2,6 +2,7 @@
 #include "CpuView.hpp"
 #include "DeviceButton.hpp"
 #include "DiskView.hpp"
+#include "GpuView.hpp"
 #include "MemoryView.hpp"
 #include "NetworkView.hpp"
 #include "SwapView.hpp"
@@ -79,6 +80,13 @@ std::vector<CUtilizationPage::SWantedPart> CUtilizationPage::wantedParts() const
     // without swap, there's nothing to show
     if (const auto& MEMORY = SAMPLER.latest().memory; MEMORY && MEMORY->swapTotal > 0)
         result.emplace_back(SWantedPart{.key = "swap", .make = [BACKEND, &SAMPLER] { return UP<IUtilizationView>{makeUnique<CSwapView>(BACKEND, SAMPLER)}; }});
+
+    for (const auto& gpu : SAMPLER.gpus()) {
+        result.emplace_back(SWantedPart{
+            .key  = "gpu:" + gpu.gpu.name,
+            .make = [BACKEND, &SAMPLER, name = gpu.gpu.name] { return UP<IUtilizationView>{makeUnique<CGpuView>(BACKEND, SAMPLER, name)}; },
+        });
+    }
 
     for (const auto& disk : SAMPLER.disks()) {
         result.emplace_back(SWantedPart{
