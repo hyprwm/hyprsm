@@ -39,6 +39,8 @@ constexpr auto   HEADERS = std::to_array<I18n::eTextKeys>({
     I18n::TXT_KEY_COLUMN_USER,
     I18n::TXT_KEY_COLUMN_CPU,
     I18n::TXT_KEY_COLUMN_MEMORY,
+    I18n::TXT_KEY_COLUMN_DISK,
+    I18n::TXT_KEY_COLUMN_GPU,
 });
 
 static_assert(HEADERS.size() == UI::PROCESS_COLUMN_COUNT);

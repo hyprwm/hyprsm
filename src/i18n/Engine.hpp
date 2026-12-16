@@ -149,6 +149,9 @@ namespace I18n {
 
         TXT_KEY_SEARCH_PROCESSES,
 
+        TXT_KEY_COLUMN_DISK,
+        TXT_KEY_COLUMN_GPU,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

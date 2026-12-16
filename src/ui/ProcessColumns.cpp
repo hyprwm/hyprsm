@@ -7,11 +7,11 @@
 using namespace Hyprtoolkit;
 
 // the name grows instead
-constexpr std::array<double, UI::PROCESS_COLUMN_COUNT> WIDTHS = {0, 80, 120, 80, 100};
+constexpr std::array<double, UI::PROCESS_COLUMN_COUNT> WIDTHS = {0, 72, 110, 64, 90, 90, 64};
 
 SP<IElement>                                           UI::processCell(eProcessColumn column, SP<IElement> content) {
     // numbers are easier to compare on the right
-    const auto ALIGN_RIGHT = column == PROCESS_COLUMN_PID || column == PROCESS_COLUMN_CPU || column == PROCESS_COLUMN_MEMORY;
+    const auto ALIGN_RIGHT = column != PROCESS_COLUMN_NAME && column != PROCESS_COLUMN_USER;
 
     const auto CELL = CRowLayoutBuilder::begin()
                           ->align(HT_LAYOUT_ALIGN_CENTER)

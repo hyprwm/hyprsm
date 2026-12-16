@@ -21,6 +21,10 @@ static std::weak_ordering compare(const Proc::SProcessUsage& a, const Proc::SPro
         case UI::PROCESS_COLUMN_USER: return compareText(users.name(a.uid), users.name(b.uid));
         case UI::PROCESS_COLUMN_CPU: return std::weak_order(a.cpu, b.cpu);
         case UI::PROCESS_COLUMN_MEMORY: return a.memory <=> b.memory;
+
+        // what's not known is the least
+        case UI::PROCESS_COLUMN_DISK: return std::weak_order(a.disk.value_or(-1), b.disk.value_or(-1));
+        case UI::PROCESS_COLUMN_GPU: return std::weak_order(a.gpu.value_or(-1), b.gpu.value_or(-1));
         default: return std::weak_ordering::equivalent;
     }
 }

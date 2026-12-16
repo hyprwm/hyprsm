@@ -151,6 +151,9 @@ void I18n::initEngine() {
 
     engine.registerEntry("en_US", TXT_KEY_SEARCH_PROCESSES, "Search by name or PID");
 
+    engine.registerEntry("en_US", TXT_KEY_COLUMN_DISK, "Disk");
+    engine.registerEntry("en_US", TXT_KEY_COLUMN_GPU, "GPU");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -292,6 +295,9 @@ void I18n::initEngine() {
 
     engine.registerEntry("pl_PL", TXT_KEY_SEARCH_PROCESSES, "Szukaj po nazwie lub PID");
 
+    engine.registerEntry("pl_PL", TXT_KEY_COLUMN_DISK, "Dysk");
+    engine.registerEntry("pl_PL", TXT_KEY_COLUMN_GPU, "GPU");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -431,6 +437,9 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_STAT_HEALTH, "劣化度");
 
     engine.registerEntry("ja_JP", TXT_KEY_SEARCH_PROCESSES, "名前または PID で検索");
+
+    engine.registerEntry("ja_JP", TXT_KEY_COLUMN_DISK, "ディスク");
+    engine.registerEntry("ja_JP", TXT_KEY_COLUMN_GPU, "GPU");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

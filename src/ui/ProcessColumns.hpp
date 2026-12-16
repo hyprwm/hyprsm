@@ -16,6 +16,8 @@ namespace UI {
         PROCESS_COLUMN_USER,
         PROCESS_COLUMN_CPU,
         PROCESS_COLUMN_MEMORY,
+        PROCESS_COLUMN_DISK,
+        PROCESS_COLUMN_GPU,
 
         // not a column, how many there are
         PROCESS_COLUMN_COUNT,

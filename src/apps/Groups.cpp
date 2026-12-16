@@ -1,5 +1,7 @@
 #include "Groups.hpp"
 
+#include <algorithm>
+#include <optional>
 #include <unordered_map>
 
 // parents can't go in a circle, but a broken read shouldn't hang
@@ -12,10 +14,27 @@ static Apps::SProcessGroup makeGroup(std::string&& key, std::vector<Proc::SProce
     group.summary.cpu    = 0;
     group.summary.memory = 0;
 
+    // what isn't known of any of them isn't known of the group
+    const auto add = []<typename T>(std::optional<T>& sum, const std::optional<T>& value) {
+        if (value)
+            sum = sum.value_or(0) + *value;
+    };
+
+    group.summary.disk.reset();
+    group.summary.gpu.reset();
+    group.summary.gpuMemory.reset();
+
     for (const auto& process : group.processes) {
         group.summary.cpu += process.cpu;
         group.summary.memory += process.memory;
+
+        add(group.summary.disk, process.disk);
+        add(group.summary.gpu, process.gpu);
+        add(group.summary.gpuMemory, process.gpuMemory);
     }
+
+    if (group.summary.gpu)
+        group.summary.gpu = std::min(*group.summary.gpu, 1.0);
 
     return group;
 }

@@ -68,3 +68,19 @@ TEST(Groups, byName) {
 
     EXPECT_EQ(pids(RESULT[1].processes), (std::vector<int32_t>{2}));
 }
+
+// what's known of any of them adds up
+TEST(Groups, summaries) {
+    auto a = process(1, 0, "x");
+    a.disk = 100;
+    a.gpu  = 0.25;
+    auto b = process(2, 0, "x");
+    b.disk = 50;
+
+    const auto RESULT = groupByName({a, b, process(3, 0, "y")});
+    ASSERT_EQ(RESULT.size(), 2);
+
+    EXPECT_EQ(RESULT[0].summary.disk, 150);
+    EXPECT_EQ(RESULT[0].summary.gpu, 0.25);
+    EXPECT_EQ(RESULT[1].summary.disk, std::nullopt);
+}

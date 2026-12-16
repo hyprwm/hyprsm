@@ -30,6 +30,9 @@ constexpr double LEAD_WIDTH = 16;
 constexpr double ICON_SIZE = 16;
 constexpr size_t NAME_GAP  = 6;
 
+// what's not known
+constexpr std::string_view UNKNOWN = "—";
+
 // of the text color, so it works with light and dark ones
 constexpr float         STRIPE = 0.03F;
 
@@ -151,6 +154,10 @@ void CProcessRow::show(const Proc::SProcessUsage& process, const std::string& us
     setCell(UI::PROCESS_COLUMN_USER, std::string{user});
     setCell(UI::PROCESS_COLUMN_CPU, Info::readablePercent(process.cpu));
     setCell(UI::PROCESS_COLUMN_MEMORY, Info::readableSize(process.memory));
+
+    // someone else's can't be looked into, and most don't use a gpu
+    setCell(UI::PROCESS_COLUMN_DISK, process.disk ? Info::readableByteRate(*process.disk) : std::string{UNKNOWN});
+    setCell(UI::PROCESS_COLUMN_GPU, process.gpu ? Info::readablePercent(*process.gpu) : std::string{});
 }
 
 void CProcessRow::setIcon(SP<SAppIcon> icon) {
