@@ -1,0 +1,33 @@
+#pragma once
+
+#include "Process.hpp"
+
+#include <cstdint>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+namespace Proc {
+    struct SProcessUsage {
+        int32_t     pid = 0;
+        std::string name;
+        uint32_t    uid = 0;
+
+        // 0 - 1, of all of the cores together
+        double   cpu = 0;
+
+        uint64_t memory = 0;
+    };
+}
+
+// how busy processes were since the last update
+class CProcessList {
+  public:
+    // the processes, and the time all of the cores spent, from about the same moment
+    std::vector<Proc::SProcessUsage> update(std::vector<Proc::SProcess> processes, uint64_t cpuTotal);
+
+  private:
+    // of the last update, by pid
+    std::unordered_map<int32_t, uint64_t> m_cpuTimes;
+    uint64_t                              m_cpuTotal = 0;
+};
