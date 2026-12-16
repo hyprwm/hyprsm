@@ -24,6 +24,7 @@ std::vector<Proc::SProcessUsage> CProcessList::update(std::vector<Proc::SProcess
 
         result.emplace_back(Proc::SProcessUsage{
             .pid    = process.pid,
+            .parent = process.parent,
             .name   = std::move(process.name),
             .uid    = process.uid,
             .cpu    = cpu,

@@ -12,6 +12,9 @@ namespace Proc {
         // cut to 15 characters by the kernel
         std::string name;
 
+        // 0 for the ones the kernel started
+        int32_t parent = 0;
+
         // user and system, in jiffies
         uint64_t cpuTime = 0;
 
@@ -29,7 +32,8 @@ namespace Proc {
     };
 
     struct SProcess {
-        int32_t     pid = 0;
+        int32_t     pid    = 0;
+        int32_t     parent = 0;
         std::string name;
         uint32_t    uid     = 0;
         uint64_t    cpuTime = 0;

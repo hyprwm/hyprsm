@@ -5,7 +5,7 @@
 using namespace Proc;
 
 static SProcess process(int32_t pid, uint64_t cpuTime) {
-    return SProcess{.pid = pid, .name = "a", .uid = 1000, .cpuTime = cpuTime, .memory = 4096};
+    return SProcess{.pid = pid, .parent = 1, .name = "a", .uid = 1000, .cpuTime = cpuTime, .memory = 4096};
 }
 
 TEST(ProcessList, nothingAtFirst) {
@@ -15,6 +15,7 @@ TEST(ProcessList, nothingAtFirst) {
     ASSERT_EQ(RESULT.size(), 1);
 
     EXPECT_EQ(RESULT[0].pid, 1);
+    EXPECT_EQ(RESULT[0].parent, 1);
     EXPECT_EQ(RESULT[0].name, "a");
     EXPECT_EQ(RESULT[0].uid, 1000);
     EXPECT_EQ(RESULT[0].memory, 4096);

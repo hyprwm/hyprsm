@@ -9,7 +9,8 @@
 
 namespace Proc {
     struct SProcessUsage {
-        int32_t     pid = 0;
+        int32_t     pid    = 0;
+        int32_t     parent = 0;
         std::string name;
         uint32_t    uid = 0;
 
