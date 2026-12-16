@@ -14,15 +14,26 @@ using namespace Hyprutils::Math;
 
 constexpr size_t GAP     = 12;
 constexpr float  PADDING = 4;
+// of the text color, so it works with light and dark ones
+constexpr float STRIPE = 0.03F;
 
 CProcessRow::CProcessRow(SP<IBackend> backend, std::function<void(int32_t, const std::string&)> onMenu) {
     const auto WEAK = WP<IBackend>{backend};
 
-    m_background = CRectangleBuilder::begin()
-                       ->color([this, WEAK] { return m_hovered ? WEAK->getPalette()->m_colors.alternateBase : CHyprColor{0, 0, 0, 0}; })
-                       ->rounding(backend->getPalette()->m_vars.smallRounding)
-                       ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, UI::PROCESS_ROW_HEIGHT}})
-                       ->commence();
+    m_background =
+        CRectangleBuilder::begin()
+            ->color([this, WEAK] -> CHyprColor {
+                const auto& COLORS = WEAK->getPalette()->m_colors;
+
+                // every other one is a bit different, so they're easier to follow
+                if (m_hovered)
+                    return COLORS.alternateBase;
+
+                return m_index.value_or(0) % 2 == 1 ? CHyprColor{sc<float>(COLORS.text.r), sc<float>(COLORS.text.g), sc<float>(COLORS.text.b), STRIPE} : CHyprColor{0, 0, 0, 0};
+            })
+            ->rounding(backend->getPalette()->m_vars.smallRounding)
+            ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, UI::PROCESS_ROW_HEIGHT}})
+            ->commence();
 
     const auto LAYOUT = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
     LAYOUT->setMargin(PADDING);
@@ -78,8 +89,13 @@ void CProcessRow::setIndex(size_t index) {
     if (m_index == index)
         return;
 
+    const auto STRIPED = m_index.value_or(0) % 2 != index % 2;
+
     m_index = index;
     m_background->setAbsolutePosition({0.0, sc<double>(index) * UI::PROCESS_ROW_HEIGHT});
+
+    if (STRIPED)
+        m_background->refreshColors();
 }
 
 void CProcessRow::setCell(UI::eProcessColumn column, std::string&& text) {
