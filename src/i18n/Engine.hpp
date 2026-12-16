@@ -152,6 +152,13 @@ namespace I18n {
         TXT_KEY_COLUMN_DISK,
         TXT_KEY_COLUMN_GPU,
 
+        TXT_KEY_MENU_SUSPEND,
+        TXT_KEY_MENU_RESUME,
+        TXT_KEY_MENU_RAISE_PRIORITY,
+        TXT_KEY_MENU_LOWER_PRIORITY,
+        TXT_KEY_MENU_COPY_COMMAND,
+        TXT_KEY_MENU_OPEN_LOCATION,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

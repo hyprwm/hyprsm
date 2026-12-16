@@ -18,6 +18,7 @@
 
 namespace Hyprtoolkit {
     class CContextMenu;
+    class CContextMenuItem;
     class CNullElement;
     class CScrollAreaElement;
     class CTextElement;
@@ -77,6 +78,9 @@ class CProcessTable {
 
     // to end it, or all of the processes in it, on the cursor
     void openMenu(const std::string& key);
+
+    // copying its command line, and opening where it is
+    void addProcessItems(std::vector<SP<Hyprtoolkit::CContextMenuItem>>& items, int32_t pid);
 
     // sorted, with the rows that can be seen laid out
     void                                show();

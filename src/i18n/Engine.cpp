@@ -154,6 +154,13 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_COLUMN_DISK, "Disk");
     engine.registerEntry("en_US", TXT_KEY_COLUMN_GPU, "GPU");
 
+    engine.registerEntry("en_US", TXT_KEY_MENU_SUSPEND, "Suspend {name}");
+    engine.registerEntry("en_US", TXT_KEY_MENU_RESUME, "Resume {name}");
+    engine.registerEntry("en_US", TXT_KEY_MENU_RAISE_PRIORITY, "Raise priority");
+    engine.registerEntry("en_US", TXT_KEY_MENU_LOWER_PRIORITY, "Lower priority");
+    engine.registerEntry("en_US", TXT_KEY_MENU_COPY_COMMAND, "Copy command line");
+    engine.registerEntry("en_US", TXT_KEY_MENU_OPEN_LOCATION, "Open file location");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -298,6 +305,13 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_COLUMN_DISK, "Dysk");
     engine.registerEntry("pl_PL", TXT_KEY_COLUMN_GPU, "GPU");
 
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_SUSPEND, "Wstrzymaj {name}");
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_RESUME, "Wznów {name}");
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_RAISE_PRIORITY, "Podnieś priorytet");
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_LOWER_PRIORITY, "Obniż priorytet");
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_COPY_COMMAND, "Kopiuj polecenie");
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_OPEN_LOCATION, "Otwórz lokalizację pliku");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -440,6 +454,13 @@ void I18n::initEngine() {
 
     engine.registerEntry("ja_JP", TXT_KEY_COLUMN_DISK, "ディスク");
     engine.registerEntry("ja_JP", TXT_KEY_COLUMN_GPU, "GPU");
+
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_SUSPEND, "{name} を一時停止");
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_RESUME, "{name} を再開");
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_RAISE_PRIORITY, "優先度を上げる");
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_LOWER_PRIORITY, "優先度を下げる");
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_COPY_COMMAND, "コマンドラインをコピー");
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_OPEN_LOCATION, "ファイルの場所を開く");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

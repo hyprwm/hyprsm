@@ -6,15 +6,18 @@
 
 #include "../i18n/Engine.hpp"
 #include "../proc/CpuInfo.hpp"
+#include "../proc/File.hpp"
 #include "../proc/ProcessDetails.hpp"
 #include "../proc/Signal.hpp"
 
 #include <algorithm>
+#include <filesystem>
 #include <format>
 #include <iterator>
 #include <utility>
 
 #include <hyprtoolkit/core/Backend.hpp>
+#include <hyprtoolkit/core/BackendServices.hpp>
 #include <hyprtoolkit/element/ColumnLayout.hpp>
 #include <hyprtoolkit/element/Null.hpp>
 #include <hyprtoolkit/element/RowLayout.hpp>
@@ -23,6 +26,8 @@
 #include <hyprtoolkit/palette/Palette.hpp>
 #include <hyprtoolkit/window/ContextMenu.hpp>
 #include <hyprtoolkit/window/Window.hpp>
+
+#include <hyprutils/os/Process.hpp>
 
 using namespace Hyprtoolkit;
 
@@ -202,7 +207,19 @@ void CProcessTable::updateDetails() {
     m_detailsPanel->update(*DETAILS, Proc::readUptime());
 }
 
-void CProcessTable::openMenu(const std::string& key) {
+// the same thing to each of them
+static std::function<void()> forEach(std::vector<int32_t> pids, bool (*action)(int32_t)) {
+    return [pids = std::move(pids), action] {
+        for (const auto PID : pids) {
+            action(PID);
+        }
+    };
+}
+
+// niceness steps
+constexpr int PRIORITY_STEP = 5;
+
+void          CProcessTable::openMenu(const std::string& key) {
     const auto ENTRY = std::ranges::find_if(m_entries, [this, &key](const auto& entry) { return this->key(entry) == key; });
     if (ENTRY == m_entries.end())
         return;
@@ -216,25 +233,63 @@ void CProcessTable::openMenu(const std::string& key) {
     else
         std::ranges::transform(GROUP.processes, std::back_inserter(pids), &Proc::SProcessUsage::pid);
 
-    m_menu->rebuild()
-        ->items({
-            menuItem(I18n::TXT_KEY_MENU_END, PROCESS.name,
-                     [pids] {
-                         for (const auto PID : pids) {
-                             Proc::terminate(PID);
-                         }
-                     }),
-            menuItem(I18n::TXT_KEY_MENU_KILL, PROCESS.name,
-                     [pids] {
-                         for (const auto PID : pids) {
-                             Proc::kill(PID);
-                         }
-                     }),
-        })
-        ->commence();
+    // a group is stopped when its first one is
+    const auto                        STOPPED = (ENTRY->process ? PROCESS.state : GROUP.processes.front().state) == 'T';
+
+    std::vector<SP<CContextMenuItem>> items = {
+        menuItem(I18n::TXT_KEY_MENU_END, PROCESS.name, forEach(pids, &Proc::terminate)),
+        menuItem(I18n::TXT_KEY_MENU_KILL, PROCESS.name, forEach(pids, &Proc::kill)),
+        CContextMenuItem::separator(),
+        menuItem(STOPPED ? I18n::TXT_KEY_MENU_RESUME : I18n::TXT_KEY_MENU_SUSPEND, PROCESS.name, forEach(pids, STOPPED ? &Proc::resume : &Proc::suspend)),
+        menuItem(I18n::TXT_KEY_MENU_RAISE_PRIORITY, "",
+                          [pids] {
+                     for (const auto PID : pids) {
+                         Proc::changePriority(PID, PRIORITY_STEP);
+                     }
+                 }),
+        menuItem(I18n::TXT_KEY_MENU_LOWER_PRIORITY, "",
+                          [pids] {
+                     for (const auto PID : pids) {
+                         Proc::changePriority(PID, -PRIORITY_STEP);
+                     }
+                 }),
+    };
+
+    // of one process, as long as it can be looked into
+    if (ENTRY->process)
+        addProcessItems(items, PROCESS.pid);
+
+    m_menu->rebuild()->items(std::move(items))->commence();
 
     const auto WINDOW = m_window.lock();
     m_menu->open(WINDOW, WINDOW->cursorPos());
+}
+
+void CProcessTable::addProcessItems(std::vector<SP<CContextMenuItem>>& items, int32_t pid) {
+    const auto      COMMAND = Proc::parseCommandLine(Proc::readFile(std::format("/proc/{}/cmdline", pid)).value_or(""));
+
+    std::error_code ec;
+    const auto      EXECUTABLE = std::filesystem::read_symlink(std::format("/proc/{}/exe", pid), ec);
+
+    if (COMMAND.empty() && EXECUTABLE.empty())
+        return;
+
+    items.emplace_back(CContextMenuItem::separator());
+
+    if (!COMMAND.empty()) {
+        items.emplace_back(menuItem(I18n::TXT_KEY_MENU_COPY_COMMAND, "", [backend = m_backend, COMMAND] {
+            if (const auto BACKEND = backend.lock(); BACKEND)
+                BACKEND->clipboard()->setText(COMMAND);
+        }));
+    }
+
+    if (!EXECUTABLE.empty()) {
+        items.emplace_back(menuItem(I18n::TXT_KEY_MENU_OPEN_LOCATION, "", [folder = EXECUTABLE.parent_path().string()] {
+            // it's the file manager's, it's not waited for
+            Hyprutils::OS::CProcess opener{"xdg-open", {folder}};
+            opener.runAsync();
+        }));
+    }
 }
 
 void CProcessTable::setGroups(std::vector<Apps::SProcessGroup>&& groups) {
