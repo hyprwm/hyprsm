@@ -18,6 +18,9 @@ constexpr float  PADDING       = 8;
 constexpr size_t GAP           = 12;
 constexpr double PREVIEW_WIDTH = 72;
 
+// of the texts, what's left of the sidebar next to the preview
+constexpr double MAX_TEXT_WIDTH = 156;
+
 // of the preview's line, it's small
 constexpr int PREVIEW_THICKNESS = 1;
 
@@ -52,9 +55,12 @@ CDeviceButton::CDeviceButton(SP<IBackend> backend, std::string&& title, std::fun
     const auto PREVIEW = CNullBuilder::begin()->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {PREVIEW_WIDTH, 1.0}})->commence();
     PREVIEW->addChild(m_graph->element());
 
+    // cut with a "…" past what's left next to the preview
     const auto TITLE = UI::detailsText(WEAK, false, CFontSize::HT_FONT_H3);
-    TITLE->setText(std::move(title));
+    TITLE->rebuild()->text(std::move(title))->noEllipsize(false)->clampSize({MAX_TEXT_WIDTH, -1.0})->commence();
+
     m_subtitle = UI::detailsText(WEAK, true);
+    m_subtitle->rebuild()->noEllipsize(false)->clampSize({MAX_TEXT_WIDTH, -1.0})->commence();
 
     const auto TEXTS = CColumnLayoutBuilder::begin()->align(HT_LAYOUT_ALIGN_START)->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_AUTO, {1, 1}})->commence();
     TEXTS->addChild(TITLE);
