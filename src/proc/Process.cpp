@@ -5,6 +5,7 @@
 
 #include "../helpers/Memory.hpp"
 
+#include <algorithm>
 #include <filesystem>
 #include <format>
 
@@ -24,7 +25,7 @@ constexpr size_t THREADS_WORD = 20 - 3;
 constexpr uint64_t PF_KTHREAD = 0x00200000;
 
 // in "Uid:" there's the real one, then the effective one
-constexpr size_t EFFECTIVE_UID_WORD = 2;
+constexpr size_t EFFECTIVE_UID = 1;
 
 // nix's wrappers run e.g. ".Hyprland-wrapped", or ".Hyprland-wrapped_" for a wrapper of a wrapper. The kernel might've cut it, e.g. to ".Hyprland-wrapp"
 static std::string_view unwrapped(std::string_view name) {
@@ -87,30 +88,37 @@ std::optional<Proc::SProcessStat> Proc::parseProcessStat(std::string_view stat) 
     };
 }
 
-std::optional<Proc::SProcessStatus> Proc::parseProcessStatus(std::string_view status) {
-    std::optional<uint32_t> uid;
-    uint64_t                memory = 0;
+// the words of the line that starts with key, e.g. "Uid:", after it. There's a lot of lines, splitting all of them is slow
+static std::vector<std::string_view> field(std::string_view text, std::string_view key) {
+    for (size_t at = 0; at < text.size();) {
+        const auto END = std::min(text.find('\n', at), text.size());
 
-    for (const auto& line : lines(status)) {
-        const auto WORDS = words(line);
-        if (WORDS.empty())
-            continue;
+        if (text.substr(at, END - at).starts_with(key))
+            return Proc::words(text.substr(at + key.size(), END - at - key.size()));
 
-        // e.g. "Uid:	1000	1000	1000	1000"
-        if (WORDS[0] == "Uid:" && WORDS.size() > EFFECTIVE_UID_WORD) {
-            if (const auto VALUE = number(WORDS[EFFECTIVE_UID_WORD]); VALUE)
-                uid = sc<uint32_t>(*VALUE);
-        }
-
-        // e.g. "VmRSS:	   12345 kB"
-        if (WORDS[0] == "VmRSS:" && WORDS.size() > 1)
-            memory = number(WORDS[1]).value_or(0) * KIB;
+        at = END + 1;
     }
 
-    if (!uid)
+    return {};
+}
+
+std::optional<Proc::SProcessStatus> Proc::parseProcessStatus(std::string_view status) {
+    // e.g. "Uid:	1000	1000	1000	1000"
+    const auto UID = field(status, "Uid:");
+    if (UID.size() <= EFFECTIVE_UID)
         return std::nullopt;
 
-    return SProcessStatus{.uid = *uid, .memory = memory};
+    const auto VALUE = number(UID[EFFECTIVE_UID]);
+    if (!VALUE)
+        return std::nullopt;
+
+    // e.g. "VmRSS:	   12345 kB", kernel threads have none
+    const auto MEMORY = field(status, "VmRSS:");
+
+    return SProcessStatus{
+        .uid    = sc<uint32_t>(*VALUE),
+        .memory = MEMORY.empty() ? 0 : number(MEMORY[0]).value_or(0) * KIB,
+    };
 }
 
 static std::optional<Proc::SProcess> readProcess(int32_t pid) {
