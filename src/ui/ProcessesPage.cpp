@@ -22,7 +22,7 @@ constexpr size_t GAP       = 4;
 constexpr size_t SLICE_GAP = 16;
 constexpr float  PADDING   = 4;
 
-constexpr double SEARCH_WIDTH  = 320;
+constexpr double SEARCH_WIDTH  = 400;
 constexpr double SEARCH_HEIGHT = 30;
 
 CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<IWindow> window, WP<CSampler> sampler) : m_backend(backend), m_sampler(sampler) {
@@ -133,8 +133,8 @@ void CProcessesPage::update() {
     auto groups     = Apps::groupApps(std::move(processes), LATEST.apps);
     auto background = Apps::groupByName(std::move(groups.rest));
 
-    UI::filterGroups(groups.apps, m_filter);
-    UI::filterGroups(background, m_filter);
+    UI::filterGroups(groups.apps, m_filter, m_users);
+    UI::filterGroups(background, m_filter, m_users);
 
     size_t backgroundCount = 0;
     for (const auto& group : background) {

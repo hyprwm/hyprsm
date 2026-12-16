@@ -149,7 +149,7 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_STAT_ENERGY, "Energy");
     engine.registerEntry("en_US", TXT_KEY_STAT_HEALTH, "Health");
 
-    engine.registerEntry("en_US", TXT_KEY_SEARCH_PROCESSES, "Search by name or PID");
+    engine.registerEntry("en_US", TXT_KEY_SEARCH_PROCESSES, "Search by name, command, PID or user");
 
     engine.registerEntry("en_US", TXT_KEY_COLUMN_DISK, "Disk");
     engine.registerEntry("en_US", TXT_KEY_COLUMN_GPU, "GPU");
@@ -308,7 +308,7 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_STAT_ENERGY, "Energia");
     engine.registerEntry("pl_PL", TXT_KEY_STAT_HEALTH, "Kondycja");
 
-    engine.registerEntry("pl_PL", TXT_KEY_SEARCH_PROCESSES, "Szukaj po nazwie lub PID");
+    engine.registerEntry("pl_PL", TXT_KEY_SEARCH_PROCESSES, "Szukaj po nazwie, poleceniu, PID lub użytkowniku");
 
     engine.registerEntry("pl_PL", TXT_KEY_COLUMN_DISK, "Dysk");
     engine.registerEntry("pl_PL", TXT_KEY_COLUMN_GPU, "GPU");
@@ -466,7 +466,7 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_STAT_ENERGY, "エネルギー");
     engine.registerEntry("ja_JP", TXT_KEY_STAT_HEALTH, "劣化度");
 
-    engine.registerEntry("ja_JP", TXT_KEY_SEARCH_PROCESSES, "名前または PID で検索");
+    engine.registerEntry("ja_JP", TXT_KEY_SEARCH_PROCESSES, "名前、コマンド、PID、ユーザーで検索");
 
     engine.registerEntry("ja_JP", TXT_KEY_COLUMN_DISK, "ディスク");
     engine.registerEntry("ja_JP", TXT_KEY_COLUMN_GPU, "GPU");

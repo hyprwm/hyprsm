@@ -4,6 +4,7 @@
 
 #include "../helpers/Memory.hpp"
 #include "../i18n/Engine.hpp"
+#include "../proc/Users.hpp"
 
 #include <string>
 
@@ -61,6 +62,7 @@ class CProcessesPage {
 
     // what's searched for, everything is shown without it
     std::string                            m_filter;
+    CUsers                                 m_users;
 
     SP<Hyprtoolkit::CColumnLayoutElement>  m_layout;
     SP<Hyprtoolkit::CTextboxElement>       m_search;
