@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BatterySampler.hpp"
+#include "CommandLines.hpp"
 #include "DiskSampler.hpp"
 #include "GpuSampler.hpp"
 #include "History.hpp"
@@ -94,6 +95,7 @@ class CSystemReader {
     SSample                       m_latest;
     Proc::SCpuInfo                m_cpuInfo;
     CProcessList                  m_processList;
+    CCommandLines                 m_commandLines;
     CProcessGpuSampler            m_processGpus;
     CAppFinder                    m_appFinder;
     std::optional<Proc::SCpuStat> m_lastCpu;

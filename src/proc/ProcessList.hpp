@@ -15,6 +15,9 @@ namespace Proc {
         std::string name;
         uint32_t    uid = 0;
 
+        // with spaces between the arguments, empty for kernel threads. It's filled in apart from the rest
+        std::string commandLine;
+
         // 0 - 1, of all of the cores together
         double   cpu = 0;
 

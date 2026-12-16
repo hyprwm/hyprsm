@@ -34,6 +34,7 @@ void CSystemReader::sample() {
 
     // what each process ran is compared to what all of the cores ran
     m_latest.processes = m_processList.update(std::move(processes), CPU ? CPU->all.total : 0, ELAPSED);
+    m_commandLines.fill(m_latest.processes);
     sampleProcessGpus(ELAPSED);
     m_latest.apps   = m_appFinder.find();
     m_latest.uptime = Proc::readUptime();
