@@ -14,6 +14,7 @@ TEST(Batteries, laptop) {
                                      "POWER_SUPPLY_ENERGY_FULL=50000000\n"
                                      "POWER_SUPPLY_ENERGY_NOW=25000000\n"
                                      "POWER_SUPPLY_CAPACITY=50\n"
+                                     "POWER_SUPPLY_CYCLE_COUNT=123\n"
                                      "POWER_SUPPLY_MODEL_NAME=5B10W13930\n"
                                      "POWER_SUPPLY_MANUFACTURER=SMP\n");
     ASSERT_TRUE(RESULT);
@@ -26,6 +27,7 @@ TEST(Batteries, laptop) {
     EXPECT_EQ(RESULT->energy, 25);
     EXPECT_EQ(RESULT->energyFull, 50);
     EXPECT_EQ(RESULT->energyDesign, 60);
+    EXPECT_EQ(RESULT->cycles, 123);
 
     EXPECT_EQ(batteryTimeLeft(*RESULT), 2.5);
 }
@@ -38,8 +40,12 @@ TEST(Batteries, charge) {
                                      "POWER_SUPPLY_VOLTAGE_NOW=10000000\n"
                                      "POWER_SUPPLY_CURRENT_NOW=500000\n"
                                      "POWER_SUPPLY_CHARGE_FULL=4000000\n"
-                                     "POWER_SUPPLY_CHARGE_NOW=3000000\n");
+                                     "POWER_SUPPLY_CHARGE_NOW=3000000\n"
+                                     "POWER_SUPPLY_CYCLE_COUNT=0\n");
     ASSERT_TRUE(RESULT);
+
+    // it doesn't count them
+    EXPECT_EQ(RESULT->cycles, std::nullopt);
 
     EXPECT_EQ(RESULT->power, 5);
     EXPECT_EQ(RESULT->energy, 30);

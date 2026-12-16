@@ -38,6 +38,9 @@ namespace Proc {
         std::optional<double> energy;
         std::optional<double> energyFull;
         std::optional<double> energyDesign;
+
+        // how many times it went through all of its charge
+        std::optional<uint64_t> cycles;
     };
 
     // from the contents of its uevent. Nothing if it's not a battery, e.g. a charger

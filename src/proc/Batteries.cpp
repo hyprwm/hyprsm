@@ -69,6 +69,9 @@ std::optional<Proc::SBattery> Proc::parseBattery(std::string_view name, std::str
     const auto MANUFACTURER = fields["MANUFACTURER"];
     const auto MODEL        = fields["MODEL_NAME"];
 
+    // a lot of them say 0 when they don't count
+    const auto CYCLES = number(fields["CYCLE_COUNT"]);
+
     return SBattery{
         .name         = std::string{name},
         .model        = MANUFACTURER.empty() ? std::string{MODEL} : std::string{MANUFACTURER} + " " + std::string{MODEL},
@@ -79,6 +82,7 @@ std::optional<Proc::SBattery> Proc::parseBattery(std::string_view name, std::str
         .energy       = energy("ENERGY_NOW", "CHARGE_NOW"),
         .energyFull   = energy("ENERGY_FULL", "CHARGE_FULL"),
         .energyDesign = energy("ENERGY_FULL_DESIGN", "CHARGE_FULL_DESIGN"),
+        .cycles       = CYCLES && *CYCLES > 0 ? CYCLES : std::nullopt,
     };
 }
 
