@@ -1,4 +1,5 @@
 #include "ui/ProcessSort.hpp"
+#include "apps/Groups.hpp"
 #include "proc/ProcessList.hpp"
 #include "proc/Users.hpp"
 
@@ -47,4 +48,24 @@ TEST(ProcessSort, next) {
     const auto BY_MEMORY = nextSort(BY_NAME, PROCESS_COLUMN_MEMORY);
     EXPECT_EQ(BY_MEMORY.column, PROCESS_COLUMN_MEMORY);
     EXPECT_TRUE(BY_MEMORY.descending);
+}
+
+TEST(ProcessSort, groups) {
+    CUsers     users;
+    auto       groups = Apps::groupByName(PROCESSES);
+    const auto SORT   = SProcessSort{.column = PROCESS_COLUMN_MEMORY, .descending = false};
+
+    // two together are bigger than one alone
+    groups.emplace_back(Apps::groupByName({{.pid = 40, .name = "delta", .memory = 150}, {.pid = 41, .name = "delta", .memory = 250}}).front());
+    sortGroups(groups, SORT, users);
+
+    ASSERT_EQ(groups.size(), 4);
+    EXPECT_EQ(groups[0].key, "Alpha");
+    EXPECT_EQ(groups[3].key, "delta");
+    EXPECT_EQ(groups[3].processes.front().pid, 40);
+
+    // and what's in them too
+    sortGroups(groups, {.column = PROCESS_COLUMN_MEMORY, .descending = true}, users);
+    EXPECT_EQ(groups[0].key, "delta");
+    EXPECT_EQ(groups[0].processes.front().pid, 41);
 }

@@ -5,12 +5,13 @@
 #include "../helpers/Memory.hpp"
 
 #include <array>
-#include <cstdint>
+#include <cstddef>
 #include <functional>
 #include <optional>
 #include <string>
 
 namespace Hyprtoolkit {
+    class CNullElement;
     class CRectangleElement;
     class CTextElement;
     class IBackend;
@@ -21,11 +22,11 @@ namespace Proc {
     struct SProcessUsage;
 }
 
-// a process in the list
+// a process in the list, or a group of them
 class CProcessRow {
   public:
-    // onMenu gets the pid and the name, on a right click
-    CProcessRow(SP<Hyprtoolkit::IBackend> backend, std::function<void(int32_t, const std::string&)> onMenu);
+    // on a left click, and on a right one
+    CProcessRow(SP<Hyprtoolkit::IBackend> backend, std::function<void()> onClick, std::function<void()> onMenu);
     ~CProcessRow() = default;
 
     CProcessRow(const CProcessRow&) = delete;
@@ -33,22 +34,29 @@ class CProcessRow {
 
     SP<Hyprtoolkit::IElement> element() const;
 
-    // only what changed is set again
-    void update(const Proc::SProcessUsage& process, const std::string& user);
+    // only what changed is set again. One in a group is indented under it
+    void showProcess(const Proc::SProcessUsage& process, const std::string& user, bool inGroup);
+    void showGroup(const Proc::SProcessUsage& summary, const std::string& user, size_t count, bool expanded);
 
     // where it is in the list it's absolutely positioned in
     void setIndex(size_t index);
 
   private:
+    void                                                                show(const Proc::SProcessUsage& process, const std::string& user);
+    void                                                                setText(const SP<Hyprtoolkit::CTextElement>& element, std::string& shown, std::string&& text);
     void                                                                setCell(UI::eProcessColumn column, std::string&& text);
 
     SP<Hyprtoolkit::CRectangleElement>                                  m_background;
     std::array<SP<Hyprtoolkit::CTextElement>, UI::PROCESS_COLUMN_COUNT> m_cells;
 
+    // in front of the name: the arrow of a group, and the space a process in one is indented by
+    SP<Hyprtoolkit::CTextElement> m_lead;
+    SP<Hyprtoolkit::CNullElement> m_indent;
+
     // what's shown, every new one is a new texture
     std::array<std::string, UI::PROCESS_COLUMN_COUNT> m_shown;
+    std::string                                       m_shownLead;
 
     std::optional<size_t>                             m_index;
-    int32_t                                           m_pid     = 0;
     bool                                              m_hovered = false;
 };

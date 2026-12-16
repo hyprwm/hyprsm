@@ -1,5 +1,6 @@
 #include "ProcessSort.hpp"
 
+#include "../apps/Groups.hpp"
 #include "../proc/ProcessList.hpp"
 #include "../proc/Users.hpp"
 
@@ -24,14 +25,24 @@ static std::weak_ordering compare(const Proc::SProcessUsage& a, const Proc::SPro
     }
 }
 
-void UI::sortProcesses(std::vector<Proc::SProcessUsage>& processes, const SProcessSort& sort, CUsers& users) {
-    std::ranges::sort(processes, [&sort, &users](const auto& a, const auto& b) {
-        const auto ORDER = compare(a, b, sort.column, users);
-        if (ORDER == std::weak_ordering::equivalent)
-            return a.pid < b.pid;
+bool UI::processBefore(const Proc::SProcessUsage& a, const Proc::SProcessUsage& b, const SProcessSort& sort, CUsers& users) {
+    const auto ORDER = compare(a, b, sort.column, users);
+    if (ORDER == std::weak_ordering::equivalent)
+        return a.pid < b.pid;
 
-        return sort.descending ? ORDER == std::weak_ordering::greater : ORDER == std::weak_ordering::less;
-    });
+    return sort.descending ? ORDER == std::weak_ordering::greater : ORDER == std::weak_ordering::less;
+}
+
+void UI::sortProcesses(std::vector<Proc::SProcessUsage>& processes, const SProcessSort& sort, CUsers& users) {
+    std::ranges::sort(processes, [&sort, &users](const auto& a, const auto& b) { return processBefore(a, b, sort, users); });
+}
+
+void UI::sortGroups(std::vector<Apps::SProcessGroup>& groups, const SProcessSort& sort, CUsers& users) {
+    for (auto& group : groups) {
+        sortProcesses(group.processes, sort, users);
+    }
+
+    std::ranges::sort(groups, [&sort, &users](const auto& a, const auto& b) { return processBefore(a.summary, b.summary, sort, users); });
 }
 
 UI::SProcessSort UI::nextSort(const SProcessSort& current, eProcessColumn clicked) {

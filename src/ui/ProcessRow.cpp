@@ -4,7 +4,10 @@
 #include "../info/Readable.hpp"
 #include "../proc/ProcessList.hpp"
 
+#include <format>
+
 #include <hyprtoolkit/core/Backend.hpp>
+#include <hyprtoolkit/element/Null.hpp>
 #include <hyprtoolkit/element/Rectangle.hpp>
 #include <hyprtoolkit/element/RowLayout.hpp>
 #include <hyprtoolkit/element/Text.hpp>
@@ -18,10 +21,23 @@ constexpr float  PADDING = 4;
 
 // in characters, some processes have a whole command line as their name
 constexpr size_t MAX_NAME_LENGTH = 48;
-// of the text color, so it works with light and dark ones
-constexpr float STRIPE = 0.03F;
 
-CProcessRow::CProcessRow(SP<IBackend> backend, std::function<void(int32_t, const std::string&)> onMenu) {
+// of the arrow, and of what a process in a group is moved by
+constexpr double LEAD_WIDTH = 16;
+
+// of the text color, so it works with light and dark ones
+constexpr float         STRIPE = 0.03F;
+
+static SP<CTextElement> text(const WP<IBackend>& backend) {
+    return CTextBuilder::begin()
+        ->markup(false)
+        ->color([backend] { return backend->getPalette()->m_colors.text; })
+        ->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_AUTO, {1, 1}})
+        ->noEllipsize(true)
+        ->commence();
+}
+
+CProcessRow::CProcessRow(SP<IBackend> backend, std::function<void()> onClick, std::function<void()> onMenu) {
     const auto WEAK = WP<IBackend>{backend};
 
     m_background =
@@ -43,14 +59,25 @@ CProcessRow::CProcessRow(SP<IBackend> backend, std::function<void(int32_t, const
     LAYOUT->setMargin(PADDING);
 
     for (size_t column = 0; column < m_cells.size(); ++column) {
-        m_cells[column] = CTextBuilder::begin()
-                              ->markup(false)
-                              ->color([WEAK] { return WEAK->getPalette()->m_colors.text; })
-                              ->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_AUTO, {1, 1}})
-                              ->noEllipsize(true)
-                              ->commence();
+        m_cells[column] = text(WEAK);
+    }
 
-        LAYOUT->addChild(UI::processCell(sc<UI::eProcessColumn>(column), m_cells[column]));
+    m_indent = CNullBuilder::begin()->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_ABSOLUTE, {LEAD_WIDTH, 1.0}})->commence();
+    m_indent->setVisible(false);
+
+    m_lead = text(WEAK);
+
+    const auto LEAD =
+        CRowLayoutBuilder::begin()->align(HT_LAYOUT_ALIGN_CENTER)->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {LEAD_WIDTH, 1.0}})->commence();
+    LEAD->addChild(m_lead);
+
+    const auto NAME = CRowLayoutBuilder::begin()->align(HT_LAYOUT_ALIGN_CENTER)->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_PERCENT, {1.0, 1.0}})->commence();
+    NAME->addChild(m_indent);
+    NAME->addChild(LEAD);
+    NAME->addChild(m_cells[UI::PROCESS_COLUMN_NAME]);
+
+    for (size_t column = 0; column < m_cells.size(); ++column) {
+        LAYOUT->addChild(UI::processCell(sc<UI::eProcessColumn>(column), column == UI::PROCESS_COLUMN_NAME ? SP<IElement>{NAME} : SP<IElement>{m_cells[column]}));
     }
 
     m_background->addChild(LAYOUT);
@@ -68,9 +95,14 @@ CProcessRow::CProcessRow(SP<IBackend> backend, std::function<void(int32_t, const
         m_background->refreshColors();
     });
 
-    m_background->setMouseButton([this, onMenu = std::move(onMenu)](Input::eMouseButton button, bool down) {
-        if (button == Input::MOUSE_BUTTON_RIGHT && down)
-            onMenu(m_pid, m_shown[UI::PROCESS_COLUMN_NAME]);
+    m_background->setMouseButton([onClick = std::move(onClick), onMenu = std::move(onMenu)](Input::eMouseButton button, bool down) {
+        if (!down)
+            return;
+
+        if (button == Input::MOUSE_BUTTON_LEFT)
+            onClick();
+        else if (button == Input::MOUSE_BUTTON_RIGHT)
+            onMenu();
     });
 }
 
@@ -78,11 +110,30 @@ SP<IElement> CProcessRow::element() const {
     return m_background;
 }
 
-void CProcessRow::update(const Proc::SProcessUsage& process, const std::string& user) {
-    m_pid = process.pid;
+void CProcessRow::showProcess(const Proc::SProcessUsage& process, const std::string& user, bool inGroup) {
+    show(process, user);
 
-    setCell(UI::PROCESS_COLUMN_NAME, UI::shorten(process.name, MAX_NAME_LENGTH));
+    setText(m_lead, m_shownLead, "");
     setCell(UI::PROCESS_COLUMN_PID, std::to_string(process.pid));
+
+    if (m_indent->visible() != inGroup)
+        m_indent->setVisible(inGroup);
+}
+
+void CProcessRow::showGroup(const Proc::SProcessUsage& summary, const std::string& user, size_t count, bool expanded) {
+    show(summary, user);
+
+    setText(m_lead, m_shownLead, expanded ? "▾" : "▸");
+
+    // there's more than one
+    setCell(UI::PROCESS_COLUMN_PID, std::format("({})", count));
+
+    if (m_indent->visible())
+        m_indent->setVisible(false);
+}
+
+void CProcessRow::show(const Proc::SProcessUsage& process, const std::string& user) {
+    setCell(UI::PROCESS_COLUMN_NAME, UI::shorten(process.name, MAX_NAME_LENGTH));
     setCell(UI::PROCESS_COLUMN_USER, std::string{user});
     setCell(UI::PROCESS_COLUMN_CPU, Info::readablePercent(process.cpu));
     setCell(UI::PROCESS_COLUMN_MEMORY, Info::readableSize(process.memory));
@@ -102,10 +153,14 @@ void CProcessRow::setIndex(size_t index) {
         m_background->refreshColors();
 }
 
-void CProcessRow::setCell(UI::eProcessColumn column, std::string&& text) {
-    if (m_shown[column] == text)
+void CProcessRow::setText(const SP<CTextElement>& element, std::string& shown, std::string&& text) {
+    if (shown == text)
         return;
 
-    m_shown[column] = std::move(text);
-    m_cells[column]->setText(m_shown[column]);
+    shown = std::move(text);
+    element->setText(shown);
+}
+
+void CProcessRow::setCell(UI::eProcessColumn column, std::string&& text) {
+    setText(m_cells[column], m_shown[column], std::move(text));
 }

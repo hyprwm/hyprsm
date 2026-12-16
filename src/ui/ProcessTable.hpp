@@ -2,8 +2,8 @@
 
 #include "ProcessSort.hpp"
 
+#include "../apps/Groups.hpp"
 #include "../helpers/Memory.hpp"
-#include "../proc/ProcessList.hpp"
 #include "../proc/Users.hpp"
 
 #include <array>
@@ -28,7 +28,7 @@ namespace Hyprtoolkit {
 
 class CProcessRow;
 
-// processes under a header that sorts them. Only the rows that can be seen are laid out, there can be a lot of them
+// groups of processes under a header that sorts them, that can be expanded into their processes. Only the rows that can be seen are laid out, there can be a lot of them
 class CProcessTable {
   public:
     // the menu is opened on the window
@@ -41,17 +41,28 @@ class CProcessTable {
     SP<Hyprtoolkit::IElement> element() const;
 
     // held back while its menu is open, so nothing moves
-    void setProcesses(std::vector<Proc::SProcessUsage>&& processes);
+    void setGroups(std::vector<Apps::SProcessGroup>&& groups);
 
   private:
+    // a row in the list: a group, or a process. One that's alone isn't shown as a group
+    struct SEntry {
+        size_t                group = 0;
+        std::optional<size_t> process;
+    };
+
     SP<Hyprtoolkit::IElement> header();
     void                      sortBy(UI::eProcessColumn column);
 
     // with an arrow on the sorted one
     void updateHeader();
 
-    // to end it, on the cursor
-    void openMenu(int32_t pid, const std::string& name);
+    // the same between samples, e.g. "g:bwrap" or "p:123"
+    std::string key(const SEntry& entry) const;
+
+    void        toggle(const std::string& groupKey);
+
+    // to end it, or all of the processes in it, on the cursor
+    void openMenu(const std::string& key);
 
     // sorted, with the rows that can be seen laid out
     void                                show();
@@ -70,18 +81,22 @@ class CProcessTable {
     std::array<SP<Hyprtoolkit::CTextElement>, UI::PROCESS_COLUMN_COUNT> m_headers;
     UI::SProcessSort                                                    m_sort;
 
-    // sorted
-    std::vector<Proc::SProcessUsage> m_processes;
+    // sorted, and what of them is shown
+    std::vector<Apps::SProcessGroup> m_groups;
+    std::vector<SEntry>              m_entries;
 
-    // by pid, of every process, so their texts don't have to be made again when they're scrolled to
-    std::unordered_map<int32_t, UP<CProcessRow>> m_rows;
-    std::unordered_set<int32_t>                  m_laidOut;
+    // of the groups
+    std::unordered_set<std::string> m_expanded;
+
+    // by key, of what's shown, so their texts don't have to be made again when they're scrolled to
+    std::unordered_map<std::string, UP<CProcessRow>> m_rows;
+    std::unordered_set<std::string>                  m_laidOut;
 
     // of the scroll area, the rows are laid out again when it changes
     double m_viewportHeight = 0;
 
     // what came while the menu was open
-    std::optional<std::vector<Proc::SProcessUsage>> m_pending;
+    std::optional<std::vector<Apps::SProcessGroup>> m_pending;
 
     CUsers                                          m_users;
 

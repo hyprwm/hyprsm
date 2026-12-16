@@ -8,6 +8,10 @@ namespace Proc {
     struct SProcessUsage;
 }
 
+namespace Apps {
+    struct SProcessGroup;
+}
+
 class CUsers;
 
 namespace UI {
@@ -18,7 +22,11 @@ namespace UI {
     };
 
     // ties by pid, so they don't jump around. Names regardless of the case
+    bool processBefore(const Proc::SProcessUsage& a, const Proc::SProcessUsage& b, const SProcessSort& sort, CUsers& users);
     void sortProcesses(std::vector<Proc::SProcessUsage>& processes, const SProcessSort& sort, CUsers& users);
+
+    // by what all of their processes use, and the processes in each of them too
+    void sortGroups(std::vector<Apps::SProcessGroup>& groups, const SProcessSort& sort, CUsers& users);
 
     // the same column turns it around, another one starts the way it's usually wanted: names from A, the biggest numbers first
     SProcessSort nextSort(const SProcessSort& current, eProcessColumn clicked);

@@ -6,6 +6,8 @@
 #include "../proc/Signal.hpp"
 
 #include <algorithm>
+#include <format>
+#include <iterator>
 #include <cmath>
 #include <utility>
 
@@ -35,7 +37,7 @@ constexpr auto   HEADERS = std::to_array<I18n::eTextKeys>({
 
 static_assert(HEADERS.size() == UI::PROCESS_COLUMN_COUNT);
 
-// the name is the process'
+// the name is the process', or the group's
 static SP<CContextMenuItem> menuItem(I18n::eTextKeys key, const std::string& name, std::function<void()>&& action) {
     return CContextMenuItemBuilder::begin()->name(I18n::localize(key, {{"name", name}}))->onActivated([action = std::move(action)](SP<CContextMenuItem>) { action(); })->commence();
 }
@@ -67,7 +69,7 @@ CProcessTable::CProcessTable(SP<IBackend> backend, WP<IWindow> window) : m_backe
     m_menuClosedListener = m_menu->m_events.closed.listen([this] {
         m_backend->addIdle([this] {
             if (m_pending)
-                setProcesses(*std::exchange(m_pending, std::nullopt));
+                setGroups(*std::exchange(m_pending, std::nullopt));
         });
     });
 
@@ -126,11 +128,50 @@ void CProcessTable::updateHeader() {
     }
 }
 
-void CProcessTable::openMenu(int32_t pid, const std::string& name) {
+std::string CProcessTable::key(const SEntry& entry) const {
+    const auto& GROUP = m_groups[entry.group];
+
+    if (entry.process)
+        return std::format("p:{}", GROUP.processes[*entry.process].pid);
+
+    return "g:" + GROUP.key;
+}
+
+void CProcessTable::toggle(const std::string& groupKey) {
+    if (!m_expanded.erase(groupKey))
+        m_expanded.emplace(groupKey);
+
+    show();
+}
+
+void CProcessTable::openMenu(const std::string& key) {
+    const auto ENTRY = std::ranges::find_if(m_entries, [this, &key](const auto& entry) { return this->key(entry) == key; });
+    if (ENTRY == m_entries.end())
+        return;
+
+    const auto&          GROUP   = m_groups[ENTRY->group];
+    const auto&          PROCESS = ENTRY->process ? GROUP.processes[*ENTRY->process] : GROUP.summary;
+    std::vector<int32_t> pids;
+
+    if (ENTRY->process)
+        pids.emplace_back(PROCESS.pid);
+    else
+        std::ranges::transform(GROUP.processes, std::back_inserter(pids), &Proc::SProcessUsage::pid);
+
     m_menu->rebuild()
         ->items({
-            menuItem(I18n::TXT_KEY_MENU_END, name, [pid] { Proc::terminate(pid); }),
-            menuItem(I18n::TXT_KEY_MENU_KILL, name, [pid] { Proc::kill(pid); }),
+            menuItem(I18n::TXT_KEY_MENU_END, PROCESS.name,
+                     [pids] {
+                         for (const auto PID : pids) {
+                             Proc::terminate(PID);
+                         }
+                     }),
+            menuItem(I18n::TXT_KEY_MENU_KILL, PROCESS.name,
+                     [pids] {
+                         for (const auto PID : pids) {
+                             Proc::kill(PID);
+                         }
+                     }),
         })
         ->commence();
 
@@ -138,23 +179,48 @@ void CProcessTable::openMenu(int32_t pid, const std::string& name) {
     m_menu->open(WINDOW, WINDOW->cursorPos());
 }
 
-void CProcessTable::setProcesses(std::vector<Proc::SProcessUsage>&& processes) {
+void CProcessTable::setGroups(std::vector<Apps::SProcessGroup>&& groups) {
     // what the menu is for would move away from under it
     if (m_menu->isOpen()) {
-        m_pending = std::move(processes);
+        m_pending = std::move(groups);
         return;
     }
 
-    m_processes = std::move(processes);
+    m_groups = std::move(groups);
+    show();
+}
 
-    // the rows of the gone ones go with them
-    std::unordered_set<int32_t> pids;
-    for (const auto& process : m_processes) {
-        pids.emplace(process.pid);
+void CProcessTable::show() {
+    UI::sortGroups(m_groups, m_sort, m_users);
+
+    m_entries.clear();
+
+    for (size_t i = 0; i < m_groups.size(); ++i) {
+        const auto& GROUP = m_groups[i];
+
+        if (GROUP.processes.size() == 1) {
+            m_entries.emplace_back(SEntry{.group = i, .process = 0});
+            continue;
+        }
+
+        m_entries.emplace_back(SEntry{.group = i});
+
+        if (!m_expanded.contains("g:" + GROUP.key))
+            continue;
+
+        for (size_t process = 0; process < GROUP.processes.size(); ++process) {
+            m_entries.emplace_back(SEntry{.group = i, .process = process});
+        }
     }
 
-    std::erase_if(m_rows, [this, &pids](const auto& pair) {
-        if (pids.contains(pair.first))
+    // the rows of what isn't shown anymore go with it
+    std::unordered_set<std::string> keys;
+    for (const auto& entry : m_entries) {
+        keys.emplace(key(entry));
+    }
+
+    std::erase_if(m_rows, [this, &keys](const auto& pair) {
+        if (keys.contains(pair.first))
             return false;
 
         if (m_laidOut.erase(pair.first))
@@ -163,44 +229,55 @@ void CProcessTable::setProcesses(std::vector<Proc::SProcessUsage>&& processes) {
         return true;
     });
 
-    show();
-}
-
-void CProcessTable::show() {
-    UI::sortProcesses(m_processes, m_sort, m_users);
-
-    m_content->rebuild()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, sc<double>(m_processes.size()) * UI::PROCESS_ROW_HEIGHT}})->commence();
+    m_content->rebuild()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, sc<double>(m_entries.size()) * UI::PROCESS_ROW_HEIGHT}})->commence();
 
     layoutRows();
 }
 
 void CProcessTable::layoutRows() {
-    const auto                  SCROLL = m_scroll->getCurrentScroll().y;
-    const auto                  FIRST  = std::min(m_processes.size(), sc<size_t>(std::max(0.0, std::floor(SCROLL / UI::PROCESS_ROW_HEIGHT))));
-    const auto                  LAST   = std::min(m_processes.size(), sc<size_t>(std::ceil((SCROLL + m_scroll->size().y) / UI::PROCESS_ROW_HEIGHT)) + 1);
+    const auto                      SCROLL = m_scroll->getCurrentScroll().y;
+    const auto                      FIRST  = std::min(m_entries.size(), sc<size_t>(std::max(0.0, std::floor(SCROLL / UI::PROCESS_ROW_HEIGHT))));
+    const auto                      LAST   = std::min(m_entries.size(), sc<size_t>(std::ceil((SCROLL + m_scroll->size().y) / UI::PROCESS_ROW_HEIGHT)) + 1);
 
-    std::unordered_set<int32_t> laidOut;
+    std::unordered_set<std::string> laidOut;
 
     for (size_t i = FIRST; i < LAST; ++i) {
-        const auto& PROCESS = m_processes[i];
+        const auto& ENTRY = m_entries[i];
+        const auto& GROUP = m_groups[ENTRY.group];
+        const auto  KEY   = key(ENTRY);
 
-        auto&       row = m_rows[PROCESS.pid];
-        if (!row)
-            row = makeUnique<CProcessRow>(m_backend.lock(), [this](int32_t pid, const std::string& name) { openMenu(pid, name); });
+        auto&       row = m_rows[KEY];
+        if (!row) {
+            const auto GROUP_KEY = "g:" + GROUP.key;
+            const auto IS_GROUP  = !ENTRY.process;
 
-        row->update(PROCESS, m_users.name(PROCESS.uid));
+            row = makeUnique<CProcessRow>(
+                m_backend.lock(),
+                [this, GROUP_KEY, IS_GROUP] {
+                    if (IS_GROUP)
+                        toggle(GROUP_KEY);
+                },
+                [this, KEY] { openMenu(KEY); });
+        }
+
+        if (ENTRY.process) {
+            const auto& PROCESS = GROUP.processes[*ENTRY.process];
+            row->showProcess(PROCESS, m_users.name(PROCESS.uid), GROUP.processes.size() > 1);
+        } else
+            row->showGroup(GROUP.summary, m_users.name(GROUP.summary.uid), GROUP.processes.size(), m_expanded.contains("g:" + GROUP.key));
+
         row->setIndex(i);
 
-        if (!m_laidOut.contains(PROCESS.pid))
+        if (!m_laidOut.contains(KEY))
             m_content->addChild(row->element());
 
-        laidOut.emplace(PROCESS.pid);
+        laidOut.emplace(KEY);
     }
 
     // the ones that went out of view
-    for (const auto PID : m_laidOut) {
-        if (!laidOut.contains(PID))
-            m_content->removeChild(m_rows[PID]->element());
+    for (const auto& KEY : m_laidOut) {
+        if (!laidOut.contains(KEY))
+            m_content->removeChild(m_rows[KEY]->element());
     }
 
     m_laidOut = std::move(laidOut);

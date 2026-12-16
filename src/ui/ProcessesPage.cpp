@@ -1,6 +1,7 @@
 #include "ProcessesPage.hpp"
 #include "ProcessTable.hpp"
 
+#include "../apps/Groups.hpp"
 #include "../sampler/Sampler.hpp"
 
 using namespace Hyprtoolkit;
@@ -29,5 +30,5 @@ void CProcessesPage::update() {
     if (!m_showKernelThreads)
         std::erase_if(processes, [](const auto& process) { return process.kernel; });
 
-    m_table->setProcesses(std::move(processes));
+    m_table->setGroups(Apps::groupByName(std::move(processes)));
 }
