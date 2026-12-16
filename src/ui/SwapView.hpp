@@ -20,7 +20,6 @@ class CSwapView : public IUtilizationView {
     CSwapView(CSwapView&&)      = delete;
 
     virtual std::string               title() const;
-    virtual bool                      available(const CSampler& sampler) const;
     virtual std::string               subtitle(const CSampler& sampler) const;
     virtual const CHistory&           history(const CSampler& sampler) const;
     virtual SP<Hyprtoolkit::IElement> element() const;

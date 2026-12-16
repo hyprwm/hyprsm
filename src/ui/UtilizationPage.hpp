@@ -2,6 +2,8 @@
 
 #include "../helpers/Memory.hpp"
 
+#include <functional>
+#include <string>
 #include <vector>
 
 #include <hyprutils/signal/Listener.hpp>
@@ -17,7 +19,7 @@ class CDeviceButton;
 class CSampler;
 class IUtilizationView;
 
-// the parts of the system on the side, with the details of the picked one next to them
+// the parts of the system on the side, with the details of the picked one next to them. Disks and the like come and go
 class CUtilizationPage {
   public:
     CUtilizationPage(SP<Hyprtoolkit::IBackend> backend, WP<CSampler> sampler);
@@ -30,24 +32,37 @@ class CUtilizationPage {
 
   private:
     struct SPart {
+        // the same between samples, e.g. "disk:nvme0n1"
+        std::string          key;
         UP<IUtilizationView> view;
         UP<CDeviceButton>    button;
     };
 
-    void add(SP<Hyprtoolkit::IBackend> backend, UP<IUtilizationView>&& view);
-    void select(size_t index);
+    // a part there should be, and how to make it
+    struct SWantedPart {
+        std::string                           key;
+        std::function<UP<IUtilizationView>()> make;
+    };
+
+    // in the order they're shown
+    std::vector<SWantedPart> wantedParts() const;
+
+    // with what there should be now, only when it changed
+    void syncParts();
+    void select(const std::string& key);
 
     // from the latest sample
     void                                   update();
 
+    WP<Hyprtoolkit::IBackend>              m_backend;
     WP<CSampler>                           m_sampler;
 
     SP<Hyprtoolkit::CRowLayoutElement>     m_layout;
-    SP<Hyprtoolkit::IElement>              m_sidebar;
+    SP<Hyprtoolkit::CColumnLayoutElement>  m_sidebar;
     SP<Hyprtoolkit::CColumnLayoutElement>  m_details;
 
     std::vector<SPart>                     m_parts;
-    size_t                                 m_selected = 0;
+    std::string                            m_selected;
 
     Hyprutils::Signal::CHyprSignalListener m_sampledListener;
 };

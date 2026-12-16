@@ -115,10 +115,6 @@ std::string CCpuView::title() const {
     return I18n::localize(I18n::TXT_KEY_UTILIZATION_CPU);
 }
 
-bool CCpuView::available(const CSampler& sampler) const {
-    return true;
-}
-
 std::string CCpuView::subtitle(const CSampler& sampler) const {
     const auto USAGE = Info::readablePercent(current(sampler.cpuHistory()));
     const auto SPEED = sampler.latest().cpuSpeed;

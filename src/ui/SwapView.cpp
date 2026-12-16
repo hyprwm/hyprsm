@@ -38,11 +38,6 @@ std::string CSwapView::title() const {
     return I18n::localize(I18n::TXT_KEY_UTILIZATION_SWAP);
 }
 
-bool CSwapView::available(const CSampler& sampler) const {
-    const auto& MEMORY = sampler.latest().memory;
-    return MEMORY && MEMORY->swapTotal > 0;
-}
-
 std::string CSwapView::subtitle(const CSampler& sampler) const {
     const auto& MEMORY = sampler.latest().memory;
     return MEMORY ? usedOf(*MEMORY) : "";

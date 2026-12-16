@@ -119,10 +119,6 @@ std::string CMemoryView::title() const {
     return I18n::localize(I18n::TXT_KEY_UTILIZATION_MEMORY);
 }
 
-bool CMemoryView::available(const CSampler& sampler) const {
-    return true;
-}
-
 std::string CMemoryView::subtitle(const CSampler& sampler) const {
     const auto& MEMORY = sampler.latest().memory;
     if (!MEMORY || MEMORY->total == 0)

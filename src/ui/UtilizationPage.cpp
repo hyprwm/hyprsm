@@ -6,6 +6,8 @@
 
 #include "../sampler/Sampler.hpp"
 
+#include <algorithm>
+
 #include <hyprtoolkit/core/Backend.hpp>
 #include <hyprtoolkit/element/ColumnLayout.hpp>
 #include <hyprtoolkit/element/Null.hpp>
@@ -22,7 +24,7 @@ constexpr float  PADDING       = 4;
 // of hyprtoolkit's scrollbar, with a bit of space
 constexpr double SCROLLBAR_ROOM = 12;
 
-CUtilizationPage::CUtilizationPage(SP<IBackend> backend, WP<CSampler> sampler) : m_sampler(sampler) {
+CUtilizationPage::CUtilizationPage(SP<IBackend> backend, WP<CSampler> sampler) : m_backend(backend), m_sampler(sampler) {
     m_layout = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
     m_layout->setMargin(PADDING);
 
@@ -45,11 +47,6 @@ CUtilizationPage::CUtilizationPage(SP<IBackend> backend, WP<CSampler> sampler) :
     m_layout->addChild(m_sidebar);
     m_layout->addChild(SCROLL);
 
-    add(backend, makeUnique<CCpuView>(backend, *sampler));
-    add(backend, makeUnique<CMemoryView>(backend, *sampler));
-    add(backend, makeUnique<CSwapView>(backend, *sampler));
-    select(0);
-
     m_sampledListener = sampler->m_events.sampled.listen([this] { update(); });
     update();
 }
@@ -60,41 +57,82 @@ SP<IElement> CUtilizationPage::element() const {
     return m_layout;
 }
 
-void CUtilizationPage::add(SP<IBackend> backend, UP<IUtilizationView>&& view) {
-    const auto INDEX  = m_parts.size();
-    auto       button = makeUnique<CDeviceButton>(backend, view->title(), [this, INDEX] { select(INDEX); });
+std::vector<CUtilizationPage::SWantedPart> CUtilizationPage::wantedParts() const {
+    const auto               BACKEND = m_backend.lock();
+    const auto&              SAMPLER = *m_sampler;
 
-    m_sidebar->addChild(button->element());
-    m_parts.emplace_back(SPart{.view = std::move(view), .button = std::move(button)});
+    std::vector<SWantedPart> result = {
+        {.key = "cpu", .make = [BACKEND, &SAMPLER] { return UP<IUtilizationView>{makeUnique<CCpuView>(BACKEND, SAMPLER)}; }},
+        {.key = "memory", .make = [BACKEND, &SAMPLER] { return UP<IUtilizationView>{makeUnique<CMemoryView>(BACKEND, SAMPLER)}; }},
+    };
+
+    // without swap, there's nothing to show
+    if (const auto& MEMORY = SAMPLER.latest().memory; MEMORY && MEMORY->swapTotal > 0)
+        result.emplace_back(SWantedPart{.key = "swap", .make = [BACKEND, &SAMPLER] { return UP<IUtilizationView>{makeUnique<CSwapView>(BACKEND, SAMPLER)}; }});
+
+    return result;
 }
 
-void CUtilizationPage::select(size_t index) {
-    m_selected = index;
+void CUtilizationPage::syncParts() {
+    auto wanted = wantedParts();
 
-    for (size_t i = 0; i < m_parts.size(); ++i) {
-        m_parts[i].button->setSelected(i == index);
+    if (std::ranges::equal(wanted, m_parts, [](const auto& a, const auto& b) { return a.key == b.key; }))
+        return;
+
+    std::vector<SPart> parts;
+
+    for (auto& part : wanted) {
+        // the ones that were there already keep what they had
+        const auto IT = std::ranges::find(m_parts, part.key, &SPart::key);
+        if (IT != m_parts.end()) {
+            parts.emplace_back(std::move(*IT));
+            continue;
+        }
+
+        auto view   = part.make();
+        auto button = makeUnique<CDeviceButton>(m_backend.lock(), view->title(), [this, key = part.key] { select(key); });
+        parts.emplace_back(SPart{.key = std::move(part.key), .view = std::move(view), .button = std::move(button)});
+    }
+
+    m_parts = std::move(parts);
+
+    m_sidebar->clearChildren();
+    for (const auto& part : m_parts) {
+        m_sidebar->addChild(part.button->element());
+    }
+
+    // the one that was picked is gone
+    if (std::ranges::find(m_parts, m_selected, &SPart::key) == m_parts.end())
+        select(m_parts.front().key);
+}
+
+void CUtilizationPage::select(const std::string& key) {
+    const auto IT = std::ranges::find(m_parts, key, &SPart::key);
+    if (IT == m_parts.end())
+        return;
+
+    m_selected = key;
+
+    for (const auto& part : m_parts) {
+        part.button->setSelected(part.key == key);
     }
 
     m_details->clearChildren();
-    m_details->addChild(m_parts[index].view->element());
-    m_parts[index].view->update(*m_sampler);
+    m_details->addChild(IT->view->element());
+    IT->view->update(*m_sampler);
 }
 
 void CUtilizationPage::update() {
     const auto& SAMPLER = *m_sampler;
 
-    for (size_t i = 0; i < m_parts.size(); ++i) {
-        auto&      part      = m_parts[i];
-        const auto AVAILABLE = part.view->available(SAMPLER);
+    syncParts();
 
-        if (part.button->element()->visible() != AVAILABLE)
-            part.button->element()->setVisible(AVAILABLE);
-
+    for (auto& part : m_parts) {
         part.button->setSubtitle(part.view->subtitle(SAMPLER));
         part.button->setHistory(part.view->history(SAMPLER));
 
         // the others aren't shown
-        if (i == m_selected)
+        if (part.key == m_selected)
             part.view->update(SAMPLER);
     }
 }

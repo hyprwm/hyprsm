@@ -18,9 +18,6 @@ class IUtilizationView {
 
     virtual std::string title() const = 0;
 
-    // whether there's anything to show, e.g. there might be no swap
-    virtual bool available(const CSampler& sampler) const = 0;
-
     // under the title, e.g. "12.0% · 4.39 GHz"
     virtual std::string subtitle(const CSampler& sampler) const = 0;
 
