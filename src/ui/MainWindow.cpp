@@ -74,8 +74,18 @@ bool CMainWindow::open() {
 }
 
 void CMainWindow::openMenu() {
+    const auto KERNEL_THREADS = m_showKernelThreads ? I18n::TXT_KEY_MENU_HIDE_KERNEL : I18n::TXT_KEY_MENU_SHOW_KERNEL;
+
     m_menu->rebuild()
         ->items({
+            CContextMenuItemBuilder::begin()
+                ->name(I18n::localize(KERNEL_THREADS))
+                ->onActivated([this](SP<CContextMenuItem>) {
+                    m_showKernelThreads = !m_showKernelThreads;
+                    m_processesPage->setShowKernelThreads(m_showKernelThreads);
+                })
+                ->commence(),
+            CContextMenuItem::separator(),
             CContextMenuItemBuilder::begin()->name(I18n::localize(I18n::TXT_KEY_MENU_ABOUT))->onActivated([this](SP<CContextMenuItem>) { showAbout(); })->commence(),
         })
         ->commence();

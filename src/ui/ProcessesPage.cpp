@@ -18,7 +18,16 @@ SP<IElement> CProcessesPage::element() const {
     return m_table->element();
 }
 
+void CProcessesPage::setShowKernelThreads(bool show) {
+    m_showKernelThreads = show;
+    update();
+}
+
 void CProcessesPage::update() {
     auto processes = m_sampler->latest().processes;
+
+    if (!m_showKernelThreads)
+        std::erase_if(processes, [](const auto& process) { return process.kernel; });
+
     m_table->setProcesses(std::move(processes));
 }

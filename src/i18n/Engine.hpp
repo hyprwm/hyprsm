@@ -34,6 +34,9 @@ namespace I18n {
         TXT_KEY_ABOUT_COMPILER,
         TXT_KEY_CLOSE,
 
+        TXT_KEY_MENU_SHOW_KERNEL,
+        TXT_KEY_MENU_HIDE_KERNEL,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

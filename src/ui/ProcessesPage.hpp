@@ -25,11 +25,15 @@ class CProcessesPage {
 
     SP<Hyprtoolkit::IElement> element() const;
 
+    // they're hidden at first, there's a lot of them
+    void setShowKernelThreads(bool show);
+
   private:
     // from the latest sample
     void                                   update();
 
     WP<CSampler>                           m_sampler;
+    bool                                   m_showKernelThreads = false;
     UP<CProcessTable>                      m_table;
 
     Hyprutils::Signal::CHyprSignalListener m_sampledListener;

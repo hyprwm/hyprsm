@@ -36,6 +36,9 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_ABOUT_COMPILER, "Compiled with {compiler}");
     engine.registerEntry("en_US", TXT_KEY_CLOSE, "Close");
 
+    engine.registerEntry("en_US", TXT_KEY_MENU_SHOW_KERNEL, "Show kernel threads");
+    engine.registerEntry("en_US", TXT_KEY_MENU_HIDE_KERNEL, "Hide kernel threads");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -62,6 +65,9 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_ABOUT_COMPILER, "Skompilowano przez {compiler}");
     engine.registerEntry("pl_PL", TXT_KEY_CLOSE, "Zamknij");
 
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_SHOW_KERNEL, "Pokaż wątki jądra");
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_HIDE_KERNEL, "Ukryj wątki jądra");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -86,6 +92,9 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_ABOUT_BUILT_AGAINST, "{libraries} でビルド");
     engine.registerEntry("ja_JP", TXT_KEY_ABOUT_COMPILER, "{compiler} でコンパイル");
     engine.registerEntry("ja_JP", TXT_KEY_CLOSE, "閉じる");
+
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_SHOW_KERNEL, "カーネルスレッドを表示");
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_HIDE_KERNEL, "カーネルスレッドを隠す");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

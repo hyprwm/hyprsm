@@ -43,6 +43,7 @@ class CMainWindow {
     SP<Hyprtoolkit::IWindow>      m_window;
     SP<Hyprtoolkit::CContextMenu> m_menu;
     UP<CAboutWindow>              m_about;
+    bool                          m_showKernelThreads = false;
     UP<CTabs>                     m_tabs;
     UP<CProcessesPage>            m_processesPage;
     UP<CUtilizationPage>          m_utilizationPage;
