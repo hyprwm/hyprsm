@@ -1,5 +1,6 @@
 #include "ProcessesPage.hpp"
 #include "AppIcons.hpp"
+#include "ProcessFilter.hpp"
 #include "ProcessTable.hpp"
 
 #include "../apps/Groups.hpp"
@@ -8,6 +9,7 @@
 #include <hyprtoolkit/core/Backend.hpp>
 #include <hyprtoolkit/element/ColumnLayout.hpp>
 #include <hyprtoolkit/element/Text.hpp>
+#include <hyprtoolkit/element/Textbox.hpp>
 #include <hyprtoolkit/palette/Palette.hpp>
 
 using namespace Hyprtoolkit;
@@ -15,6 +17,9 @@ using namespace Hyprtoolkit;
 constexpr size_t GAP       = 4;
 constexpr size_t SLICE_GAP = 16;
 constexpr float  PADDING   = 4;
+
+constexpr double SEARCH_WIDTH  = 320;
+constexpr double SEARCH_HEIGHT = 30;
 
 CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<IWindow> window, WP<CSampler> sampler) : m_backend(backend), m_sampler(sampler) {
     const auto TITLE = [backend] {
@@ -33,7 +38,19 @@ CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<IWindow> window, WP<CSam
     m_backgroundTitle = TITLE();
     m_background      = makeUnique<CProcessTable>(backend, window);
 
-    m_layout = CColumnLayoutBuilder::begin()->gap(SLICE_GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
+    const auto SEARCH = CTextboxBuilder::begin()
+                            ->placeholder(I18n::localize(I18n::TXT_KEY_SEARCH_PROCESSES))
+                            ->onTextEdited([this](SP<CTextboxElement>, const std::string& text) {
+                                m_filter = text;
+                                update();
+                            })
+                            ->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_ABSOLUTE, {SEARCH_WIDTH, SEARCH_HEIGHT}})
+                            ->commence();
+    SEARCH->setMargin(PADDING);
+
+    m_layout =
+        CColumnLayoutBuilder::begin()->gap(SLICE_GAP)->align(HT_LAYOUT_ALIGN_START)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
+    m_layout->addChild(SEARCH);
     m_layout->addChild(half(m_appsTitle, m_apps, false));
     m_layout->addChild(half(m_backgroundTitle, m_background, true));
 
@@ -84,11 +101,20 @@ void CProcessesPage::update() {
     if (!m_showKernelThreads)
         std::erase_if(processes, [](const auto& process) { return process.kernel; });
 
-    auto groups = Apps::groupApps(std::move(processes), LATEST.apps);
+    auto groups     = Apps::groupApps(std::move(processes), LATEST.apps);
+    auto background = Apps::groupByName(std::move(groups.rest));
+
+    UI::filterGroups(groups.apps, m_filter);
+    UI::filterGroups(background, m_filter);
+
+    size_t backgroundCount = 0;
+    for (const auto& group : background) {
+        backgroundCount += group.processes.size();
+    }
 
     setTitle(m_appsTitle, m_appsShown, I18n::TXT_KEY_APPS, groups.apps.size());
-    setTitle(m_backgroundTitle, m_backgroundShown, I18n::TXT_KEY_BACKGROUND_PROCESSES, groups.rest.size());
+    setTitle(m_backgroundTitle, m_backgroundShown, I18n::TXT_KEY_BACKGROUND_PROCESSES, backgroundCount);
 
     m_apps->setGroups(std::move(groups.apps));
-    m_background->setGroups(Apps::groupByName(std::move(groups.rest)));
+    m_background->setGroups(std::move(background));
 }

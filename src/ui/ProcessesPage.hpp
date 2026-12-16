@@ -39,11 +39,14 @@ class CProcessesPage {
     void                      setTitle(const SP<Hyprtoolkit::CTextElement>& title, std::string& shown, I18n::eTextKeys key, size_t count);
 
     // from the latest sample
-    void                                   update();
+    void                      update();
 
-    WP<Hyprtoolkit::IBackend>              m_backend;
-    WP<CSampler>                           m_sampler;
-    bool                                   m_showKernelThreads = false;
+    WP<Hyprtoolkit::IBackend> m_backend;
+    WP<CSampler>              m_sampler;
+    bool                      m_showKernelThreads = false;
+
+    // what's searched for, everything is shown without it
+    std::string                            m_filter;
 
     SP<Hyprtoolkit::CColumnLayoutElement>  m_layout;
 

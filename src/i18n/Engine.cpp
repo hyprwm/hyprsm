@@ -149,6 +149,8 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_STAT_ENERGY, "Energy");
     engine.registerEntry("en_US", TXT_KEY_STAT_HEALTH, "Health");
 
+    engine.registerEntry("en_US", TXT_KEY_SEARCH_PROCESSES, "Search by name or PID");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -288,6 +290,8 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_STAT_ENERGY, "Energia");
     engine.registerEntry("pl_PL", TXT_KEY_STAT_HEALTH, "Kondycja");
 
+    engine.registerEntry("pl_PL", TXT_KEY_SEARCH_PROCESSES, "Szukaj po nazwie lub PID");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -425,6 +429,8 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_STAT_TIME_LEFT, "残り時間");
     engine.registerEntry("ja_JP", TXT_KEY_STAT_ENERGY, "エネルギー");
     engine.registerEntry("ja_JP", TXT_KEY_STAT_HEALTH, "劣化度");
+
+    engine.registerEntry("ja_JP", TXT_KEY_SEARCH_PROCESSES, "名前または PID で検索");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {
