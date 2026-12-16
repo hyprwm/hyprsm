@@ -27,6 +27,13 @@ namespace I18n {
         TXT_KEY_UTILIZATION_SWAP,
         TXT_KEY_UTILIZATION_USED,
 
+        TXT_KEY_MENU_ABOUT,
+        TXT_KEY_ABOUT_VERSION,
+        TXT_KEY_ABOUT_COMMIT,
+        TXT_KEY_ABOUT_BUILT_AGAINST,
+        TXT_KEY_ABOUT_COMPILER,
+        TXT_KEY_CLOSE,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

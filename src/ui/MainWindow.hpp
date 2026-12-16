@@ -6,16 +6,18 @@
 #include <hyprutils/signal/Signal.hpp>
 
 namespace Hyprtoolkit {
+    class CContextMenu;
     class IBackend;
     class IWindow;
 }
 
-// the one window there is
+class CAboutWindow;
 class CProcessesPage;
 class CSampler;
 class CTabs;
 class CUtilizationPage;
 
+// the main one, with the pages
 class CMainWindow {
   public:
     CMainWindow(SP<Hyprtoolkit::IBackend> backend, WP<CSampler> sampler);
@@ -33,10 +35,17 @@ class CMainWindow {
     } m_events;
 
   private:
-    SP<Hyprtoolkit::IWindow> m_window;
-    UP<CTabs>                m_tabs;
-    UP<CProcessesPage>       m_processesPage;
-    UP<CUtilizationPage>     m_utilizationPage;
+    // on the cursor
+    void                          openMenu();
+    void                          showAbout();
+
+    WP<Hyprtoolkit::IBackend>     m_backend;
+    SP<Hyprtoolkit::IWindow>      m_window;
+    SP<Hyprtoolkit::CContextMenu> m_menu;
+    UP<CAboutWindow>              m_about;
+    UP<CTabs>                     m_tabs;
+    UP<CProcessesPage>            m_processesPage;
+    UP<CUtilizationPage>          m_utilizationPage;
 
     struct {
         Hyprutils::Signal::CHyprSignalListener closeRequest;

@@ -29,6 +29,13 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_UTILIZATION_SWAP, "Swap");
     engine.registerEntry("en_US", TXT_KEY_UTILIZATION_USED, "{used} of {total}");
 
+    engine.registerEntry("en_US", TXT_KEY_MENU_ABOUT, "About");
+    engine.registerEntry("en_US", TXT_KEY_ABOUT_VERSION, "Version {version}");
+    engine.registerEntry("en_US", TXT_KEY_ABOUT_COMMIT, "Commit {commit} from {date}");
+    engine.registerEntry("en_US", TXT_KEY_ABOUT_BUILT_AGAINST, "Built against {libraries}");
+    engine.registerEntry("en_US", TXT_KEY_ABOUT_COMPILER, "Compiled with {compiler}");
+    engine.registerEntry("en_US", TXT_KEY_CLOSE, "Close");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -48,6 +55,13 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_UTILIZATION_SWAP, "Pamięć wymiany");
     engine.registerEntry("pl_PL", TXT_KEY_UTILIZATION_USED, "{used} z {total}");
 
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_ABOUT, "O programie");
+    engine.registerEntry("pl_PL", TXT_KEY_ABOUT_VERSION, "Wersja {version}");
+    engine.registerEntry("pl_PL", TXT_KEY_ABOUT_COMMIT, "Commit {commit} z {date}");
+    engine.registerEntry("pl_PL", TXT_KEY_ABOUT_BUILT_AGAINST, "Zbudowano z {libraries}");
+    engine.registerEntry("pl_PL", TXT_KEY_ABOUT_COMPILER, "Skompilowano przez {compiler}");
+    engine.registerEntry("pl_PL", TXT_KEY_CLOSE, "Zamknij");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -65,6 +79,13 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_UTILIZATION_MEMORY, "メモリ");
     engine.registerEntry("ja_JP", TXT_KEY_UTILIZATION_SWAP, "スワップ");
     engine.registerEntry("ja_JP", TXT_KEY_UTILIZATION_USED, "{used} / {total}");
+
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_ABOUT, "このアプリについて");
+    engine.registerEntry("ja_JP", TXT_KEY_ABOUT_VERSION, "バージョン {version}");
+    engine.registerEntry("ja_JP", TXT_KEY_ABOUT_COMMIT, "コミット {commit}（{date}）");
+    engine.registerEntry("ja_JP", TXT_KEY_ABOUT_BUILT_AGAINST, "{libraries} でビルド");
+    engine.registerEntry("ja_JP", TXT_KEY_ABOUT_COMPILER, "{compiler} でコンパイル");
+    engine.registerEntry("ja_JP", TXT_KEY_CLOSE, "閉じる");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

@@ -1,4 +1,5 @@
 #include "MainWindow.hpp"
+#include "AboutWindow.hpp"
 #include "ProcessesPage.hpp"
 #include "Tabs.hpp"
 #include "UtilizationPage.hpp"
@@ -6,15 +7,18 @@
 #include "../i18n/Engine.hpp"
 
 #include <hyprtoolkit/core/Backend.hpp>
+#include <hyprtoolkit/element/Button.hpp>
 #include <hyprtoolkit/element/Rectangle.hpp>
 #include <hyprtoolkit/palette/Palette.hpp>
+#include <hyprtoolkit/window/ContextMenu.hpp>
 #include <hyprtoolkit/window/Window.hpp>
 
 using namespace Hyprtoolkit;
 
-constexpr float MARGIN = 8;
+constexpr float  MARGIN           = 8;
+constexpr double MENU_BUTTON_SIZE = 30;
 
-CMainWindow::CMainWindow(SP<IBackend> backend, WP<CSampler> sampler) {
+CMainWindow::CMainWindow(SP<IBackend> backend, WP<CSampler> sampler) : m_backend(backend) {
     m_window = CWindowBuilder::begin()->appTitle(I18n::localize(I18n::TXT_KEY_TITLE))->appClass("hyprsm")->preferredSize({960, 640})->commence();
 
     if (!m_window)
@@ -34,10 +38,26 @@ CMainWindow::CMainWindow(SP<IBackend> backend, WP<CSampler> sampler) {
     m_tabs->add(I18n::localize(I18n::TXT_KEY_TAB_PROCESSES), m_processesPage->element());
     m_tabs->add(I18n::localize(I18n::TXT_KEY_TAB_UTILIZATION), m_utilizationPage->element());
 
+    // over the end of the tab bar
+    const auto MENU_BUTTON = CButtonBuilder::begin()
+                                 ->label("⋯")
+                                 ->markup(false)
+                                 ->noBorder(true)
+                                 ->onMainClick([this](SP<CButtonElement>) { openMenu(); })
+                                 ->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_ABSOLUTE, {MENU_BUTTON_SIZE, MENU_BUTTON_SIZE}})
+                                 ->commence();
+    MENU_BUTTON->setPositionMode(IElement::HT_POSITION_ABSOLUTE);
+    MENU_BUTTON->setPositionFlag(IElement::HT_POSITION_FLAG_RIGHT, true);
+    MENU_BUTTON->setPositionFlag(IElement::HT_POSITION_FLAG_TOP, true);
+    MENU_BUTTON->setAbsolutePosition({-MARGIN, MARGIN});
+
+    m_menu = CContextMenuBuilder::begin()->commence();
+
     m_listeners.closeRequest = m_window->m_events.closeRequest.listen([this] { m_events.closed.emit(); });
 
     m_window->m_rootElement->addChild(BACKGROUND);
     BACKGROUND->addChild(m_tabs->element());
+    BACKGROUND->addChild(MENU_BUTTON);
 }
 
 CMainWindow::~CMainWindow() {
@@ -51,4 +71,28 @@ bool CMainWindow::open() {
 
     m_window->open();
     return true;
+}
+
+void CMainWindow::openMenu() {
+    m_menu->rebuild()
+        ->items({
+            CContextMenuItemBuilder::begin()->name(I18n::localize(I18n::TXT_KEY_MENU_ABOUT))->onActivated([this](SP<CContextMenuItem>) { showAbout(); })->commence(),
+        })
+        ->commence();
+
+    m_menu->open(m_window, m_window->cursorPos());
+}
+
+void CMainWindow::showAbout() {
+    // it can't be brought up again, there's only one
+    if (m_about)
+        return;
+
+    m_about = makeUnique<CAboutWindow>(m_backend.lock());
+
+    // not from its own handler
+    m_about->m_events.closed.listenStatic([this] { m_backend->addIdle([this] { m_about.reset(); }); });
+
+    if (!m_about->open())
+        m_about.reset();
 }
