@@ -1,0 +1,58 @@
+#pragma once
+
+#include "History.hpp"
+
+#include "../proc/Cpu.hpp"
+#include "../proc/MemInfo.hpp"
+#include "../proc/ProcessList.hpp"
+
+#include <optional>
+#include <vector>
+
+#include <hyprutils/signal/Signal.hpp>
+
+// what the system is doing, from the latest sample
+struct SSample {
+    std::vector<Proc::SProcessUsage> processes;
+
+    // 0 - 1, of each core. Zeros in the first one
+    std::vector<double>           cores;
+
+    std::optional<Proc::SMemInfo> memory;
+};
+
+// reads the system when it's told to, and keeps some history of it
+class CSampler {
+  public:
+    CSampler();
+
+    CSampler(const CSampler&) = delete;
+    CSampler(CSampler&&)      = delete;
+
+    void           sample();
+
+    const SSample& latest() const;
+
+    // 0 - 1, of all of the cores together. Empty until there are two samples to compare
+    const CHistory& cpuHistory() const;
+
+    // 0 - 1, of what there is
+    const CHistory& memoryHistory() const;
+    const CHistory& swapHistory() const;
+
+    struct {
+        Hyprutils::Signal::CSignalT<> sampled;
+    } m_events;
+
+  private:
+    void                          sampleCpu(const std::optional<Proc::SCpuStat>& cpu);
+    void                          sampleMemory();
+
+    SSample                       m_latest;
+    CProcessList                  m_processList;
+    std::optional<Proc::SCpuStat> m_lastCpu;
+
+    CHistory                      m_cpuHistory;
+    CHistory                      m_memoryHistory;
+    CHistory                      m_swapHistory;
+};

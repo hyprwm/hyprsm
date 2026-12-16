@@ -1,0 +1,72 @@
+#include "Sampler.hpp"
+
+#include "../helpers/Memory.hpp"
+
+// samples, a minute at the usual rate
+constexpr size_t HISTORY_LENGTH = 60;
+
+// 0 - 1, nothing out of nothing
+static double fraction(uint64_t part, uint64_t whole) {
+    if (whole == 0)
+        return 0;
+
+    return sc<double>(part) / sc<double>(whole);
+}
+
+CSampler::CSampler() : m_cpuHistory(HISTORY_LENGTH), m_memoryHistory(HISTORY_LENGTH), m_swapHistory(HISTORY_LENGTH) {
+    ;
+}
+
+void CSampler::sample() {
+    const auto CPU = Proc::readCpuStat();
+
+    // what each process ran is compared to what all of the cores ran
+    m_latest.processes = m_processList.update(Proc::readProcesses(), CPU ? CPU->all.total : 0);
+
+    sampleCpu(CPU);
+    sampleMemory();
+
+    m_events.sampled.emit();
+}
+
+void CSampler::sampleCpu(const std::optional<Proc::SCpuStat>& cpu) {
+    m_latest.cores.assign(cpu ? cpu->cores.size() : 0, 0.0);
+
+    // the first one has nothing to compare to, and cores can go offline
+    if (cpu && m_lastCpu && m_lastCpu->cores.size() == cpu->cores.size()) {
+        for (size_t i = 0; i < cpu->cores.size(); ++i) {
+            m_latest.cores[i] = Proc::cpuUsage(m_lastCpu->cores[i], cpu->cores[i]);
+        }
+
+        m_cpuHistory.push(Proc::cpuUsage(m_lastCpu->all, cpu->all));
+    }
+
+    m_lastCpu = cpu;
+}
+
+void CSampler::sampleMemory() {
+    m_latest.memory = Proc::readMemInfo();
+    if (!m_latest.memory)
+        return;
+
+    const auto& MEMORY = *m_latest.memory;
+
+    m_memoryHistory.push(fraction(MEMORY.total - MEMORY.available, MEMORY.total));
+    m_swapHistory.push(fraction(MEMORY.swapTotal - MEMORY.swapFree, MEMORY.swapTotal));
+}
+
+const SSample& CSampler::latest() const {
+    return m_latest;
+}
+
+const CHistory& CSampler::cpuHistory() const {
+    return m_cpuHistory;
+}
+
+const CHistory& CSampler::memoryHistory() const {
+    return m_memoryHistory;
+}
+
+const CHistory& CSampler::swapHistory() const {
+    return m_swapHistory;
+}
