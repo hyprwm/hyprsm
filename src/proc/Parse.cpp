@@ -26,7 +26,7 @@ static std::vector<std::string_view> split(std::string_view text, std::string_vi
 }
 
 std::vector<std::string_view> Proc::words(std::string_view text) {
-    return split(text, " \t");
+    return split(text, " \t\n");
 }
 
 std::vector<std::string_view> Proc::lines(std::string_view text) {

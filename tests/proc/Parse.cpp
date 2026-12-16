@@ -7,6 +7,9 @@ using namespace Proc;
 TEST(Parse, words) {
     EXPECT_EQ(words("cpu  1 2\t3 "), (std::vector<std::string_view>{"cpu", "1", "2", "3"}));
     EXPECT_TRUE(words(" \t ").empty());
+
+    // e.g. a value in sysfs
+    EXPECT_EQ(words("5756452\n"), (std::vector<std::string_view>{"5756452"}));
 }
 
 TEST(Parse, lines) {

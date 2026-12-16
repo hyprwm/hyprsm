@@ -6,7 +6,7 @@
 #include <vector>
 
 namespace Proc {
-    // split on spaces and tabs, without empty ones
+    // split on spaces, tabs and newlines, without empty ones
     std::vector<std::string_view> words(std::string_view text);
 
     // split on newlines, without empty ones
