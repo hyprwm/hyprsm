@@ -17,7 +17,7 @@ void CGpuSampler::sample(const std::vector<Proc::SHwmon>& hwmons) {
         const auto HWMON   = Proc::deviceHwmon(hwmons, sample.gpu.device);
         sample.temperature = HWMON && !HWMON->temperatures.empty() ? std::optional{HWMON->temperatures.front().celsius} : std::nullopt;
         sample.power       = HWMON ? HWMON->power : std::nullopt;
-        sample.fan         = HWMON && !HWMON->fans.empty() ? std::optional{HWMON->fans.front()} : std::nullopt;
+        sample.fan         = HWMON && !HWMON->fans.empty() ? std::optional{HWMON->fans.front().rpm} : std::nullopt;
 
         sample.busyHistory.push(sample.gpu.busy);
         sample.vramHistory.push(sample.gpu.vramTotal > 0 ? sc<double>(sample.gpu.vramUsed) / sc<double>(sample.gpu.vramTotal) : 0);

@@ -56,7 +56,7 @@ std::vector<Proc::SHwmon> Proc::readHwmons(bool withDisks) {
                 hwmon.temperatures.emplace_back(STemperature{.label = trimmedFile(PATH / std::format("temp{}_label", i)), .celsius = sc<double>(*TEMPERATURE) / 1000});
 
             if (const auto FAN = number(trimmedFile(PATH / std::format("fan{}_input", i))); FAN)
-                hwmon.fans.emplace_back(*FAN);
+                hwmon.fans.emplace_back(SFan{.label = trimmedFile(PATH / std::format("fan{}_label", i)), .rpm = *FAN});
         }
 
         // in µW, newer kernels have it as power1_input

@@ -12,6 +12,12 @@ namespace Proc {
         double      celsius = 0;
     };
 
+    struct SFan {
+        // e.g. "CPU Fan", empty if it has none
+        std::string label;
+        uint64_t    rpm = 0;
+    };
+
     // a hardware monitor, e.g. the cpu's or a disk's
     struct SHwmon {
         // of its driver, e.g. "k10temp"
@@ -22,8 +28,7 @@ namespace Proc {
 
         std::vector<STemperature> temperatures;
 
-        // in RPM
-        std::vector<uint64_t> fans;
+        std::vector<SFan>         fans;
 
         // in W
         std::optional<double> power;
