@@ -38,6 +38,7 @@ void CSampler::sample() {
     m_lastSample                        = NOW;
 
     m_disks.sample(ELAPSED);
+    m_network.sample(ELAPSED);
 
     m_events.sampled.emit();
 }
@@ -79,6 +80,10 @@ const Proc::SCpuInfo& CSampler::cpuInfo() const {
 
 const std::vector<SDiskSample>& CSampler::disks() const {
     return m_disks.disks();
+}
+
+const std::vector<SInterfaceSample>& CSampler::interfaces() const {
+    return m_network.interfaces();
 }
 
 const CHistory& CSampler::cpuHistory() const {

@@ -2,6 +2,7 @@
 
 #include "DiskSampler.hpp"
 #include "History.hpp"
+#include "NetworkSampler.hpp"
 
 #include "../apps/AppFinder.hpp"
 
@@ -63,6 +64,9 @@ class CSampler {
     // the physical ones, by name
     const std::vector<SDiskSample>& disks() const;
 
+    // without loopback, by name
+    const std::vector<SInterfaceSample>& interfaces() const;
+
     struct {
         Hyprutils::Signal::CSignalT<> sampled;
     } m_events;
@@ -82,6 +86,7 @@ class CSampler {
     CHistory                      m_swapHistory;
 
     CDiskSampler                  m_disks;
+    CNetworkSampler               m_network;
 
     // when the last sample was taken
     std::optional<std::chrono::steady_clock::time_point> m_lastSample;
