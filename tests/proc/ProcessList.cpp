@@ -70,3 +70,21 @@ TEST(ProcessList, clamped) {
     const auto RESULT = list.update({process(1, 800)}, 10'200);
     EXPECT_DOUBLE_EQ(RESULT[0].cpu, 1);
 }
+
+TEST(ProcessList, disk) {
+    CProcessList list;
+
+    auto         first = process(1, 500);
+    first.diskIo       = 1000;
+    list.update({first}, 10'000, std::nullopt);
+
+    auto second   = process(1, 500);
+    second.diskIo = 5000;
+
+    // others' can't be read
+    const auto RESULT = list.update({second, process(2, 100)}, 10'100, 2);
+    ASSERT_EQ(RESULT.size(), 2);
+
+    EXPECT_EQ(RESULT[0].disk, 2000);
+    EXPECT_EQ(RESULT[1].disk, std::nullopt);
+}

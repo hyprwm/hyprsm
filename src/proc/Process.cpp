@@ -1,6 +1,7 @@
 #include "Process.hpp"
 #include "File.hpp"
 #include "Parse.hpp"
+#include "ProcessDetails.hpp"
 
 #include "../helpers/Memory.hpp"
 
@@ -127,6 +128,8 @@ static std::optional<Proc::SProcess> readProcess(int32_t pid) {
     if (name.size() == COMM_LENGTH || name.starts_with('.'))
         name = Proc::processName(name, Proc::readFile(std::format("/proc/{}/cmdline", pid)).value_or(""));
 
+    const auto IO = Proc::parseProcessIo(Proc::readFile(std::format("/proc/{}/io", pid)).value_or(""));
+
     return Proc::SProcess{
         .pid     = pid,
         .parent  = PARSED_STAT->parent,
@@ -136,6 +139,7 @@ static std::optional<Proc::SProcess> readProcess(int32_t pid) {
         .memory  = PARSED_STATUS->memory,
         .threads = PARSED_STAT->threads,
         .kernel  = PARSED_STAT->kernel,
+        .diskIo  = IO ? std::optional{IO->read + IO->written} : std::nullopt,
     };
 }
 

@@ -3,6 +3,7 @@
 #include "Process.hpp"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -19,17 +20,21 @@ namespace Proc {
 
         uint64_t memory = 0;
         bool     kernel = false;
+
+        // read and written, in bytes a second. Only ours can be looked into
+        std::optional<double> disk;
     };
 }
 
 // how busy processes were since the last update
 class CProcessList {
   public:
-    // the processes, and the time all of the cores spent, from about the same moment
-    std::vector<Proc::SProcessUsage> update(std::vector<Proc::SProcess> processes, uint64_t cpuTotal);
+    // the processes, and the time all of the cores spent, from about the same moment. Elapsed is seconds since the last one, for rates
+    std::vector<Proc::SProcessUsage> update(std::vector<Proc::SProcess> processes, uint64_t cpuTotal, std::optional<double> elapsed = std::nullopt);
 
   private:
     // of the last update, by pid
     std::unordered_map<int32_t, uint64_t> m_cpuTimes;
     uint64_t                              m_cpuTotal = 0;
+    std::unordered_map<int32_t, uint64_t> m_diskIo;
 };

@@ -15,6 +15,11 @@ CSampler::CSampler() : m_cpuInfo(Proc::readCpuInfo()), m_cpuHistory(DEFAULT_HIST
 }
 
 void CSampler::sample() {
+    // rates are of the time that really passed, timers can be late
+    const auto                  NOW     = std::chrono::steady_clock::now();
+    const std::optional<double> ELAPSED = m_lastSample ? std::optional{std::chrono::duration<double>(NOW - *m_lastSample).count()} : std::nullopt;
+    m_lastSample                        = NOW;
+
     const auto CPU = Proc::readCpuStat();
 
     auto       processes = Proc::readProcesses();
@@ -25,17 +30,12 @@ void CSampler::sample() {
     }
 
     // what each process ran is compared to what all of the cores ran
-    m_latest.processes = m_processList.update(std::move(processes), CPU ? CPU->all.total : 0);
+    m_latest.processes = m_processList.update(std::move(processes), CPU ? CPU->all.total : 0, ELAPSED);
     m_latest.apps      = m_appFinder.find();
     m_latest.uptime    = Proc::readUptime();
 
     sampleCpu(CPU);
     sampleMemory();
-
-    // rates are of the time that really passed, timers can be late
-    const auto                  NOW     = std::chrono::steady_clock::now();
-    const std::optional<double> ELAPSED = m_lastSample ? std::optional{std::chrono::duration<double>(NOW - *m_lastSample).count()} : std::nullopt;
-    m_lastSample                        = NOW;
 
     m_latest.cpuPressure    = Proc::readPressure("cpu");
     m_latest.memoryPressure = Proc::readPressure("memory");

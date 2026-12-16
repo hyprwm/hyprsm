@@ -4,11 +4,12 @@
 
 #include <algorithm>
 
-std::vector<Proc::SProcessUsage> CProcessList::update(std::vector<Proc::SProcess> processes, uint64_t cpuTotal) {
+std::vector<Proc::SProcessUsage> CProcessList::update(std::vector<Proc::SProcess> processes, uint64_t cpuTotal, std::optional<double> elapsed) {
     const auto                            ELAPSED = cpuTotal > m_cpuTotal ? cpuTotal - m_cpuTotal : 0;
 
     std::vector<Proc::SProcessUsage>      result;
     std::unordered_map<int32_t, uint64_t> cpuTimes;
+    std::unordered_map<int32_t, uint64_t> diskIo;
     result.reserve(processes.size());
     cpuTimes.reserve(processes.size());
 
@@ -22,6 +23,16 @@ std::vector<Proc::SProcessUsage> CProcessList::update(std::vector<Proc::SProcess
 
         cpuTimes.emplace(process.pid, process.cpuTime);
 
+        // like with the cpu, a reused pid might've done less
+        std::optional<double> disk;
+        if (process.diskIo) {
+            const auto LAST_IO = m_diskIo.find(process.pid);
+            if (elapsed && *elapsed > 0 && LAST_IO != m_diskIo.end() && *process.diskIo >= LAST_IO->second)
+                disk = sc<double>(*process.diskIo - LAST_IO->second) / *elapsed;
+
+            diskIo.emplace(process.pid, *process.diskIo);
+        }
+
         result.emplace_back(Proc::SProcessUsage{
             .pid    = process.pid,
             .parent = process.parent,
@@ -30,12 +41,14 @@ std::vector<Proc::SProcessUsage> CProcessList::update(std::vector<Proc::SProcess
             .cpu    = cpu,
             .memory = process.memory,
             .kernel = process.kernel,
+            .disk   = disk,
         });
     }
 
     // the ones that are gone are forgotten
     m_cpuTimes = std::move(cpuTimes);
     m_cpuTotal = cpuTotal;
+    m_diskIo   = std::move(diskIo);
 
     return result;
 }

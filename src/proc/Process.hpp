@@ -42,6 +42,9 @@ namespace Proc {
         uint64_t    memory  = 0;
         uint32_t    threads = 0;
         bool        kernel  = false;
+
+        // read and written of the storage, in bytes. Only ours can be looked into
+        std::optional<uint64_t> diskIo;
     };
 
     // the whole name of one the kernel cut, or of one of nix's wrappers, from argv[0]: e.g. "dbus-broker-launch" for "dbus-broker-lau", "Hyprland" for ".Hyprland-wrapp"
