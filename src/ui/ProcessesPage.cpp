@@ -8,6 +8,7 @@
 
 #include <hyprtoolkit/core/Backend.hpp>
 #include <hyprtoolkit/element/ColumnLayout.hpp>
+#include <hyprtoolkit/element/RowLayout.hpp>
 #include <hyprtoolkit/element/Text.hpp>
 #include <hyprtoolkit/element/Textbox.hpp>
 #include <hyprtoolkit/palette/Palette.hpp>
@@ -44,13 +45,17 @@ CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<IWindow> window, WP<CSam
                                 m_filter = text;
                                 update();
                             })
+                            ->multiline(false)
                             ->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_ABSOLUTE, {SEARCH_WIDTH, SEARCH_HEIGHT}})
                             ->commence();
-    SEARCH->setMargin(PADDING);
+
+    // in the middle of the page
+    const auto SEARCH_ROW = CRowLayoutBuilder::begin()->justify(HT_LAYOUT_JUSTIFY_CENTER)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_AUTO, {1, 1}})->commence();
+    SEARCH_ROW->addChild(SEARCH);
 
     m_layout =
         CColumnLayoutBuilder::begin()->gap(SLICE_GAP)->align(HT_LAYOUT_ALIGN_START)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
-    m_layout->addChild(SEARCH);
+    m_layout->addChild(SEARCH_ROW);
     m_layout->addChild(half(m_appsTitle, m_apps, false));
     m_layout->addChild(half(m_backgroundTitle, m_background, true));
 
