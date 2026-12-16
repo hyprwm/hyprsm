@@ -83,6 +83,9 @@ CProcessRow::CProcessRow(SP<IBackend> backend, std::function<void()> onClick, st
     m_background->addChild(LAYOUT);
     m_background->setPositionMode(IElement::HT_POSITION_ABSOLUTE);
 
+    // they're moved around and hovered over a lot, fading would flash all over the list
+    m_background->animateColor(SNoAnimation{});
+
     m_background->setReceivesMouse(true);
 
     m_background->setMouseEnter([this](const Vector2D&) {

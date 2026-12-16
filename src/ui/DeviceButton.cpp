@@ -18,15 +18,23 @@ constexpr float  PADDING       = 8;
 constexpr size_t GAP           = 12;
 constexpr double PREVIEW_WIDTH = 72;
 
+// fading into it only fades, a transparent black would go dark on the way
+static CHyprColor transparent(const CHyprColor& color) {
+    return CHyprColor{sc<float>(color.r), sc<float>(color.g), sc<float>(color.b), 0.F};
+}
+
 CDeviceButton::CDeviceButton(SP<IBackend> backend, std::string&& title, std::function<void()>&& onClick) {
     const auto WEAK = WP<IBackend>{backend};
 
     m_background = CRectangleBuilder::begin()
                        ->color([this, WEAK] -> CHyprColor {
                            const auto& COLORS = WEAK->getPalette()->m_colors;
-                           return m_selected || m_hovered ? COLORS.alternateBase : CHyprColor{0, 0, 0, 0};
+                           return m_selected || m_hovered ? COLORS.alternateBase : transparent(COLORS.alternateBase);
                        })
-                       ->borderColor([this, WEAK] -> CHyprColor { return m_selected ? WEAK->getPalette()->m_colors.accent : CHyprColor{0, 0, 0, 0}; })
+                       ->borderColor([this, WEAK] -> CHyprColor {
+                           const auto ACCENT = WEAK->getPalette()->m_colors.accent;
+                           return m_selected ? ACCENT : transparent(ACCENT);
+                       })
                        ->borderThickness(1)
                        ->rounding(backend->getPalette()->m_vars.smallRounding)
                        ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, HEIGHT}})
