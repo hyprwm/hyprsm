@@ -133,6 +133,9 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_STAT_FAN, "Fan");
     engine.registerEntry("en_US", TXT_KEY_RPM, "{rpm} RPM");
 
+    engine.registerEntry("en_US", TXT_KEY_STAT_STALLED, "Stalled");
+    engine.registerEntry("en_US", TXT_KEY_STAT_IO_STALLED, "I/O stalled");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -256,6 +259,9 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_STAT_FAN, "Wentylator");
     engine.registerEntry("pl_PL", TXT_KEY_RPM, "{rpm} obr./min");
 
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_STALLED, "Wstrzymane");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_IO_STALLED, "Wstrzymane I/O");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -377,6 +383,9 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_STAT_POWER, "電力");
     engine.registerEntry("ja_JP", TXT_KEY_STAT_FAN, "ファン");
     engine.registerEntry("ja_JP", TXT_KEY_RPM, "{rpm} RPM");
+
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_STALLED, "ストール");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_IO_STALLED, "I/O ストール");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

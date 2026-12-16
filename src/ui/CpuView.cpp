@@ -46,6 +46,7 @@ enum eStat : uint8_t {
     STAT_CORES,
     STAT_LOGICAL_PROCESSORS,
     STAT_TEMPERATURE,
+    STAT_STALLED,
     STAT_FIRST_CACHE,
 };
 
@@ -55,7 +56,7 @@ static std::vector<std::string> statLabels(const Proc::SCpuInfo& info) {
         I18n::localize(I18n::TXT_KEY_STAT_MAX_SPEED),   I18n::localize(I18n::TXT_KEY_STAT_PROCESSES),
         I18n::localize(I18n::TXT_KEY_STAT_THREADS),     I18n::localize(I18n::TXT_KEY_STAT_UPTIME),
         I18n::localize(I18n::TXT_KEY_STAT_CORES),       I18n::localize(I18n::TXT_KEY_STAT_LOGICAL_PROCESSORS),
-        I18n::localize(I18n::TXT_KEY_STAT_TEMPERATURE),
+        I18n::localize(I18n::TXT_KEY_STAT_TEMPERATURE), I18n::localize(I18n::TXT_KEY_STAT_STALLED),
     };
 
     for (size_t level = 1; level <= info.caches.size(); ++level) {
@@ -148,6 +149,7 @@ void CCpuView::update(const CSampler& sampler) {
     m_stats->set(STAT_THREADS, std::to_string(LATEST.threads));
     m_stats->set(STAT_UPTIME, LATEST.uptime ? Info::readableDuration(*LATEST.uptime) : std::string{UNKNOWN});
     m_stats->set(STAT_TEMPERATURE, LATEST.cpuTemperature ? Info::readableTemperature(*LATEST.cpuTemperature) : std::string{UNKNOWN});
+    m_stats->set(STAT_STALLED, LATEST.cpuPressure ? Info::readablePercent(LATEST.cpuPressure->some) : std::string{UNKNOWN});
 
     if (CORES.size() != m_cores.size())
         buildCores(CORES.size());

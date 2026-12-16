@@ -22,6 +22,9 @@ constexpr double GRAPH_HEIGHT    = 200;
 constexpr int    GRAPH_THICKNESS = 2;
 constexpr size_t STAT_COLUMNS    = 4;
 
+// what's not known, e.g. on kernels without pressure
+constexpr std::string_view UNKNOWN = "—";
+
 // of the accent, for what can be dropped
 constexpr float CACHED_ALPHA = 0.45F;
 
@@ -36,6 +39,7 @@ enum eStat : uint8_t {
     STAT_SHARED,
     STAT_KERNEL_RECLAIMABLE,
     STAT_KERNEL_UNRECLAIMABLE,
+    STAT_STALLED,
 };
 
 // e.g. "3.4 GiB of 16.0 GiB"
@@ -104,6 +108,7 @@ CMemoryView::CMemoryView(SP<IBackend> backend, const CSampler& sampler) : m_back
                                      I18n::localize(I18n::TXT_KEY_STAT_SHARED),
                                      I18n::localize(I18n::TXT_KEY_STAT_KERNEL_RECLAIMABLE),
                                      I18n::localize(I18n::TXT_KEY_STAT_KERNEL_UNRECLAIMABLE),
+                                     I18n::localize(I18n::TXT_KEY_STAT_STALLED),
                                  },
                                  STAT_COLUMNS);
 
@@ -166,4 +171,8 @@ void CMemoryView::update(const CSampler& sampler) {
     m_stats->set(STAT_SHARED, Info::readableSize(MEMORY->shared));
     m_stats->set(STAT_KERNEL_RECLAIMABLE, Info::readableSize(MEMORY->kernelReclaimable));
     m_stats->set(STAT_KERNEL_UNRECLAIMABLE, Info::readableSize(MEMORY->kernelUnreclaimable));
+
+    // e.g. when it has to swap
+    const auto& PRESSURE = sampler.latest().memoryPressure;
+    m_stats->set(STAT_STALLED, PRESSURE ? Info::readablePercent(PRESSURE->some) : std::string{UNKNOWN});
 }

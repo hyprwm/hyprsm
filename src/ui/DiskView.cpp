@@ -38,6 +38,7 @@ enum eStat : uint8_t {
     STAT_CAPACITY,
     STAT_TYPE,
     STAT_TEMPERATURE,
+    STAT_IO_STALLED,
 };
 
 static std::string diskType(const Proc::SDiskInfo& info) {
@@ -68,6 +69,7 @@ CDiskView::CDiskView(SP<IBackend> backend, const CSampler& sampler, std::string 
                                      I18n::localize(I18n::TXT_KEY_STAT_CAPACITY),
                                      I18n::localize(I18n::TXT_KEY_STAT_TYPE),
                                      I18n::localize(I18n::TXT_KEY_STAT_TEMPERATURE),
+                                     I18n::localize(I18n::TXT_KEY_STAT_IO_STALLED),
                                  },
                                  STAT_COLUMNS);
 
@@ -140,6 +142,10 @@ void CDiskView::update(const CSampler& sampler) {
 
     // SATA ones only have it with drivetemp
     m_stats->set(STAT_TEMPERATURE, DISK.temperature ? Info::readableTemperature(*DISK.temperature) : std::string{UNKNOWN});
+
+    // of every disk together, it's not known for each
+    const auto& PRESSURE = sampler.latest().ioPressure;
+    m_stats->set(STAT_IO_STALLED, PRESSURE ? Info::readablePercent(PRESSURE->some) : std::string{UNKNOWN});
 
     updateVolumes(DISK);
 }

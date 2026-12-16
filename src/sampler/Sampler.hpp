@@ -10,6 +10,7 @@
 #include "../proc/Cpu.hpp"
 #include "../proc/CpuInfo.hpp"
 #include "../proc/MemInfo.hpp"
+#include "../proc/Pressure.hpp"
 #include "../proc/Sensors.hpp"
 #include "../proc/ProcessList.hpp"
 
@@ -44,6 +45,11 @@ struct SSample {
     std::optional<double>     cpuTemperature;
 
     std::vector<Proc::SHwmon> hwmons;
+
+    // how much was waited for each, of the whole system
+    std::optional<Proc::SPressure> cpuPressure;
+    std::optional<Proc::SPressure> memoryPressure;
+    std::optional<Proc::SPressure> ioPressure;
 };
 
 // reads the system when it's told to, and keeps some history of it

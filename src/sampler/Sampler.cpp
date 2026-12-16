@@ -37,6 +37,10 @@ void CSampler::sample() {
     const std::optional<double> ELAPSED = m_lastSample ? std::optional{std::chrono::duration<double>(NOW - *m_lastSample).count()} : std::nullopt;
     m_lastSample                        = NOW;
 
+    m_latest.cpuPressure    = Proc::readPressure("cpu");
+    m_latest.memoryPressure = Proc::readPressure("memory");
+    m_latest.ioPressure     = Proc::readPressure("io");
+
     m_latest.hwmons         = Proc::readHwmons();
     m_latest.cpuTemperature = Proc::cpuTemperature(m_latest.hwmons);
 
