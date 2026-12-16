@@ -1,11 +1,13 @@
 #pragma once
 
 #include "Cgroup.hpp"
+#include "Connections.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace Proc {
     // from /proc/<pid>/stat
@@ -59,6 +61,9 @@ namespace Proc {
         // the systemd one, e.g. "pipewire.service", empty if it's in none
         std::string               unit;
         std::optional<SContainer> container;
+
+        // tcp and udp, of the ones that can be looked into
+        std::optional<std::vector<SConnection>> connections;
     };
 
     std::optional<SProcessScheduling> parseScheduling(std::string_view stat);

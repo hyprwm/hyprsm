@@ -8,10 +8,12 @@
 #include "../proc/ProcessDetails.hpp"
 
 #include <format>
+#include <ranges>
 
 #include <hyprtoolkit/core/Backend.hpp>
 #include <hyprtoolkit/element/ColumnLayout.hpp>
 #include <hyprtoolkit/element/Rectangle.hpp>
+#include <hyprtoolkit/element/RowLayout.hpp>
 #include <hyprtoolkit/element/Text.hpp>
 #include <hyprtoolkit/palette/Palette.hpp>
 
@@ -24,6 +26,9 @@ constexpr float  PADDING      = 12;
 
 // of what's always there, the rest is added to it
 constexpr double BASE_HEIGHT = 414;
+
+// of each line of the connections, so they're known without laying them out
+constexpr double CONNECTION_HEIGHT = 20;
 
 // in characters, a command line can be very long
 constexpr size_t MAX_LINE_LENGTH = 160;
@@ -102,7 +107,30 @@ std::string UI::containerName(const Proc::SContainer& container) {
     }
 }
 
-CProcessDetailsPanel::CProcessDetailsPanel(SP<IBackend> backend) {
+static std::string connectionState(Proc::eConnectionState state) {
+    switch (state) {
+        case Proc::CONNECTION_LISTENING: return I18n::localize(I18n::TXT_KEY_CONNECTION_LISTENING);
+        case Proc::CONNECTION_ESTABLISHED: return I18n::localize(I18n::TXT_KEY_CONNECTION_ESTABLISHED);
+        case Proc::CONNECTION_CONNECTING: return I18n::localize(I18n::TXT_KEY_CONNECTION_CONNECTING);
+        case Proc::CONNECTION_CLOSING: return I18n::localize(I18n::TXT_KEY_CONNECTION_CLOSING);
+        default: return "";
+    }
+}
+
+std::string UI::connectionText(const Proc::SConnection& connection) {
+    auto text = std::format("{} {}", connection.protocol == Proc::PROTOCOL_TCP ? "TCP" : "UDP", connection.local);
+
+    if (!connection.remote.empty())
+        text += " → " + connection.remote;
+
+    // e.g. udp that's only bound has none
+    if (const auto STATE = connectionState(connection.state); !STATE.empty())
+        text += " · " + STATE;
+
+    return text;
+}
+
+CProcessDetailsPanel::CProcessDetailsPanel(SP<IBackend> backend) : m_height(BASE_HEIGHT) {
     const auto WEAK = WP<IBackend>{backend};
 
     m_background = CRectangleBuilder::begin()
@@ -111,7 +139,6 @@ CProcessDetailsPanel::CProcessDetailsPanel(SP<IBackend> backend) {
                        ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, BASE_HEIGHT}})
                        ->commence();
     m_background->setPositionMode(IElement::HT_POSITION_ABSOLUTE);
-    m_height = BASE_HEIGHT;
 
     const auto LAYOUT =
         CColumnLayoutBuilder::begin()->gap(GAP)->align(HT_LAYOUT_ALIGN_START)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
@@ -142,6 +169,28 @@ CProcessDetailsPanel::CProcessDetailsPanel(SP<IBackend> backend) {
     }
 
     LAYOUT->addChild(LINES);
+
+    // hidden while there are none, like what's under it
+    m_connections = CColumnLayoutBuilder::begin()->align(HT_LAYOUT_ALIGN_START)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_AUTO, {1, 1}})->commence();
+    m_connections->setVisible(false);
+
+    for (size_t i = 0; i < m_connectionRows.size(); ++i) {
+        // the title stands out
+        m_connectionTexts[i] = UI::detailsText(WEAK, i != 0);
+
+        const auto ROW =
+            CRowLayoutBuilder::begin()->align(HT_LAYOUT_ALIGN_CENTER)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, CONNECTION_HEIGHT}})->commence();
+        ROW->addChild(m_connectionTexts[i]);
+        ROW->setVisible(false);
+
+        m_connectionRows[i] = ROW;
+        m_connections->addChild(ROW);
+    }
+
+    m_connectionTexts.front()->setText(I18n::localize(I18n::TXT_KEY_DETAILS_CONNECTIONS));
+    m_connectionRows.front()->setVisible(true);
+
+    LAYOUT->addChild(m_connections);
 
     m_background->addChild(LAYOUT);
 }
@@ -187,6 +236,54 @@ void CProcessDetailsPanel::update(const Proc::SProcessDetails& details, std::opt
     setLine(LINE_DIRECTORY, I18n::localize(I18n::TXT_KEY_DETAILS_DIRECTORY, {{"path", orUnknown(details.workingDirectory)}}));
     setLine(LINE_UNIT, I18n::localize(I18n::TXT_KEY_DETAILS_UNIT, {{"unit", orUnknown(details.unit)}}));
     setLine(LINE_CONTAINER, I18n::localize(I18n::TXT_KEY_DETAILS_CONTAINER, {{"container", details.container ? UI::containerName(*details.container) : std::string{UNKNOWN}}}));
+
+    setConnections(details.connections);
+}
+
+void CProcessDetailsPanel::setConnections(const std::optional<std::vector<Proc::SConnection>>& connections) {
+    const auto COUNT = connections ? connections->size() : 0;
+
+    // after the title: the first of them, then how many more there are
+    std::vector<std::string> lines;
+    lines.reserve(UI::MAX_CONNECTIONS + 1);
+
+    if (connections) {
+        for (const auto& connection : *connections | std::views::take(UI::MAX_CONNECTIONS)) {
+            lines.emplace_back(UI::connectionText(connection));
+        }
+    }
+
+    if (COUNT > UI::MAX_CONNECTIONS)
+        lines.emplace_back(I18n::localize(I18n::TXT_KEY_DETAILS_MORE_CONNECTIONS, {{"count", std::to_string(COUNT - UI::MAX_CONNECTIONS)}}));
+
+    const auto LINES = lines.size();
+
+    if (m_connections->visible() != (LINES > 0))
+        m_connections->setVisible(LINES > 0);
+
+    for (size_t row = 1; row < m_connectionRows.size(); ++row) {
+        const auto USED = row - 1 < LINES;
+
+        if (m_connectionRows[row]->visible() != USED)
+            m_connectionRows[row]->setVisible(USED);
+
+        if (!USED || m_shownConnections[row] == lines[row - 1])
+            continue;
+
+        m_shownConnections[row] = std::move(lines[row - 1]);
+        m_connectionTexts[row]->setText(m_shownConnections[row]);
+    }
+
+    // with the title
+    setHeight(LINES > 0 ? BASE_HEIGHT + GAP + (CONNECTION_HEIGHT * sc<double>(LINES + 1)) : BASE_HEIGHT);
+}
+
+void CProcessDetailsPanel::setHeight(double height) {
+    if (m_height == height)
+        return;
+
+    m_height = height;
+    m_background->rebuild()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, m_height}})->commence();
 }
 
 double CProcessDetailsPanel::height() const {

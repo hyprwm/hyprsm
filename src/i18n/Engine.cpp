@@ -172,6 +172,13 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_DETAILS_UNIT, "Unit: {unit}");
     engine.registerEntry("en_US", TXT_KEY_DETAILS_CONTAINER, "Container: {container}");
 
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_CONNECTIONS, "Connections");
+    engine.registerEntry("en_US", TXT_KEY_DETAILS_MORE_CONNECTIONS, "and {count} more");
+    engine.registerEntry("en_US", TXT_KEY_CONNECTION_LISTENING, "Listening");
+    engine.registerEntry("en_US", TXT_KEY_CONNECTION_ESTABLISHED, "Established");
+    engine.registerEntry("en_US", TXT_KEY_CONNECTION_CONNECTING, "Connecting");
+    engine.registerEntry("en_US", TXT_KEY_CONNECTION_CLOSING, "Closing");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -334,6 +341,13 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_DETAILS_UNIT, "Jednostka: {unit}");
     engine.registerEntry("pl_PL", TXT_KEY_DETAILS_CONTAINER, "Kontener: {container}");
 
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_CONNECTIONS, "Połączenia");
+    engine.registerEntry("pl_PL", TXT_KEY_DETAILS_MORE_CONNECTIONS, "i {count} więcej");
+    engine.registerEntry("pl_PL", TXT_KEY_CONNECTION_LISTENING, "Nasłuchuje");
+    engine.registerEntry("pl_PL", TXT_KEY_CONNECTION_ESTABLISHED, "Nawiązane");
+    engine.registerEntry("pl_PL", TXT_KEY_CONNECTION_CONNECTING, "Łączenie");
+    engine.registerEntry("pl_PL", TXT_KEY_CONNECTION_CLOSING, "Zamykanie");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -494,6 +508,13 @@ void I18n::initEngine() {
 
     engine.registerEntry("ja_JP", TXT_KEY_DETAILS_UNIT, "ユニット: {unit}");
     engine.registerEntry("ja_JP", TXT_KEY_DETAILS_CONTAINER, "コンテナー: {container}");
+
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_CONNECTIONS, "接続");
+    engine.registerEntry("ja_JP", TXT_KEY_DETAILS_MORE_CONNECTIONS, "他 {count} 件");
+    engine.registerEntry("ja_JP", TXT_KEY_CONNECTION_LISTENING, "待ち受け中");
+    engine.registerEntry("ja_JP", TXT_KEY_CONNECTION_ESTABLISHED, "確立");
+    engine.registerEntry("ja_JP", TXT_KEY_CONNECTION_CONNECTING, "接続中");
+    engine.registerEntry("ja_JP", TXT_KEY_CONNECTION_CLOSING, "切断中");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {
