@@ -1,0 +1,10 @@
+#pragma once
+
+// filled in by cmake
+
+#define HYPRSM_COMMIT              "@HYPRSM_COMMIT@"
+#define HYPRSM_COMMIT_DATE         "@HYPRSM_COMMIT_DATE@"
+
+#define HYPRSM_HYPRTOOLKIT_VERSION "@deps_hyprtoolkit_VERSION@"
+#define HYPRSM_HYPRUTILS_VERSION   "@deps_hyprutils_VERSION@"
+#define HYPRSM_COMPILER            "@CMAKE_CXX_COMPILER_ID@ @CMAKE_CXX_COMPILER_VERSION@"

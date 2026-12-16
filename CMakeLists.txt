@@ -43,10 +43,34 @@ else()
   set(BUILD_TESTING OFF)
 endif()
 
+# what it's built from. Nix passes these, there's no git there
+set(HYPRSM_COMMIT
+    ""
+    CACHE STRING "The commit hyprsm is built from")
+set(HYPRSM_COMMIT_DATE
+    ""
+    CACHE STRING "The date of the commit hyprsm is built from")
+
+if(HYPRSM_COMMIT STREQUAL "")
+  execute_process(
+    COMMAND git rev-parse --short HEAD
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    OUTPUT_VARIABLE HYPRSM_COMMIT
+    OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  execute_process(
+    COMMAND git show -s --format=%cs HEAD
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    OUTPUT_VARIABLE HYPRSM_COMMIT_DATE
+    OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+endif()
+
+configure_file(src/BuildInfo.hpp.in ${CMAKE_BINARY_DIR}/generated/BuildInfo.hpp @ONLY)
+
 file(GLOB_RECURSE SRCFILES CONFIGURE_DEPENDS "src/*.cpp")
 
 add_executable(hyprsm ${SRCFILES})
 
+target_include_directories(hyprsm PRIVATE "${CMAKE_BINARY_DIR}/generated")
 target_link_libraries(hyprsm PkgConfig::deps)
 
 # Tests
@@ -60,7 +84,7 @@ if(BUILD_TESTING)
   list(FILTER SRCFILES EXCLUDE REGEX "src/main.cpp$")
 
   add_executable(hyprsm_tests ${TESTFILES} ${SRCFILES})
-  target_include_directories(hyprsm_tests PRIVATE "./src")
+  target_include_directories(hyprsm_tests PRIVATE "./src" "${CMAKE_BINARY_DIR}/generated")
   target_link_libraries(hyprsm_tests PRIVATE GTest::gtest_main PkgConfig::deps)
 
   gtest_discover_tests(hyprsm_tests)

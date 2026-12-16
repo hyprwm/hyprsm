@@ -13,6 +13,8 @@ let
     ]);
 
   version = lib.removeSuffix "\n" (builtins.readFile ../VERSION);
+  commit = inputs.self.shortRev or "dirty";
+  commitDate = mkDate (inputs.self.lastModifiedDate or "19700101");
 in
 {
   default = inputs.self.overlays.hyprsm;
@@ -28,12 +30,8 @@ in
   hyprsm = final: prev: {
     hyprsm = prev.callPackage ./default.nix {
       stdenv = prev.gcc16Stdenv;
-      version =
-        version
-        + "+date="
-        + (mkDate (inputs.self.lastModifiedDate or "19700101"))
-        + "_"
-        + (inputs.self.shortRev or "dirty");
+      version = version + "+date=" + commitDate + "_" + commit;
+      inherit commit commitDate;
     };
 
     hyprsm-with-tests = final.hyprsm.override {

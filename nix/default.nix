@@ -9,6 +9,8 @@
   libdrm,
   pixman,
   version ? "git",
+  commit ? "",
+  commitDate ? "",
   doCheck ? false,
 }:
 let
@@ -36,6 +38,12 @@ stdenv.mkDerivation {
   strictDeps = true;
 
   cmakeBuildType = if doCheck then "Debug" else "RelWithDebInfo";
+
+  # there's no git in the sandbox
+  cmakeFlags = [
+    (lib.cmakeFeature "HYPRSM_COMMIT" commit)
+    (lib.cmakeFeature "HYPRSM_COMMIT_DATE" commitDate)
+  ];
 
   meta = {
     homepage = "https://github.com/hyprwm/hyprsm";
