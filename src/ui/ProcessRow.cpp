@@ -37,7 +37,10 @@ constexpr std::string_view UNKNOWN = "—";
 constexpr std::array HEAT_COLUMNS = {UI::PROCESS_COLUMN_CPU, UI::PROCESS_COLUMN_MEMORY, UI::PROCESS_COLUMN_DISK, UI::PROCESS_COLUMN_GPU};
 
 // of the text color, so it works with light and dark ones
-constexpr float         STRIPE = 0.03F;
+constexpr float STRIPE = 0.03F;
+
+// of the accent, the text has to be readable over it
+constexpr float         SELECTED = 0.3F;
 
 static SP<CTextElement> text(const WP<IBackend>& backend) {
     return CTextBuilder::begin()
@@ -54,6 +57,9 @@ CProcessRow::CProcessRow(SP<IBackend> backend, bool withIcon, std::function<void
     m_background = CRectangleBuilder::begin()
                        ->color([this, WEAK] -> CHyprColor {
                            const auto& COLORS = WEAK->getPalette()->m_colors;
+
+                           if (m_selected)
+                               return CHyprColor{sc<float>(COLORS.accent.r), sc<float>(COLORS.accent.g), sc<float>(COLORS.accent.b), SELECTED};
 
                            // every other one is a bit different, so they're easier to follow
                            if (m_hovered)
@@ -256,6 +262,14 @@ void CProcessRow::setPlace(double y, bool striped) {
         return;
 
     m_striped = striped;
+    m_background->refreshColors();
+}
+
+void CProcessRow::setSelected(bool selected) {
+    if (m_selected == selected)
+        return;
+
+    m_selected = selected;
     m_background->refreshColors();
 }
 

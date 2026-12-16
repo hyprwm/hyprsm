@@ -56,6 +56,9 @@ class CProcessRow {
     // where it is in the list it's absolutely positioned in, every other one is striped
     void setPlace(double y, bool striped);
 
+    // picked, e.g. from the keyboard
+    void setSelected(bool selected);
+
   private:
     void show(const Proc::SProcessUsage& process, const std::string& user, const UI::SHeatScale& scale, std::optional<double> uptime);
 
@@ -89,6 +92,7 @@ class CProcessRow {
     std::string                                       m_shownLead;
 
     std::optional<double>                             m_y;
-    bool                                              m_striped = false;
-    bool                                              m_hovered = false;
+    bool                                              m_striped  = false;
+    bool                                              m_hovered  = false;
+    bool                                              m_selected = false;
 };

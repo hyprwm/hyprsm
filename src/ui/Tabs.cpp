@@ -79,3 +79,7 @@ void CTabs::show(size_t index) {
     m_area->clearChildren();
     m_area->addChild(m_tabs[index].page);
 }
+
+std::optional<size_t> CTabs::shown() const {
+    return m_shown;
+}

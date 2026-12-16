@@ -11,6 +11,10 @@
 #include <hyprutils/signal/Listener.hpp>
 
 namespace Hyprtoolkit {
+    namespace Input {
+        struct SKeyboardKeyEvent;
+    }
+
     class CColumnLayoutElement;
     class CTextElement;
     class CTextboxElement;
@@ -47,13 +51,24 @@ class CProcessesPage {
     // of both tables, the rest are hidden
     void setColumns(const UI::CProcessColumns& columns);
 
+    // moving between the processes and acting on them. False if it's not one of ours
+    bool handleKey(const Hyprtoolkit::Input::SKeyboardKeyEvent& event);
+
   private:
     // a title over a table, half of the page or the rest of it
     SP<Hyprtoolkit::IElement> half(const SP<Hyprtoolkit::CTextElement>& title, const UP<CProcessTable>& table, bool rest) const;
     void                      setTitle(const SP<Hyprtoolkit::CTextElement>& title, std::string& shown, I18n::eTextKeys key, size_t count);
 
     // from the latest sample
-    void                      update();
+    void update();
+
+    // across both tables, by a row
+    void moveSelection(int delta);
+
+    // closes what's open, then drops the selection, then the search. False if there was nothing
+    bool                      escape();
+    void                      setFilter(std::string&& filter);
+    void                      clearSearch();
     UI::SHeatScale            heatScale() const;
 
     WP<Hyprtoolkit::IBackend> m_backend;
@@ -76,4 +91,6 @@ class CProcessesPage {
     std::string                            m_backgroundShown;
 
     Hyprutils::Signal::CHyprSignalListener m_sampledListener;
+    Hyprutils::Signal::CHyprSignalListener m_appsSelectedListener;
+    Hyprutils::Signal::CHyprSignalListener m_backgroundSelectedListener;
 };

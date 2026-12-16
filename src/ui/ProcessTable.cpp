@@ -151,6 +151,99 @@ std::string CProcessTable::key(const SEntry& entry) const {
     return "g:" + GROUP.key;
 }
 
+std::optional<CProcessTable::SEntry> CProcessTable::findEntry(const std::string& key) const {
+    const auto IT = std::ranges::find_if(m_entries, [this, &key](const auto& entry) { return this->key(entry) == key; });
+    return IT == m_entries.end() ? std::nullopt : std::optional{*IT};
+}
+
+std::vector<int32_t> CProcessTable::pidsOf(const SEntry& entry) const {
+    const auto& GROUP = m_groups[entry.group];
+
+    if (entry.process)
+        return {GROUP.processes[*entry.process].pid};
+
+    std::vector<int32_t> pids;
+    std::ranges::transform(GROUP.processes, std::back_inserter(pids), &Proc::SProcessUsage::pid);
+    return pids;
+}
+
+bool CProcessTable::hasSelection() const {
+    return m_selected.has_value();
+}
+
+void CProcessTable::clearSelection() {
+    if (!m_selected)
+        return;
+
+    m_selected.reset();
+    layoutRows();
+}
+
+void CProcessTable::select(const std::string& key) {
+    const auto ENTRY = findEntry(key);
+    if (!ENTRY)
+        return;
+
+    m_selected = key;
+    m_scroll->ensureVisible(Hyprutils::Math::CBox{0.0, ENTRY->y, 1.0, UI::PROCESS_ROW_HEIGHT});
+    layoutRows();
+
+    m_events.selected.emit();
+}
+
+bool CProcessTable::moveSelection(int delta) {
+    // the details can't be picked
+    std::vector<std::string> rows;
+    for (const auto& entry : m_entries) {
+        if (!entry.details)
+            rows.emplace_back(key(entry));
+    }
+
+    if (rows.empty())
+        return false;
+
+    const auto CURRENT = m_selected ? std::ranges::find(rows, *m_selected) : rows.end();
+    if (CURRENT == rows.end()) {
+        select(delta > 0 ? rows.front() : rows.back());
+        return true;
+    }
+
+    const auto NEXT = std::distance(rows.begin(), CURRENT) + delta;
+    if (NEXT < 0 || NEXT >= std::ssize(rows))
+        return false;
+
+    select(rows[NEXT]);
+    return true;
+}
+
+void CProcessTable::activateSelection() {
+    const auto ENTRY = m_selected ? findEntry(*m_selected) : std::nullopt;
+    if (!ENTRY)
+        return;
+
+    const auto& GROUP = m_groups[ENTRY->group];
+
+    // a group opens, a process shows what it's doing
+    if (ENTRY->process)
+        toggleDetails(GROUP.processes[*ENTRY->process].pid);
+    else
+        toggle("g:" + GROUP.key);
+}
+
+std::vector<int32_t> CProcessTable::selectedPids() const {
+    const auto ENTRY = m_selected ? findEntry(*m_selected) : std::nullopt;
+    return ENTRY ? pidsOf(*ENTRY) : std::vector<int32_t>{};
+}
+
+bool CProcessTable::hideDetails() {
+    if (!m_detailsPid)
+        return false;
+
+    closeDetails();
+    show();
+    return true;
+}
+
 void CProcessTable::toggle(const std::string& groupKey) {
     if (!m_expanded.erase(groupKey))
         m_expanded.emplace(groupKey);
@@ -220,36 +313,31 @@ static std::function<void()> forEach(std::vector<int32_t> pids, bool (*action)(i
 constexpr int PRIORITY_STEP = 5;
 
 void          CProcessTable::openMenu(const std::string& key) {
-    const auto ENTRY = std::ranges::find_if(m_entries, [this, &key](const auto& entry) { return this->key(entry) == key; });
-    if (ENTRY == m_entries.end())
+    const auto ENTRY = findEntry(key);
+    if (!ENTRY)
         return;
 
-    const auto&          GROUP   = m_groups[ENTRY->group];
-    const auto&          PROCESS = ENTRY->process ? GROUP.processes[*ENTRY->process] : GROUP.summary;
-    std::vector<int32_t> pids;
-
-    if (ENTRY->process)
-        pids.emplace_back(PROCESS.pid);
-    else
-        std::ranges::transform(GROUP.processes, std::back_inserter(pids), &Proc::SProcessUsage::pid);
+    const auto& GROUP   = m_groups[ENTRY->group];
+    const auto& PROCESS = ENTRY->process ? GROUP.processes[*ENTRY->process] : GROUP.summary;
+    const auto  PIDS    = pidsOf(*ENTRY);
 
     // a group is stopped when its first one is
     const auto                        STOPPED = (ENTRY->process ? PROCESS.state : GROUP.processes.front().state) == 'T';
 
     std::vector<SP<CContextMenuItem>> items = {
-        menuItem(I18n::TXT_KEY_MENU_END, PROCESS.name, forEach(pids, &Proc::terminate)),
-        menuItem(I18n::TXT_KEY_MENU_KILL, PROCESS.name, forEach(pids, &Proc::kill)),
+        menuItem(I18n::TXT_KEY_MENU_END, PROCESS.name, forEach(PIDS, &Proc::terminate)),
+        menuItem(I18n::TXT_KEY_MENU_KILL, PROCESS.name, forEach(PIDS, &Proc::kill)),
         CContextMenuItem::separator(),
-        menuItem(STOPPED ? I18n::TXT_KEY_MENU_RESUME : I18n::TXT_KEY_MENU_SUSPEND, PROCESS.name, forEach(pids, STOPPED ? &Proc::resume : &Proc::suspend)),
+        menuItem(STOPPED ? I18n::TXT_KEY_MENU_RESUME : I18n::TXT_KEY_MENU_SUSPEND, PROCESS.name, forEach(PIDS, STOPPED ? &Proc::resume : &Proc::suspend)),
         menuItem(I18n::TXT_KEY_MENU_RAISE_PRIORITY, "",
-                 [pids] {
-                     for (const auto PID : pids) {
+                 [PIDS] {
+                     for (const auto PID : PIDS) {
                          Proc::changePriority(PID, PRIORITY_STEP);
                      }
                  }),
         menuItem(I18n::TXT_KEY_MENU_LOWER_PRIORITY, "",
-                 [pids] {
-                     for (const auto PID : pids) {
+                 [PIDS] {
+                     for (const auto PID : PIDS) {
                          Proc::changePriority(PID, -PRIORITY_STEP);
                      }
                  }),
@@ -381,6 +469,10 @@ void CProcessTable::show() {
         keys.emplace(key(entry));
     }
 
+    // e.g. it ended, or its group was collapsed
+    if (m_selected && !keys.contains(*m_selected))
+        m_selected.reset();
+
     std::erase_if(m_rows, [this, &keys](const auto& pair) {
         if (keys.contains(pair.first))
             return false;
@@ -426,21 +518,17 @@ void CProcessTable::layoutRows() {
 
         auto&      row = m_rows[KEY];
         if (!row) {
-            const auto GROUP_KEY = "g:" + GROUP.key;
-            const auto PID       = ENTRY.process ? std::optional{GROUP.processes[*ENTRY.process].pid} : std::nullopt;
-
-            // a group opens, a process shows what it's doing
             row = makeUnique<CProcessRow>(
                 m_backend.lock(), m_icons != nullptr,
-                [this, GROUP_KEY, PID] {
-                    if (PID)
-                        toggleDetails(*PID);
-                    else
-                        toggle(GROUP_KEY);
+                [this, KEY] {
+                    select(KEY);
+                    activateSelection();
                 },
                 [this, KEY] { openMenu(KEY); });
             row->setColumns(m_columns);
         }
+
+        row->setSelected(KEY == m_selected);
 
         if (ENTRY.process) {
             const auto& PROCESS = GROUP.processes[*ENTRY.process];

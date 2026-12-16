@@ -5,16 +5,20 @@
 #include "ProcessTable.hpp"
 
 #include "../apps/Groups.hpp"
+#include "../proc/Signal.hpp"
 #include "../sampler/Sampler.hpp"
 
 #include <algorithm>
 
 #include <hyprtoolkit/core/Backend.hpp>
+#include <hyprtoolkit/core/Input.hpp>
 #include <hyprtoolkit/element/ColumnLayout.hpp>
 #include <hyprtoolkit/element/RowLayout.hpp>
 #include <hyprtoolkit/element/Text.hpp>
 #include <hyprtoolkit/element/Textbox.hpp>
 #include <hyprtoolkit/palette/Palette.hpp>
+
+#include <xkbcommon/xkbcommon-keysyms.h>
 
 using namespace Hyprtoolkit;
 
@@ -44,10 +48,7 @@ CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<IWindow> window, WP<CSam
 
     m_search = CTextboxBuilder::begin()
                    ->placeholder(I18n::localize(I18n::TXT_KEY_SEARCH_PROCESSES))
-                   ->onTextEdited([this](SP<CTextboxElement>, const std::string& text) {
-                       m_filter = text;
-                       update();
-                   })
+                   ->onTextEdited([this](SP<CTextboxElement>, const std::string& text) { setFilter(std::string{text}); })
                    ->multiline(false)
                    ->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_ABSOLUTE, {SEARCH_WIDTH, SEARCH_HEIGHT}})
                    ->commence();
@@ -61,6 +62,17 @@ CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<IWindow> window, WP<CSam
     m_layout->addChild(SEARCH_ROW);
     m_layout->addChild(half(m_appsTitle, m_apps, false));
     m_layout->addChild(half(m_backgroundTitle, m_background, true));
+
+    // one selection across both. Keys act on it then, not on the search
+    m_appsSelectedListener = m_apps->m_events.selected.listen([this] {
+        m_background->clearSelection();
+        m_search->focus(false);
+    });
+
+    m_backgroundSelectedListener = m_background->m_events.selected.listen([this] {
+        m_apps->clearSelection();
+        m_search->focus(false);
+    });
 
     m_sampledListener = sampler->m_events.sampled.listen([this] { update(); });
     update();
@@ -100,6 +112,98 @@ void CProcessesPage::focusSearch() {
 void CProcessesPage::setColumns(const UI::CProcessColumns& columns) {
     m_apps->setColumns(columns);
     m_background->setColumns(columns);
+}
+
+void CProcessesPage::setFilter(std::string&& filter) {
+    m_filter = std::move(filter);
+    update();
+}
+
+bool CProcessesPage::handleKey(const Input::SKeyboardKeyEvent& event) {
+    const auto SYM  = event.xkbKeysym;
+    const auto UP   = SYM == XKB_KEY_Up || SYM == XKB_KEY_KP_Up;
+    const auto DOWN = SYM == XKB_KEY_Down || SYM == XKB_KEY_KP_Down;
+
+    // it's typed into, but the arrows go down to the list
+    if (m_search->focused()) {
+        if (SYM == XKB_KEY_Escape) {
+            if (m_filter.empty())
+                m_search->focus(false);
+            else
+                clearSearch();
+
+            return true;
+        }
+
+        if (!UP && !DOWN)
+            return false;
+
+        m_search->focus(false);
+    }
+
+    if (UP || DOWN) {
+        moveSelection(DOWN ? 1 : -1);
+        return true;
+    }
+
+    if (SYM == XKB_KEY_Escape)
+        return escape();
+
+    const auto& TABLE = m_apps->hasSelection() ? m_apps : m_background;
+    if (!TABLE->hasSelection())
+        return false;
+
+    if (SYM == XKB_KEY_Return || SYM == XKB_KEY_KP_Enter) {
+        TABLE->activateSelection();
+        return true;
+    }
+
+    if (SYM == XKB_KEY_Delete || SYM == XKB_KEY_KP_Delete) {
+        // like from the menu, without asking
+        const auto ACTION = (event.modMask & Input::HT_MODIFIER_SHIFT) ? &Proc::kill : &Proc::terminate;
+
+        for (const auto PID : TABLE->selectedPids()) {
+            ACTION(PID);
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+void CProcessesPage::moveSelection(int delta) {
+    // in the order they're gone through in that direction. It stays in the second one once it's there
+    const auto& FIRST  = delta > 0 ? m_apps : m_background;
+    const auto& SECOND = delta > 0 ? m_background : m_apps;
+
+    if (SECOND->hasSelection())
+        SECOND->moveSelection(delta);
+    else if (!FIRST->moveSelection(delta))
+        SECOND->moveSelection(delta);
+}
+
+bool CProcessesPage::escape() {
+    if (m_apps->hideDetails() || m_background->hideDetails())
+        return true;
+
+    if (m_apps->hasSelection() || m_background->hasSelection()) {
+        m_apps->clearSelection();
+        m_background->clearSelection();
+        return true;
+    }
+
+    if (m_filter.empty())
+        return false;
+
+    clearSearch();
+    return true;
+}
+
+void CProcessesPage::clearSearch() {
+    // setting it isn't an edit
+    m_search->setText("");
+    setFilter("");
 }
 
 void CProcessesPage::setTitle(const SP<CTextElement>& title, std::string& shown, I18n::eTextKeys key, size_t count) {

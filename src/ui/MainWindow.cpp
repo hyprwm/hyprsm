@@ -70,12 +70,17 @@ CMainWindow::CMainWindow(SP<IBackend> backend, WP<CSampler> sampler) : m_backend
 
     // before the focused element, so it doesn't type the f
     m_window->setKeyFilter([this](const Input::SKeyboardKeyEvent& event) {
-        if (!event.down || !(event.modMask & Input::HT_MODIFIER_CTRL) || (event.xkbKeysym != XKB_KEY_f && event.xkbKeysym != XKB_KEY_F))
+        if (!event.down)
             return false;
 
-        m_tabs->show(PROCESSES_TAB);
-        m_processesPage->focusSearch();
-        return true;
+        if ((event.modMask & Input::HT_MODIFIER_CTRL) && (event.xkbKeysym == XKB_KEY_f || event.xkbKeysym == XKB_KEY_F)) {
+            m_tabs->show(PROCESSES_TAB);
+            m_processesPage->focusSearch();
+            return true;
+        }
+
+        // the rest is only of the processes
+        return m_tabs->shown() == PROCESSES_TAB && m_processesPage->handleKey(event);
     });
 
     m_window->m_rootElement->addChild(BACKGROUND);

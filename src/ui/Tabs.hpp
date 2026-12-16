@@ -30,6 +30,9 @@ class CTabs {
     void add(std::string&& name, SP<Hyprtoolkit::IElement> page);
     void show(size_t index);
 
+    // nothing before one's added
+    std::optional<size_t> shown() const;
+
   private:
     struct STab {
         SP<Hyprtoolkit::CButtonElement> button;

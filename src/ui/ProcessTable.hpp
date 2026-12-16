@@ -16,6 +16,7 @@
 #include <vector>
 
 #include <hyprutils/signal/Listener.hpp>
+#include <hyprutils/signal/Signal.hpp>
 
 namespace Hyprtoolkit {
     class CContextMenu;
@@ -56,6 +57,27 @@ class CProcessTable {
     // the rest are hidden
     void setColumns(const UI::CProcessColumns& columns);
 
+    // a row that's picked, e.g. to act on from the keyboard. It's dropped when it's gone
+    bool hasSelection() const;
+    void clearSelection();
+
+    // by that many rows, from the first or the last one when there's none. False if there's no row there
+    bool moveSelection(int delta);
+
+    // what a click on it does
+    void activateSelection();
+
+    // of the process, or of all of the group's
+    std::vector<int32_t> selectedPids() const;
+
+    // false if there were none open
+    bool hideDetails();
+
+    struct {
+        // by the user, the other table drops its own
+        Hyprutils::Signal::CSignalT<> selected;
+    } m_events;
+
   private:
     // in the list: a group, a process, or a process' details. One that's alone isn't shown as a group
     struct SEntry {
@@ -75,9 +97,16 @@ class CProcessTable {
     void updateHeader();
 
     // the same between samples, e.g. "g:bwrap" or "p:123"
-    std::string key(const SEntry& entry) const;
+    std::string           key(const SEntry& entry) const;
+    std::optional<SEntry> findEntry(const std::string& key) const;
 
-    void        toggle(const std::string& groupKey);
+    // its process, or the processes in its group
+    std::vector<int32_t> pidsOf(const SEntry& entry) const;
+
+    // scrolled to
+    void select(const std::string& key);
+
+    void toggle(const std::string& groupKey);
 
     // only one is open at a time
     void toggleDetails(int32_t pid);
@@ -123,6 +152,9 @@ class CProcessTable {
 
     // of the groups
     std::unordered_set<std::string> m_expanded;
+
+    // by key
+    std::optional<std::string> m_selected;
 
     // by key, of what's shown, so their texts don't have to be made again when they're scrolled to
     std::unordered_map<std::string, UP<CProcessRow>> m_rows;
