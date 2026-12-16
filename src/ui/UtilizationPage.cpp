@@ -30,7 +30,15 @@ CUtilizationPage::CUtilizationPage(SP<IBackend> backend, WP<CSampler> sampler) :
     m_layout = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
     m_layout->setMargin(PADDING);
 
-    m_sidebar = CColumnLayoutBuilder::begin()->gap(SIDEBAR_GAP)->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {SIDEBAR_WIDTH, 1.0}})->commence();
+    // there can be more parts than fit, e.g. with a few disks
+    const auto SIDEBAR_SCROLL = CScrollAreaBuilder::begin()
+                                    ->scrollY(true)
+                                    ->showScrollbar(true)
+                                    ->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {SIDEBAR_WIDTH + SCROLLBAR_ROOM, 1.0}})
+                                    ->commence();
+
+    m_sidebar = CColumnLayoutBuilder::begin()->gap(SIDEBAR_GAP)->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_AUTO, {SIDEBAR_WIDTH, 1.0}})->commence();
+    SIDEBAR_SCROLL->addChild(m_sidebar);
 
     // whatever the sidebar leaves, there can be a lot of cores
     const auto SCROLL =
@@ -46,7 +54,7 @@ CUtilizationPage::CUtilizationPage(SP<IBackend> backend, WP<CSampler> sampler) :
     CONTENT->addChild(CNullBuilder::begin()->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_ABSOLUTE, {SCROLLBAR_ROOM, 1.0}})->commence());
 
     SCROLL->addChild(CONTENT);
-    m_layout->addChild(m_sidebar);
+    m_layout->addChild(SIDEBAR_SCROLL);
     m_layout->addChild(SCROLL);
 
     m_sampledListener = sampler->m_events.sampled.listen([this] { update(); });
