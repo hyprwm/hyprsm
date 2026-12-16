@@ -34,8 +34,8 @@ class CProcessesPage {
     void setShowKernelThreads(bool show);
 
   private:
-    // a title over a table, half of the page
-    SP<Hyprtoolkit::IElement> half(const SP<Hyprtoolkit::CTextElement>& title, const UP<CProcessTable>& table) const;
+    // a title over a table, half of the page or the rest of it
+    SP<Hyprtoolkit::IElement> half(const SP<Hyprtoolkit::CTextElement>& title, const UP<CProcessTable>& table, bool rest) const;
     void                      setTitle(const SP<Hyprtoolkit::CTextElement>& title, std::string& shown, I18n::eTextKeys key, size_t count);
 
     // from the latest sample

@@ -11,8 +11,9 @@
 
 using namespace Hyprtoolkit;
 
-constexpr size_t GAP     = 4;
-constexpr float  PADDING = 4;
+constexpr size_t GAP       = 4;
+constexpr size_t SLICE_GAP = 16;
+constexpr float  PADDING   = 4;
 
 CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<IWindow> window, WP<CSampler> sampler) : m_backend(backend), m_sampler(sampler) {
     const auto TITLE = [backend] {
@@ -31,9 +32,9 @@ CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<IWindow> window, WP<CSam
     m_backgroundTitle = TITLE();
     m_background      = makeUnique<CProcessTable>(backend, window);
 
-    m_layout = CColumnLayoutBuilder::begin()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
-    m_layout->addChild(half(m_appsTitle, m_apps));
-    m_layout->addChild(half(m_backgroundTitle, m_background));
+    m_layout = CColumnLayoutBuilder::begin()->gap(SLICE_GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
+    m_layout->addChild(half(m_appsTitle, m_apps, false));
+    m_layout->addChild(half(m_backgroundTitle, m_background, true));
 
     m_sampledListener = sampler->m_events.sampled.listen([this] { update(); });
     update();
@@ -45,10 +46,15 @@ SP<IElement> CProcessesPage::element() const {
     return m_layout;
 }
 
-SP<IElement> CProcessesPage::half(const SP<CTextElement>& title, const UP<CProcessTable>& table) const {
-    // only the first growing one would grow, so they're halves instead
-    const auto HALF =
-        CColumnLayoutBuilder::begin()->gap(GAP)->align(HT_LAYOUT_ALIGN_START)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1.0, 0.5}})->commence();
+SP<IElement> CProcessesPage::half(const SP<CTextElement>& title, const UP<CProcessTable>& table, bool rest) const {
+    // only the first growing one would grow, so the first is a half, and the second whatever's left
+    const auto HALF = CColumnLayoutBuilder::begin()
+                          ->gap(GAP)
+                          ->align(HT_LAYOUT_ALIGN_START)
+                          ->size(rest ? CDynamicSize{CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, 0.0}} :
+                                        CDynamicSize{CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1.0, 0.5}})
+                          ->commence();
+    HALF->setGrow(rest);
     HALF->setMargin(PADDING);
 
     HALF->addChild(title);
