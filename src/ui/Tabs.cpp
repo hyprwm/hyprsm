@@ -14,6 +14,7 @@ constexpr double BAR_HEIGHT   = 30;
 constexpr double BUTTON_WIDTH = 128;
 constexpr size_t GAP          = 8;
 constexpr float  PADDING      = 8;
+constexpr int    BORDER       = 1;
 
 CTabs::CTabs(SP<IBackend> backend) {
     const auto WEAK = WP<IBackend>{backend};
@@ -29,6 +30,8 @@ CTabs::CTabs(SP<IBackend> backend) {
     const auto PANEL = CRectangleBuilder::begin()
                            ->color([WEAK] { return WEAK->getPalette()->m_colors.base; })
                            ->rounding(backend->getPalette()->m_vars.bigRounding)
+                           ->borderColor([WEAK] { return WEAK->getPalette()->m_colors.alternateBase; })
+                           ->borderThickness(BORDER)
                            ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1, 0}})
                            ->commence();
     PANEL->setGrow(true);
