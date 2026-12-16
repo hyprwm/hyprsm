@@ -1,6 +1,7 @@
 #include "CpuView.hpp"
 #include "Details.hpp"
 #include "Graph.hpp"
+#include "Stats.hpp"
 
 #include "../i18n/Engine.hpp"
 #include "../info/Readable.hpp"
@@ -27,6 +28,40 @@ constexpr double CORE_GAP         = 24;
 constexpr double CORE_LABEL_WIDTH = 64;
 constexpr double CORE_VALUE_WIDTH = 52;
 
+constexpr size_t STAT_COLUMNS = 4;
+
+// what's not known, e.g. a speed in a virtual machine
+constexpr std::string_view UNKNOWN = "—";
+
+// in the order they're shown, the caches come last
+//NOLINTNEXTLINE
+enum eStat : uint8_t {
+    STAT_UTILIZATION = 0,
+    STAT_SPEED,
+    STAT_MAX_SPEED,
+    STAT_PROCESSES,
+    STAT_THREADS,
+    STAT_UPTIME,
+    STAT_CORES,
+    STAT_LOGICAL_PROCESSORS,
+    STAT_FIRST_CACHE,
+};
+
+static std::vector<std::string> statLabels(const Proc::SCpuInfo& info) {
+    std::vector<std::string> labels = {
+        I18n::localize(I18n::TXT_KEY_STAT_UTILIZATION), I18n::localize(I18n::TXT_KEY_STAT_SPEED),
+        I18n::localize(I18n::TXT_KEY_STAT_MAX_SPEED),   I18n::localize(I18n::TXT_KEY_STAT_PROCESSES),
+        I18n::localize(I18n::TXT_KEY_STAT_THREADS),     I18n::localize(I18n::TXT_KEY_STAT_UPTIME),
+        I18n::localize(I18n::TXT_KEY_STAT_CORES),       I18n::localize(I18n::TXT_KEY_STAT_LOGICAL_PROCESSORS),
+    };
+
+    for (size_t level = 1; level <= info.caches.size(); ++level) {
+        labels.emplace_back(I18n::localize(I18n::TXT_KEY_STAT_CACHE, {{"level", std::to_string(level)}}));
+    }
+
+    return labels;
+}
+
 // so it doesn't move the rest around when it changes
 static SP<IElement> fixedWidth(SP<IElement> content, double width, bool alignRight) {
     const auto BOX = CRowLayoutBuilder::begin()
@@ -52,8 +87,21 @@ CCpuView::CCpuView(SP<IBackend> backend, const CSampler& sampler) : m_backend(ba
     const auto NAME = UI::detailsText(m_backend, true, CFontSize::HT_FONT_H3);
     NAME->setText(std::string{sampler.cpuInfo().name});
 
+    const auto& INFO = sampler.cpuInfo();
+    m_stats          = makeUnique<CStats>(backend, statLabels(INFO), STAT_COLUMNS);
+
+    // what doesn't change
+    m_stats->set(STAT_MAX_SPEED, INFO.maxSpeed > 0 ? Info::readableSpeed(INFO.maxSpeed) : std::string{UNKNOWN});
+    m_stats->set(STAT_CORES, std::to_string(INFO.cores));
+    m_stats->set(STAT_LOGICAL_PROCESSORS, std::to_string(INFO.threads));
+
+    for (size_t i = 0; i < INFO.caches.size(); ++i) {
+        m_stats->set(STAT_FIRST_CACHE + i, Info::readableSize(INFO.caches[i]));
+    }
+
     m_layout->addChild(UI::detailsHeader(m_backend, title(), NAME));
     m_layout->addChild(UI::graphBox(m_graph, GRAPH_HEIGHT));
+    m_layout->addChild(m_stats->element());
     m_layout->addChild(m_coreGrid);
 }
 
@@ -83,9 +131,16 @@ SP<IElement> CCpuView::element() const {
 }
 
 void CCpuView::update(const CSampler& sampler) {
-    const auto& CORES = sampler.latest().cores;
+    const auto& LATEST = sampler.latest();
+    const auto& CORES  = LATEST.cores;
 
     m_graph->setHistory(sampler.cpuHistory());
+
+    m_stats->set(STAT_UTILIZATION, Info::readablePercent(current(sampler.cpuHistory())));
+    m_stats->set(STAT_SPEED, LATEST.cpuSpeed ? Info::readableSpeed(*LATEST.cpuSpeed) : std::string{UNKNOWN});
+    m_stats->set(STAT_PROCESSES, std::to_string(LATEST.processes.size()));
+    m_stats->set(STAT_THREADS, std::to_string(LATEST.threads));
+    m_stats->set(STAT_UPTIME, LATEST.uptime ? Info::readableDuration(*LATEST.uptime) : std::string{UNKNOWN});
 
     if (CORES.size() != m_cores.size())
         buildCores(CORES.size());

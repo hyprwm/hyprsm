@@ -42,6 +42,16 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_APPS, "Apps ({count})");
     engine.registerEntry("en_US", TXT_KEY_BACKGROUND_PROCESSES, "Background processes ({count})");
 
+    engine.registerEntry("en_US", TXT_KEY_STAT_UTILIZATION, "Utilization");
+    engine.registerEntry("en_US", TXT_KEY_STAT_SPEED, "Speed");
+    engine.registerEntry("en_US", TXT_KEY_STAT_MAX_SPEED, "Max speed");
+    engine.registerEntry("en_US", TXT_KEY_STAT_PROCESSES, "Processes");
+    engine.registerEntry("en_US", TXT_KEY_STAT_THREADS, "Threads");
+    engine.registerEntry("en_US", TXT_KEY_STAT_UPTIME, "Up time");
+    engine.registerEntry("en_US", TXT_KEY_STAT_CORES, "Cores");
+    engine.registerEntry("en_US", TXT_KEY_STAT_LOGICAL_PROCESSORS, "Logical processors");
+    engine.registerEntry("en_US", TXT_KEY_STAT_CACHE, "L{level} cache");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -74,6 +84,16 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_APPS, "Aplikacje ({count})");
     engine.registerEntry("pl_PL", TXT_KEY_BACKGROUND_PROCESSES, "Procesy w tle ({count})");
 
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_UTILIZATION, "Wykorzystanie");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_SPEED, "Szybkość");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_MAX_SPEED, "Maks. szybkość");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_PROCESSES, "Procesy");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_THREADS, "Wątki");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_UPTIME, "Czas pracy");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_CORES, "Rdzenie");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_LOGICAL_PROCESSORS, "Procesory logiczne");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_CACHE, "Pamięć podręczna L{level}");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -104,6 +124,16 @@ void I18n::initEngine() {
 
     engine.registerEntry("ja_JP", TXT_KEY_APPS, "アプリ（{count}）");
     engine.registerEntry("ja_JP", TXT_KEY_BACKGROUND_PROCESSES, "バックグラウンドプロセス（{count}）");
+
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_UTILIZATION, "使用率");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_SPEED, "速度");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_MAX_SPEED, "最大速度");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_PROCESSES, "プロセス");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_THREADS, "スレッド");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_UPTIME, "稼働時間");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_CORES, "コア");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_LOGICAL_PROCESSORS, "論理プロセッサ");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_CACHE, "L{level} キャッシュ");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

@@ -12,6 +12,7 @@ namespace Hyprtoolkit {
 }
 
 class CGraph;
+class CStats;
 
 // how busy the cpu is, and each of its cores
 class CCpuView : public IUtilizationView {
@@ -42,6 +43,7 @@ class CCpuView : public IUtilizationView {
     SP<Hyprtoolkit::CColumnLayoutElement> m_layout;
 
     UP<CGraph>                            m_graph;
+    UP<CStats>                            m_stats;
     SP<Hyprtoolkit::CColumnLayoutElement> m_coreGrid;
     std::vector<SCore>                    m_cores;
 };

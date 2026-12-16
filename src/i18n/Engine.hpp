@@ -40,6 +40,16 @@ namespace I18n {
         TXT_KEY_APPS,
         TXT_KEY_BACKGROUND_PROCESSES,
 
+        TXT_KEY_STAT_UTILIZATION,
+        TXT_KEY_STAT_SPEED,
+        TXT_KEY_STAT_MAX_SPEED,
+        TXT_KEY_STAT_PROCESSES,
+        TXT_KEY_STAT_THREADS,
+        TXT_KEY_STAT_UPTIME,
+        TXT_KEY_STAT_CORES,
+        TXT_KEY_STAT_LOGICAL_PROCESSORS,
+        TXT_KEY_STAT_CACHE,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };
