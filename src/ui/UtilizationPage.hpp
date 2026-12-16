@@ -30,6 +30,9 @@ class CUtilizationPage {
 
     SP<Hyprtoolkit::IElement> element() const;
 
+    // e.g. bridges and VPNs, they're hidden at first
+    void setShowVirtualInterfaces(bool show);
+
   private:
     struct SPart {
         // the same between samples, e.g. "disk:nvme0n1"
@@ -63,6 +66,7 @@ class CUtilizationPage {
 
     std::vector<SPart>                     m_parts;
     std::string                            m_selected;
+    bool                                   m_showVirtualInterfaces = false;
 
     Hyprutils::Signal::CHyprSignalListener m_sampledListener;
 };

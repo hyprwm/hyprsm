@@ -26,6 +26,7 @@ class CCpuView : public IUtilizationView {
     virtual std::string               title() const;
     virtual std::string               subtitle(const CSampler& sampler) const;
     virtual const CHistory&           history(const CSampler& sampler) const;
+    virtual double                    previewMaximum(const CSampler& sampler) const;
     virtual SP<Hyprtoolkit::IElement> element() const;
     virtual void                      update(const CSampler& sampler);
 

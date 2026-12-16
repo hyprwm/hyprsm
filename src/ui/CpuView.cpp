@@ -126,6 +126,10 @@ const CHistory& CCpuView::history(const CSampler& sampler) const {
     return sampler.cpuHistory();
 }
 
+double CCpuView::previewMaximum(const CSampler& sampler) const {
+    return 1;
+}
+
 SP<IElement> CCpuView::element() const {
     return m_layout;
 }

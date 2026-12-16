@@ -21,8 +21,9 @@ class IUtilizationView {
     // under the title, e.g. "12.0% · 4.39 GHz"
     virtual std::string subtitle(const CSampler& sampler) const = 0;
 
-    // for the preview, 0 - 1
-    virtual const CHistory&           history(const CSampler& sampler) const = 0;
+    // for the preview, up to its maximum, e.g. 1 for how busy something is
+    virtual const CHistory&           history(const CSampler& sampler) const        = 0;
+    virtual double                    previewMaximum(const CSampler& sampler) const = 0;
 
     virtual SP<Hyprtoolkit::IElement> element() const = 0;
 

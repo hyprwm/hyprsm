@@ -132,6 +132,10 @@ const CHistory& CMemoryView::history(const CSampler& sampler) const {
     return sampler.memoryHistory();
 }
 
+double CMemoryView::previewMaximum(const CSampler& sampler) const {
+    return 1;
+}
+
 SP<IElement> CMemoryView::element() const {
     return m_layout;
 }

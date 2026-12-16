@@ -27,8 +27,9 @@ class CDeviceButton {
     SP<Hyprtoolkit::IElement> element() const;
 
     void                      setSubtitle(std::string&& subtitle);
-    void                      setHistory(const CHistory& history);
-    void                      setSelected(bool selected);
+    // up to maximum
+    void setHistory(const CHistory& history, double maximum);
+    void setSelected(bool selected);
 
   private:
     SP<Hyprtoolkit::CRectangleElement> m_background;

@@ -74,7 +74,8 @@ bool CMainWindow::open() {
 }
 
 void CMainWindow::openMenu() {
-    const auto KERNEL_THREADS = m_showKernelThreads ? I18n::TXT_KEY_MENU_HIDE_KERNEL : I18n::TXT_KEY_MENU_SHOW_KERNEL;
+    const auto KERNEL_THREADS     = m_showKernelThreads ? I18n::TXT_KEY_MENU_HIDE_KERNEL : I18n::TXT_KEY_MENU_SHOW_KERNEL;
+    const auto VIRTUAL_INTERFACES = m_showVirtualInterfaces ? I18n::TXT_KEY_MENU_HIDE_VIRTUAL : I18n::TXT_KEY_MENU_SHOW_VIRTUAL;
 
     m_menu->rebuild()
         ->items({
@@ -83,6 +84,13 @@ void CMainWindow::openMenu() {
                 ->onActivated([this](SP<CContextMenuItem>) {
                     m_showKernelThreads = !m_showKernelThreads;
                     m_processesPage->setShowKernelThreads(m_showKernelThreads);
+                })
+                ->commence(),
+            CContextMenuItemBuilder::begin()
+                ->name(I18n::localize(VIRTUAL_INTERFACES))
+                ->onActivated([this](SP<CContextMenuItem>) {
+                    m_showVirtualInterfaces = !m_showVirtualInterfaces;
+                    m_utilizationPage->setShowVirtualInterfaces(m_showVirtualInterfaces);
                 })
                 ->commence(),
             CContextMenuItem::separator(),

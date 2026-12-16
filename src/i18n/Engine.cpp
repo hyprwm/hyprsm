@@ -106,6 +106,21 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_DISK_VOLUME, "{mount} ({type}): {free} free of {total}");
     engine.registerEntry("en_US", TXT_KEY_MILLISECONDS, "{ms} ms");
 
+    engine.registerEntry("en_US", TXT_KEY_NET_ETHERNET, "Ethernet {name}");
+    engine.registerEntry("en_US", TXT_KEY_NET_WIFI, "Wi-Fi {name}");
+    engine.registerEntry("en_US", TXT_KEY_NET_DISCONNECTED, "Disconnected");
+    engine.registerEntry("en_US", TXT_KEY_GRAPH_THROUGHPUT, "Throughput");
+    engine.registerEntry("en_US", TXT_KEY_NET_SEND, "Send");
+    engine.registerEntry("en_US", TXT_KEY_NET_RECEIVE, "Receive");
+    engine.registerEntry("en_US", TXT_KEY_NET_SENT, "Sent");
+    engine.registerEntry("en_US", TXT_KEY_NET_RECEIVED, "Received");
+    engine.registerEntry("en_US", TXT_KEY_NET_LINK_SPEED, "Link speed");
+    engine.registerEntry("en_US", TXT_KEY_NET_MAC, "MAC address");
+    engine.registerEntry("en_US", TXT_KEY_NET_IPV4, "IPv4: {addresses}");
+    engine.registerEntry("en_US", TXT_KEY_NET_IPV6, "IPv6: {addresses}");
+    engine.registerEntry("en_US", TXT_KEY_MENU_SHOW_VIRTUAL, "Show virtual network interfaces");
+    engine.registerEntry("en_US", TXT_KEY_MENU_HIDE_VIRTUAL, "Hide virtual network interfaces");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -202,6 +217,21 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_DISK_VOLUME, "{mount} ({type}): {free} wolne z {total}");
     engine.registerEntry("pl_PL", TXT_KEY_MILLISECONDS, "{ms} ms");
 
+    engine.registerEntry("pl_PL", TXT_KEY_NET_ETHERNET, "Ethernet {name}");
+    engine.registerEntry("pl_PL", TXT_KEY_NET_WIFI, "Wi-Fi {name}");
+    engine.registerEntry("pl_PL", TXT_KEY_NET_DISCONNECTED, "Rozłączono");
+    engine.registerEntry("pl_PL", TXT_KEY_GRAPH_THROUGHPUT, "Przepustowość");
+    engine.registerEntry("pl_PL", TXT_KEY_NET_SEND, "Wysyłanie");
+    engine.registerEntry("pl_PL", TXT_KEY_NET_RECEIVE, "Odbieranie");
+    engine.registerEntry("pl_PL", TXT_KEY_NET_SENT, "Wysłano");
+    engine.registerEntry("pl_PL", TXT_KEY_NET_RECEIVED, "Odebrano");
+    engine.registerEntry("pl_PL", TXT_KEY_NET_LINK_SPEED, "Szybkość łącza");
+    engine.registerEntry("pl_PL", TXT_KEY_NET_MAC, "Adres MAC");
+    engine.registerEntry("pl_PL", TXT_KEY_NET_IPV4, "IPv4: {addresses}");
+    engine.registerEntry("pl_PL", TXT_KEY_NET_IPV6, "IPv6: {addresses}");
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_SHOW_VIRTUAL, "Pokaż wirtualne interfejsy sieciowe");
+    engine.registerEntry("pl_PL", TXT_KEY_MENU_HIDE_VIRTUAL, "Ukryj wirtualne interfejsy sieciowe");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -296,6 +326,21 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_STAT_TYPE, "種類");
     engine.registerEntry("ja_JP", TXT_KEY_DISK_VOLUME, "{mount} ({type}): {total} 中 {free} 空き");
     engine.registerEntry("ja_JP", TXT_KEY_MILLISECONDS, "{ms} ミリ秒");
+
+    engine.registerEntry("ja_JP", TXT_KEY_NET_ETHERNET, "イーサネット {name}");
+    engine.registerEntry("ja_JP", TXT_KEY_NET_WIFI, "Wi-Fi {name}");
+    engine.registerEntry("ja_JP", TXT_KEY_NET_DISCONNECTED, "未接続");
+    engine.registerEntry("ja_JP", TXT_KEY_GRAPH_THROUGHPUT, "スループット");
+    engine.registerEntry("ja_JP", TXT_KEY_NET_SEND, "送信");
+    engine.registerEntry("ja_JP", TXT_KEY_NET_RECEIVE, "受信");
+    engine.registerEntry("ja_JP", TXT_KEY_NET_SENT, "送信済み");
+    engine.registerEntry("ja_JP", TXT_KEY_NET_RECEIVED, "受信済み");
+    engine.registerEntry("ja_JP", TXT_KEY_NET_LINK_SPEED, "リンク速度");
+    engine.registerEntry("ja_JP", TXT_KEY_NET_MAC, "MAC アドレス");
+    engine.registerEntry("ja_JP", TXT_KEY_NET_IPV4, "IPv4: {addresses}");
+    engine.registerEntry("ja_JP", TXT_KEY_NET_IPV6, "IPv6: {addresses}");
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_SHOW_VIRTUAL, "仮想ネットワークインターフェースを表示");
+    engine.registerEntry("ja_JP", TXT_KEY_MENU_HIDE_VIRTUAL, "仮想ネットワークインターフェースを隠す");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

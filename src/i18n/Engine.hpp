@@ -104,6 +104,21 @@ namespace I18n {
         TXT_KEY_DISK_VOLUME,
         TXT_KEY_MILLISECONDS,
 
+        TXT_KEY_NET_ETHERNET,
+        TXT_KEY_NET_WIFI,
+        TXT_KEY_NET_DISCONNECTED,
+        TXT_KEY_GRAPH_THROUGHPUT,
+        TXT_KEY_NET_SEND,
+        TXT_KEY_NET_RECEIVE,
+        TXT_KEY_NET_SENT,
+        TXT_KEY_NET_RECEIVED,
+        TXT_KEY_NET_LINK_SPEED,
+        TXT_KEY_NET_MAC,
+        TXT_KEY_NET_IPV4,
+        TXT_KEY_NET_IPV6,
+        TXT_KEY_MENU_SHOW_VIRTUAL,
+        TXT_KEY_MENU_HIDE_VIRTUAL,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

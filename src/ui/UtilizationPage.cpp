@@ -3,6 +3,7 @@
 #include "DeviceButton.hpp"
 #include "DiskView.hpp"
 #include "MemoryView.hpp"
+#include "NetworkView.hpp"
 #include "SwapView.hpp"
 
 #include "../sampler/Sampler.hpp"
@@ -78,7 +79,23 @@ std::vector<CUtilizationPage::SWantedPart> CUtilizationPage::wantedParts() const
         });
     }
 
+    // virtual ones only when they're asked for, there's a lot of them with e.g. docker
+    for (const auto& interface : SAMPLER.interfaces()) {
+        if (!interface.info.physical && !m_showVirtualInterfaces)
+            continue;
+
+        result.emplace_back(SWantedPart{
+            .key  = "net:" + interface.info.name,
+            .make = [BACKEND, &SAMPLER, name = interface.info.name] { return UP<IUtilizationView>{makeUnique<CNetworkView>(BACKEND, SAMPLER, name)}; },
+        });
+    }
+
     return result;
+}
+
+void CUtilizationPage::setShowVirtualInterfaces(bool show) {
+    m_showVirtualInterfaces = show;
+    update();
 }
 
 void CUtilizationPage::syncParts() {
@@ -137,7 +154,7 @@ void CUtilizationPage::update() {
 
     for (auto& part : m_parts) {
         part.button->setSubtitle(part.view->subtitle(SAMPLER));
-        part.button->setHistory(part.view->history(SAMPLER));
+        part.button->setHistory(part.view->history(SAMPLER), part.view->previewMaximum(SAMPLER));
 
         // the others aren't shown
         if (part.key == m_selected)

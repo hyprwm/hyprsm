@@ -47,6 +47,10 @@ const CHistory& CSwapView::history(const CSampler& sampler) const {
     return sampler.swapHistory();
 }
 
+double CSwapView::previewMaximum(const CSampler& sampler) const {
+    return 1;
+}
+
 SP<IElement> CSwapView::element() const {
     return m_layout;
 }

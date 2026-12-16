@@ -97,8 +97,8 @@ void CDeviceButton::setSubtitle(std::string&& subtitle) {
     m_subtitle->setText(m_shownSubtitle);
 }
 
-void CDeviceButton::setHistory(const CHistory& history) {
-    m_graph->setHistory(history);
+void CDeviceButton::setHistory(const CHistory& history, double maximum) {
+    m_graph->setHistories({std::cref(history)}, maximum);
 }
 
 void CDeviceButton::setSelected(bool selected) {

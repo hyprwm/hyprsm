@@ -106,6 +106,10 @@ const CHistory& CDiskView::history(const CSampler& sampler) const {
     return DISK ? DISK->get().activeHistory : m_noHistory;
 }
 
+double CDiskView::previewMaximum(const CSampler& sampler) const {
+    return 1;
+}
+
 SP<IElement> CDiskView::element() const {
     return m_layout;
 }
