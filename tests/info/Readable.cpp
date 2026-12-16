@@ -31,3 +31,16 @@ TEST(Readable, duration) {
     EXPECT_EQ(readableDuration(26213.66), "0:07:16:53");
     EXPECT_EQ(readableDuration((3 * 86400) + (4 * 3600) + (5 * 60) + 6), "3:04:05:06");
 }
+
+TEST(Readable, byteRate) {
+    EXPECT_EQ(readableByteRate(0), "0 B/s");
+    EXPECT_EQ(readableByteRate(13'002'342), "12.4 MiB/s");
+    EXPECT_EQ(readableByteRate(-1), "0 B/s");
+}
+
+TEST(Readable, bitRate) {
+    EXPECT_EQ(readableBitRate(0), "0 bps");
+    EXPECT_EQ(readableBitRate(100), "800 bps");
+    EXPECT_EQ(readableBitRate(11'787'500), "94.3 Mbps");
+    EXPECT_EQ(readableBitRate(125'000'000), "1.0 Gbps");
+}

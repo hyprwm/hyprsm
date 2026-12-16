@@ -2,6 +2,7 @@
 
 #include "../helpers/Memory.hpp"
 
+#include <algorithm>
 #include <array>
 #include <format>
 
@@ -21,6 +22,28 @@ std::string          Info::readableSize(uint64_t bytes) {
     }
 
     return std::format("{:.1f} {}", value, SIZE_UNITS[unit]);
+}
+
+std::string Info::readableByteRate(double bytesPerSecond) {
+    return readableSize(sc<uint64_t>(std::max(0.0, bytesPerSecond))) + "/s";
+}
+
+std::string Info::readableBitRate(double bytesPerSecond) {
+    constexpr std::array UNITS = {"bps", "kbps", "Mbps", "Gbps", "Tbps"};
+
+    double               value = std::max(0.0, bytesPerSecond) * 8;
+    size_t               unit  = 0;
+
+    while (value >= 999.95 && unit + 1 < UNITS.size()) {
+        value /= 1000;
+        ++unit;
+    }
+
+    // whole bits, they don't come in tenths
+    if (unit == 0)
+        return std::format("{:.0f} {}", value, UNITS[unit]);
+
+    return std::format("{:.1f} {}", value, UNITS[unit]);
 }
 
 std::string Info::readablePercent(double fraction) {
