@@ -1,5 +1,6 @@
 #pragma once
 
+#include "DiskSampler.hpp"
 #include "History.hpp"
 
 #include "../apps/AppFinder.hpp"
@@ -9,6 +10,7 @@
 #include "../proc/MemInfo.hpp"
 #include "../proc/ProcessList.hpp"
 
+#include <chrono>
 #include <optional>
 #include <unordered_set>
 #include <vector>
@@ -58,6 +60,9 @@ class CSampler {
     const CHistory& memoryHistory() const;
     const CHistory& swapHistory() const;
 
+    // the physical ones, by name
+    const std::vector<SDiskSample>& disks() const;
+
     struct {
         Hyprutils::Signal::CSignalT<> sampled;
     } m_events;
@@ -75,4 +80,9 @@ class CSampler {
     CHistory                      m_cpuHistory;
     CHistory                      m_memoryHistory;
     CHistory                      m_swapHistory;
+
+    CDiskSampler                  m_disks;
+
+    // when the last sample was taken
+    std::optional<std::chrono::steady_clock::time_point> m_lastSample;
 };

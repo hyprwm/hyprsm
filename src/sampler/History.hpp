@@ -3,6 +3,9 @@
 #include <cstddef>
 #include <deque>
 
+// samples, a minute at the usual rate
+constexpr size_t DEFAULT_HISTORY_LENGTH = 60;
+
 // the latest values, oldest first
 class CHistory {
   public:

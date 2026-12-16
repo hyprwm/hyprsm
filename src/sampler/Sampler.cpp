@@ -2,9 +2,6 @@
 
 #include "../helpers/Memory.hpp"
 
-// samples, a minute at the usual rate
-constexpr size_t HISTORY_LENGTH = 60;
-
 // 0 - 1, nothing out of nothing
 static double fraction(uint64_t part, uint64_t whole) {
     if (whole == 0)
@@ -13,7 +10,7 @@ static double fraction(uint64_t part, uint64_t whole) {
     return sc<double>(part) / sc<double>(whole);
 }
 
-CSampler::CSampler() : m_cpuInfo(Proc::readCpuInfo()), m_cpuHistory(HISTORY_LENGTH), m_memoryHistory(HISTORY_LENGTH), m_swapHistory(HISTORY_LENGTH) {
+CSampler::CSampler() : m_cpuInfo(Proc::readCpuInfo()), m_cpuHistory(DEFAULT_HISTORY_LENGTH), m_memoryHistory(DEFAULT_HISTORY_LENGTH), m_swapHistory(DEFAULT_HISTORY_LENGTH) {
     ;
 }
 
@@ -34,6 +31,13 @@ void CSampler::sample() {
 
     sampleCpu(CPU);
     sampleMemory();
+
+    // rates are of the time that really passed, timers can be late
+    const auto                  NOW     = std::chrono::steady_clock::now();
+    const std::optional<double> ELAPSED = m_lastSample ? std::optional{std::chrono::duration<double>(NOW - *m_lastSample).count()} : std::nullopt;
+    m_lastSample                        = NOW;
+
+    m_disks.sample(ELAPSED);
 
     m_events.sampled.emit();
 }
@@ -71,6 +75,10 @@ const SSample& CSampler::latest() const {
 
 const Proc::SCpuInfo& CSampler::cpuInfo() const {
     return m_cpuInfo;
+}
+
+const std::vector<SDiskSample>& CSampler::disks() const {
+    return m_disks.disks();
 }
 
 const CHistory& CSampler::cpuHistory() const {
