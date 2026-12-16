@@ -119,6 +119,8 @@ namespace I18n {
         TXT_KEY_MENU_SHOW_VIRTUAL,
         TXT_KEY_MENU_HIDE_VIRTUAL,
 
+        TXT_KEY_STAT_TEMPERATURE,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };

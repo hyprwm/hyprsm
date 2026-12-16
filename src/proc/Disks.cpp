@@ -155,6 +155,9 @@ std::optional<Proc::SDiskInfo> Proc::readDiskInfo(const std::string& name) {
         .rotational = trimmedFile(DISK / "queue/rotational") == "1",
     };
 
+    std::error_code ec;
+    info.device = std::filesystem::canonical(DISK / "device", ec).string();
+
     const auto                      DEVICES = deviceNumbers(DISK);
     std::unordered_set<std::string> seen;
 

@@ -3,6 +3,7 @@
 #include "History.hpp"
 
 #include "../proc/Disks.hpp"
+#include "../proc/Sensors.hpp"
 
 #include <optional>
 #include <string>
@@ -24,8 +25,9 @@ struct SDiskRates {
 
 // a disk, with how busy it is
 struct SDiskSample {
-    Proc::SDiskInfo info;
-    SDiskRates      rates;
+    Proc::SDiskInfo       info;
+    SDiskRates            rates;
+    std::optional<double> temperature;
 
     // 0 - 1, and in bytes a second
     CHistory activeHistory = CHistory{DEFAULT_HISTORY_LENGTH};
@@ -41,8 +43,8 @@ namespace Sampling {
 // the physical disks, they come and go
 class CDiskSampler {
   public:
-    // seconds since the last time, nothing the first time
-    void sample(std::optional<double> elapsed);
+    // seconds since the last time, nothing the first time. The sensors have their temperatures
+    void sample(std::optional<double> elapsed, const std::vector<Proc::SHwmon>& hwmons);
 
     // by name
     const std::vector<SDiskSample>& disks() const;

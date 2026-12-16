@@ -35,10 +35,13 @@ namespace Proc {
 
     // what doesn't change, besides the volumes
     struct SDiskInfo {
-        std::string          name;
-        std::string          model;
-        uint64_t             size       = 0;
-        bool                 rotational = false;
+        std::string name;
+        std::string model;
+        uint64_t    size       = 0;
+        bool        rotational = false;
+
+        // the real path of its device, what its sensor is of
+        std::string          device;
         std::vector<SVolume> volumes;
     };
 

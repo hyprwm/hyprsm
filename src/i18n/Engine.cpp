@@ -121,6 +121,8 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_MENU_SHOW_VIRTUAL, "Show virtual network interfaces");
     engine.registerEntry("en_US", TXT_KEY_MENU_HIDE_VIRTUAL, "Hide virtual network interfaces");
 
+    engine.registerEntry("en_US", TXT_KEY_STAT_TEMPERATURE, "Temperature");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -232,6 +234,8 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_MENU_SHOW_VIRTUAL, "Pokaż wirtualne interfejsy sieciowe");
     engine.registerEntry("pl_PL", TXT_KEY_MENU_HIDE_VIRTUAL, "Ukryj wirtualne interfejsy sieciowe");
 
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_TEMPERATURE, "Temperatura");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -341,6 +345,8 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_NET_IPV6, "IPv6: {addresses}");
     engine.registerEntry("ja_JP", TXT_KEY_MENU_SHOW_VIRTUAL, "仮想ネットワークインターフェースを表示");
     engine.registerEntry("ja_JP", TXT_KEY_MENU_HIDE_VIRTUAL, "仮想ネットワークインターフェースを隠す");
+
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_TEMPERATURE, "温度");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

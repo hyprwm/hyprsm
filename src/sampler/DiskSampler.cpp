@@ -24,7 +24,7 @@ SDiskRates Sampling::diskRates(const Proc::SDiskStat& before, const Proc::SDiskS
     };
 }
 
-void CDiskSampler::sample(std::optional<double> elapsed) {
+void CDiskSampler::sample(std::optional<double> elapsed, const std::vector<Proc::SHwmon>& hwmons) {
     const auto                                       STATS = Proc::readDiskStats();
 
     std::vector<SDiskSample>                         disks;

@@ -37,6 +37,7 @@ enum eStat : uint8_t {
     STAT_WRITE_SPEED,
     STAT_CAPACITY,
     STAT_TYPE,
+    STAT_TEMPERATURE,
 };
 
 static std::string diskType(const Proc::SDiskInfo& info) {
@@ -66,6 +67,7 @@ CDiskView::CDiskView(SP<IBackend> backend, const CSampler& sampler, std::string 
                                      I18n::localize(I18n::TXT_KEY_STAT_WRITE_SPEED),
                                      I18n::localize(I18n::TXT_KEY_STAT_CAPACITY),
                                      I18n::localize(I18n::TXT_KEY_STAT_TYPE),
+                                     I18n::localize(I18n::TXT_KEY_STAT_TEMPERATURE),
                                  },
                                  STAT_COLUMNS);
 
@@ -135,6 +137,9 @@ void CDiskView::update(const CSampler& sampler) {
     m_stats->set(STAT_WRITE_SPEED, Info::readableByteRate(DISK.rates.write));
     m_stats->set(STAT_CAPACITY, Info::readableSize(DISK.info.size));
     m_stats->set(STAT_TYPE, diskType(DISK.info));
+
+    // SATA ones only have it with drivetemp
+    m_stats->set(STAT_TEMPERATURE, DISK.temperature ? Info::readableTemperature(*DISK.temperature) : std::string{UNKNOWN});
 
     updateVolumes(DISK);
 }

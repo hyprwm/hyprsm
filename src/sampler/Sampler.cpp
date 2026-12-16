@@ -37,7 +37,10 @@ void CSampler::sample() {
     const std::optional<double> ELAPSED = m_lastSample ? std::optional{std::chrono::duration<double>(NOW - *m_lastSample).count()} : std::nullopt;
     m_lastSample                        = NOW;
 
-    m_disks.sample(ELAPSED);
+    m_latest.hwmons         = Proc::readHwmons();
+    m_latest.cpuTemperature = Proc::cpuTemperature(m_latest.hwmons);
+
+    m_disks.sample(ELAPSED, m_latest.hwmons);
     m_network.sample(ELAPSED);
 
     m_events.sampled.emit();

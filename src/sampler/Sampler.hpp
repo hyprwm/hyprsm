@@ -9,6 +9,7 @@
 #include "../proc/Cpu.hpp"
 #include "../proc/CpuInfo.hpp"
 #include "../proc/MemInfo.hpp"
+#include "../proc/Sensors.hpp"
 #include "../proc/ProcessList.hpp"
 
 #include <chrono>
@@ -37,6 +38,11 @@ struct SSample {
     size_t                threads = 0;
 
     std::optional<double> uptime;
+
+    // in °C, nothing if there's no sensor for it, e.g. in a virtual machine
+    std::optional<double>     cpuTemperature;
+
+    std::vector<Proc::SHwmon> hwmons;
 };
 
 // reads the system when it's told to, and keeps some history of it
