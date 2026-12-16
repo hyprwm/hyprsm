@@ -1,4 +1,5 @@
 #include "ProcessRow.hpp"
+#include "AppIcons.hpp"
 #include "Shorten.hpp"
 
 #include "../info/Readable.hpp"
@@ -7,6 +8,7 @@
 #include <format>
 
 #include <hyprtoolkit/core/Backend.hpp>
+#include <hyprtoolkit/element/Image.hpp>
 #include <hyprtoolkit/element/Null.hpp>
 #include <hyprtoolkit/element/Rectangle.hpp>
 #include <hyprtoolkit/element/RowLayout.hpp>
@@ -25,6 +27,9 @@ constexpr size_t MAX_NAME_LENGTH = 48;
 // of the arrow, and of what a process in a group is moved by
 constexpr double LEAD_WIDTH = 16;
 
+constexpr double ICON_SIZE = 16;
+constexpr size_t NAME_GAP  = 6;
+
 // of the text color, so it works with light and dark ones
 constexpr float         STRIPE = 0.03F;
 
@@ -37,7 +42,7 @@ static SP<CTextElement> text(const WP<IBackend>& backend) {
         ->commence();
 }
 
-CProcessRow::CProcessRow(SP<IBackend> backend, std::function<void()> onClick, std::function<void()> onMenu) {
+CProcessRow::CProcessRow(SP<IBackend> backend, bool withIcon, std::function<void()> onClick, std::function<void()> onMenu) {
     const auto WEAK = WP<IBackend>{backend};
 
     m_background =
@@ -71,9 +76,16 @@ CProcessRow::CProcessRow(SP<IBackend> backend, std::function<void()> onClick, st
         CRowLayoutBuilder::begin()->align(HT_LAYOUT_ALIGN_CENTER)->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {LEAD_WIDTH, 1.0}})->commence();
     LEAD->addChild(m_lead);
 
-    const auto NAME = CRowLayoutBuilder::begin()->align(HT_LAYOUT_ALIGN_CENTER)->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_PERCENT, {1.0, 1.0}})->commence();
+    const auto NAME =
+        CRowLayoutBuilder::begin()->gap(NAME_GAP)->align(HT_LAYOUT_ALIGN_CENTER)->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_PERCENT, {1.0, 1.0}})->commence();
     NAME->addChild(m_indent);
     NAME->addChild(LEAD);
+
+    if (withIcon) {
+        m_iconSlot = CNullBuilder::begin()->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_ABSOLUTE, {ICON_SIZE, ICON_SIZE}})->commence();
+        NAME->addChild(m_iconSlot);
+    }
+
     NAME->addChild(m_cells[UI::PROCESS_COLUMN_NAME]);
 
     for (size_t column = 0; column < m_cells.size(); ++column) {
@@ -140,6 +152,27 @@ void CProcessRow::show(const Proc::SProcessUsage& process, const std::string& us
     setCell(UI::PROCESS_COLUMN_USER, std::string{user});
     setCell(UI::PROCESS_COLUMN_CPU, Info::readablePercent(process.cpu));
     setCell(UI::PROCESS_COLUMN_MEMORY, Info::readableSize(process.memory));
+}
+
+void CProcessRow::setIcon(SP<SAppIcon> icon) {
+    // a new one is loaded again
+    if (!m_iconSlot || icon == m_icon)
+        return;
+
+    m_icon = std::move(icon);
+    m_iconSlot->clearChildren();
+
+    if (!m_icon)
+        return;
+
+    auto builder = CImageBuilder::begin()->fitMode(IMAGE_FIT_MODE_CONTAIN)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}});
+
+    if (m_icon->system)
+        builder->icon(m_icon->system);
+    else
+        builder->path(std::string{m_icon->path});
+
+    m_iconSlot->addChild(builder->commence());
 }
 
 void CProcessRow::setIndex(size_t index) {

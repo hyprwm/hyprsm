@@ -1,4 +1,5 @@
 #include "ProcessesPage.hpp"
+#include "AppIcons.hpp"
 #include "ProcessTable.hpp"
 
 #include "../apps/Groups.hpp"
@@ -28,7 +29,7 @@ CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<IWindow> window, WP<CSam
     };
 
     m_appsTitle       = TITLE();
-    m_apps            = makeUnique<CProcessTable>(backend, window);
+    m_apps            = makeUnique<CProcessTable>(backend, window, makeShared<CAppIcons>(backend));
     m_backgroundTitle = TITLE();
     m_background      = makeUnique<CProcessTable>(backend, window);
 

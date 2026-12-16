@@ -11,6 +11,7 @@
 #include <string>
 
 namespace Hyprtoolkit {
+    class CImageElement;
     class CNullElement;
     class CRectangleElement;
     class CTextElement;
@@ -22,11 +23,13 @@ namespace Proc {
     struct SProcessUsage;
 }
 
+struct SAppIcon;
+
 // a process in the list, or a group of them
 class CProcessRow {
   public:
-    // on a left click, and on a right one
-    CProcessRow(SP<Hyprtoolkit::IBackend> backend, std::function<void()> onClick, std::function<void()> onMenu);
+    // on a left click, and on a right one. With icons, there's room for one even when there's none
+    CProcessRow(SP<Hyprtoolkit::IBackend> backend, bool withIcon, std::function<void()> onClick, std::function<void()> onMenu);
     ~CProcessRow() = default;
 
     CProcessRow(const CProcessRow&) = delete;
@@ -37,6 +40,9 @@ class CProcessRow {
     // only what changed is set again. One in a group is indented under it
     void showProcess(const Proc::SProcessUsage& process, const std::string& user, bool inGroup);
     void showGroup(const Proc::SProcessUsage& summary, const std::string& user, size_t count, bool expanded);
+
+    // nothing for none
+    void setIcon(SP<SAppIcon> icon);
 
     // where it is in the list it's absolutely positioned in
     void setIndex(size_t index);
@@ -52,6 +58,10 @@ class CProcessRow {
     // in front of the name: the arrow of a group, and the space a process in one is indented by
     SP<Hyprtoolkit::CTextElement> m_lead;
     SP<Hyprtoolkit::CNullElement> m_indent;
+
+    // only with icons
+    SP<Hyprtoolkit::CNullElement> m_iconSlot;
+    SP<SAppIcon>                  m_icon;
 
     // what's shown, every new one is a new texture
     std::array<std::string, UI::PROCESS_COLUMN_COUNT> m_shown;

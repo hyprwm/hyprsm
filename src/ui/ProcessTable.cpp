@@ -1,4 +1,5 @@
 #include "ProcessTable.hpp"
+#include "AppIcons.hpp"
 #include "ProcessColumns.hpp"
 #include "ProcessRow.hpp"
 
@@ -45,7 +46,7 @@ static SP<CContextMenuItem> menuItem(I18n::eTextKeys key, const std::string& nam
     return CContextMenuItemBuilder::begin()->name(I18n::localize(key, {{"name", name}}))->onActivated([action = std::move(action)](SP<CContextMenuItem>) { action(); })->commence();
 }
 
-CProcessTable::CProcessTable(SP<IBackend> backend, WP<IWindow> window) : m_backend(backend), m_window(window) {
+CProcessTable::CProcessTable(SP<IBackend> backend, WP<IWindow> window, SP<CAppIcons> icons) : m_backend(backend), m_window(window), m_icons(std::move(icons)) {
     // whatever the layout it's in leaves
     const auto LAYOUT = CColumnLayoutBuilder::begin()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1, 0}})->commence();
     LAYOUT->setGrow(true);
@@ -265,7 +266,7 @@ void CProcessTable::layoutRows() {
             const auto IS_GROUP  = !ENTRY.process;
 
             row = makeUnique<CProcessRow>(
-                m_backend.lock(),
+                m_backend.lock(), m_icons != nullptr,
                 [this, GROUP_KEY, IS_GROUP] {
                     if (IS_GROUP)
                         toggle(GROUP_KEY);
@@ -278,6 +279,10 @@ void CProcessTable::layoutRows() {
             row->showProcess(PROCESS, m_users.name(PROCESS.uid), GROUP.processes.size() > 1);
         } else
             row->showGroup(GROUP.summary, m_users.name(GROUP.summary.uid), GROUP.processes.size(), m_expanded.contains("g:" + GROUP.key));
+
+        // what's in a group is the group's
+        if (m_icons)
+            row->setIcon(ENTRY.process && GROUP.processes.size() > 1 ? nullptr : m_icons->icon(GROUP.summary.name));
 
         row->setIndex(i);
 

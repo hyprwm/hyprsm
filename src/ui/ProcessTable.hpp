@@ -26,13 +26,14 @@ namespace Hyprtoolkit {
     class IWindow;
 }
 
+class CAppIcons;
 class CProcessRow;
 
 // groups of processes under a header that sorts them, that can be expanded into their processes. Only the rows that can be seen are laid out, there can be a lot of them
 class CProcessTable {
   public:
-    // the menu is opened on the window
-    CProcessTable(SP<Hyprtoolkit::IBackend> backend, WP<Hyprtoolkit::IWindow> window);
+    // the menu is opened on the window. With icons, groups have them, and processes that aren't in one
+    CProcessTable(SP<Hyprtoolkit::IBackend> backend, WP<Hyprtoolkit::IWindow> window, SP<CAppIcons> icons = nullptr);
     ~CProcessTable();
 
     CProcessTable(const CProcessTable&) = delete;
@@ -70,6 +71,7 @@ class CProcessTable {
 
     WP<Hyprtoolkit::IBackend>           m_backend;
     WP<Hyprtoolkit::IWindow>            m_window;
+    SP<CAppIcons>                       m_icons;
 
     SP<Hyprtoolkit::IElement>           m_layout;
     SP<Hyprtoolkit::CScrollAreaElement> m_scroll;
