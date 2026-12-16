@@ -52,6 +52,16 @@ void I18n::initEngine() {
     engine.registerEntry("en_US", TXT_KEY_STAT_LOGICAL_PROCESSORS, "Logical processors");
     engine.registerEntry("en_US", TXT_KEY_STAT_CACHE, "L{level} cache");
 
+    engine.registerEntry("en_US", TXT_KEY_STAT_IN_USE, "In use");
+    engine.registerEntry("en_US", TXT_KEY_STAT_AVAILABLE, "Available");
+    engine.registerEntry("en_US", TXT_KEY_STAT_COMMITTED, "Committed");
+    engine.registerEntry("en_US", TXT_KEY_STAT_CACHED, "Cached");
+    engine.registerEntry("en_US", TXT_KEY_STAT_MODIFIED, "Modified");
+    engine.registerEntry("en_US", TXT_KEY_STAT_SHARED, "Shared");
+    engine.registerEntry("en_US", TXT_KEY_STAT_KERNEL_RECLAIMABLE, "Kernel, reclaimable");
+    engine.registerEntry("en_US", TXT_KEY_STAT_KERNEL_UNRECLAIMABLE, "Kernel, unreclaimable");
+    engine.registerEntry("en_US", TXT_KEY_STAT_FREE, "Free");
+
     // pl_PL (Polish)
     engine.registerEntry("pl_PL", TXT_KEY_TITLE, "Monitor systemu");
 
@@ -94,6 +104,16 @@ void I18n::initEngine() {
     engine.registerEntry("pl_PL", TXT_KEY_STAT_LOGICAL_PROCESSORS, "Procesory logiczne");
     engine.registerEntry("pl_PL", TXT_KEY_STAT_CACHE, "Pamięć podręczna L{level}");
 
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_IN_USE, "W użyciu");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_AVAILABLE, "Dostępna");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_COMMITTED, "Przydzielona");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_CACHED, "W pamięci podręcznej");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_MODIFIED, "Zmodyfikowana");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_SHARED, "Współdzielona");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_KERNEL_RECLAIMABLE, "Jądro, do odzyskania");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_KERNEL_UNRECLAIMABLE, "Jądro, nie do odzyskania");
+    engine.registerEntry("pl_PL", TXT_KEY_STAT_FREE, "Wolna");
+
     // ja_JP (Japanese)
     engine.registerEntry("ja_JP", TXT_KEY_TITLE, "システムモニター");
 
@@ -134,6 +154,16 @@ void I18n::initEngine() {
     engine.registerEntry("ja_JP", TXT_KEY_STAT_CORES, "コア");
     engine.registerEntry("ja_JP", TXT_KEY_STAT_LOGICAL_PROCESSORS, "論理プロセッサ");
     engine.registerEntry("ja_JP", TXT_KEY_STAT_CACHE, "L{level} キャッシュ");
+
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_IN_USE, "使用中");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_AVAILABLE, "利用可能");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_COMMITTED, "コミット済み");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_CACHED, "キャッシュ済み");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_MODIFIED, "変更済み");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_SHARED, "共有");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_KERNEL_RECLAIMABLE, "カーネル（回収可能）");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_KERNEL_UNRECLAIMABLE, "カーネル（回収不可）");
+    engine.registerEntry("ja_JP", TXT_KEY_STAT_FREE, "空き");
 }
 
 std::string I18n::localize(eTextKeys key, const Hyprutils::I18n::translationVarMap& vars) {

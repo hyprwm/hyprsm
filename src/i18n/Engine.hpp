@@ -50,6 +50,16 @@ namespace I18n {
         TXT_KEY_STAT_LOGICAL_PROCESSORS,
         TXT_KEY_STAT_CACHE,
 
+        TXT_KEY_STAT_IN_USE,
+        TXT_KEY_STAT_AVAILABLE,
+        TXT_KEY_STAT_COMMITTED,
+        TXT_KEY_STAT_CACHED,
+        TXT_KEY_STAT_MODIFIED,
+        TXT_KEY_STAT_SHARED,
+        TXT_KEY_STAT_KERNEL_RECLAIMABLE,
+        TXT_KEY_STAT_KERNEL_UNRECLAIMABLE,
+        TXT_KEY_STAT_FREE,
+
         // not a key, how many there are
         TXT_KEY_COUNT,
     };
