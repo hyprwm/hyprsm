@@ -28,9 +28,7 @@ int CApp::run() {
         return 1;
     }
 
-    // there's something to show from the start
     m_sampler = makeUnique<CSampler>();
-    m_sampler->sample();
 
     m_window = makeUnique<CMainWindow>(m_backend, m_sampler);
     m_window->m_events.closed.listenStatic([this] { quit(0); });
