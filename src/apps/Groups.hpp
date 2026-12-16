@@ -30,4 +30,7 @@ namespace Apps {
 
     // the ones named the same together
     std::vector<SProcessGroup> groupByName(std::vector<Proc::SProcessUsage> processes);
+
+    // the ones in the same systemd service together, named after it, e.g. "pipewire". The rest by their names
+    std::vector<SProcessGroup> groupByService(std::vector<Proc::SProcessUsage> processes);
 }

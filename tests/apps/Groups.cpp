@@ -98,3 +98,36 @@ TEST(Groups, summaries) {
     EXPECT_EQ(RESULT[0].summary.nice, 5);
     EXPECT_EQ(RESULT[0].summary.startTime, 100);
 }
+
+TEST(Groups, byService) {
+    auto launcher    = process(1, 0, "dbus-broker-launch");
+    launcher.service = "dbus-broker.service";
+    auto broker      = process(2, 1, "dbus-broker", 0.1, 10);
+    broker.service   = "dbus-broker.service";
+    auto getty       = process(3, 0, "agetty");
+    getty.service    = "getty@tty1.service";
+
+    const auto RESULT = groupByService({launcher, process(4, 0, "bwrap"), broker, getty, process(5, 0, "bwrap")});
+    ASSERT_EQ(RESULT.size(), 3);
+
+    // named after the service, whatever's in it
+    EXPECT_EQ(RESULT[0].key, "service:dbus-broker.service");
+    EXPECT_EQ(RESULT[0].summary.name, "dbus-broker");
+    EXPECT_EQ(pids(RESULT[0].processes), (std::vector<int32_t>{1, 2}));
+
+    // the rest by name
+    EXPECT_EQ(RESULT[1].key, "name:bwrap");
+    EXPECT_EQ(RESULT[1].summary.name, "bwrap");
+    EXPECT_EQ(pids(RESULT[1].processes), (std::vector<int32_t>{4, 5}));
+
+    EXPECT_EQ(RESULT[2].summary.name, "getty@tty1");
+}
+
+// a process named like a service's key is still its own
+TEST(Groups, serviceKeysAreApart) {
+    auto inService    = process(1, 0, "foo");
+    inService.service = "foo.service";
+
+    const auto RESULT = groupByService({inService, process(2, 0, "service:foo.service")});
+    EXPECT_EQ(RESULT.size(), 2);
+}

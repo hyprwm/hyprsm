@@ -1,11 +1,18 @@
 #include "Groups.hpp"
 
 #include <algorithm>
+#include <functional>
 #include <optional>
+#include <string_view>
 #include <unordered_map>
 
 // parents can't go in a circle, but a broken read shouldn't hang
-constexpr size_t           MAX_DEPTH = 256;
+constexpr size_t MAX_DEPTH = 256;
+
+// of the keys of groups by service, and what's cut from the services' names
+constexpr std::string_view NAME_PREFIX    = "name:";
+constexpr std::string_view SERVICE_PREFIX = "service:";
+constexpr std::string_view SERVICE_SUFFIX = ".service";
 
 static Apps::SProcessGroup makeGroup(std::string&& key, std::vector<Proc::SProcessUsage>&& processes) {
     Apps::SProcessGroup group = {.key = std::move(key), .processes = std::move(processes)};
@@ -95,24 +102,48 @@ Apps::SAppGroups Apps::groupApps(std::vector<Proc::SProcessUsage> processes, con
     return result;
 }
 
-std::vector<Apps::SProcessGroup> Apps::groupByName(std::vector<Proc::SProcessUsage> processes) {
+// together by key, in the order they come
+static std::vector<Apps::SProcessGroup> groupBy(std::vector<Proc::SProcessUsage> processes, const std::function<std::string(const Proc::SProcessUsage&)>& keyOf) {
     std::vector<std::string>                                          order;
     std::unordered_map<std::string, std::vector<Proc::SProcessUsage>> members;
 
     for (auto& process : processes) {
-        auto& group = members[process.name];
+        auto  key   = keyOf(process);
+        auto& group = members[key];
         if (group.empty())
-            order.emplace_back(process.name);
+            order.emplace_back(std::move(key));
 
         group.emplace_back(std::move(process));
     }
 
-    std::vector<SProcessGroup> result;
+    std::vector<Apps::SProcessGroup> result;
     result.reserve(order.size());
 
-    for (auto& name : order) {
-        result.emplace_back(makeGroup(std::string{name}, std::move(members[name])));
+    for (auto& key : order) {
+        auto processes = std::move(members[key]);
+        result.emplace_back(makeGroup(std::move(key), std::move(processes)));
     }
 
     return result;
+}
+
+std::vector<Apps::SProcessGroup> Apps::groupByName(std::vector<Proc::SProcessUsage> processes) {
+    return groupBy(std::move(processes), &Proc::SProcessUsage::name);
+}
+
+std::vector<Apps::SProcessGroup> Apps::groupByService(std::vector<Proc::SProcessUsage> processes) {
+    // apart, so a name can't be mistaken for a service
+    auto groups = groupBy(std::move(processes), [](const Proc::SProcessUsage& process) {
+        return process.service.empty() ? std::string{NAME_PREFIX} + process.name : std::string{SERVICE_PREFIX} + process.service;
+    });
+
+    for (auto& group : groups) {
+        const auto& SERVICE = group.processes.front().service;
+        if (SERVICE.empty())
+            continue;
+
+        group.summary.name = SERVICE.ends_with(SERVICE_SUFFIX) ? SERVICE.substr(0, SERVICE.size() - SERVICE_SUFFIX.size()) : SERVICE;
+    }
+
+    return groups;
 }

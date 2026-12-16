@@ -235,7 +235,7 @@ void CProcessesPage::update() {
         std::erase_if(processes, [](const auto& process) { return process.kernel; });
 
     auto groups     = Apps::groupApps(std::move(processes), LATEST.apps);
-    auto background = Apps::groupByName(std::move(groups.rest));
+    auto background = Apps::groupByService(std::move(groups.rest));
 
     UI::filterGroups(groups.apps, m_filter, m_users);
     UI::filterGroups(background, m_filter, m_users);
