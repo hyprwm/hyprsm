@@ -34,15 +34,19 @@ std::vector<Proc::SProcessUsage> CProcessList::update(std::vector<Proc::SProcess
         }
 
         result.emplace_back(Proc::SProcessUsage{
-            .pid    = process.pid,
-            .parent = process.parent,
-            .name   = std::move(process.name),
-            .uid    = process.uid,
-            .cpu    = cpu,
-            .memory = process.memory,
-            .kernel = process.kernel,
-            .disk   = disk,
-            .state  = process.state,
+            .pid       = process.pid,
+            .parent    = process.parent,
+            .name      = std::move(process.name),
+            .uid       = process.uid,
+            .cpu       = cpu,
+            .memory    = process.memory,
+            .swap      = process.swap,
+            .kernel    = process.kernel,
+            .threads   = process.threads,
+            .nice      = process.nice,
+            .startTime = process.startTime,
+            .disk      = disk,
+            .state     = process.state,
         });
     }
 

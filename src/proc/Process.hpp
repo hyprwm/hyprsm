@@ -20,6 +20,12 @@ namespace Proc {
 
         uint32_t threads = 0;
 
+        // -20 - 19, the higher the less it's picked
+        int32_t nice = 0;
+
+        // in jiffies, since boot
+        uint64_t startTime = 0;
+
         // the kernel's own work, e.g. kworker
         bool kernel = false;
 
@@ -32,19 +38,23 @@ namespace Proc {
         // effective
         uint32_t uid = 0;
 
-        // resident, in bytes. Kernel threads have none
+        // resident, and swapped out, in bytes. Kernel threads have none
         uint64_t memory = 0;
+        uint64_t swap   = 0;
     };
 
     struct SProcess {
         int32_t     pid    = 0;
         int32_t     parent = 0;
         std::string name;
-        uint32_t    uid     = 0;
-        uint64_t    cpuTime = 0;
-        uint64_t    memory  = 0;
-        uint32_t    threads = 0;
-        bool        kernel  = false;
+        uint32_t    uid       = 0;
+        uint64_t    cpuTime   = 0;
+        uint64_t    memory    = 0;
+        uint64_t    swap      = 0;
+        uint32_t    threads   = 0;
+        int32_t     nice      = 0;
+        uint64_t    startTime = 0;
+        bool        kernel    = false;
 
         // read and written of the storage, in bytes. Only ours can be looked into
         std::optional<uint64_t> diskIo;

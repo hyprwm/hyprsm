@@ -19,7 +19,14 @@ namespace Proc {
         double   cpu = 0;
 
         uint64_t memory = 0;
+        uint64_t swap   = 0;
         bool     kernel = false;
+
+        uint32_t threads = 0;
+        int32_t  nice    = 0;
+
+        // in jiffies, since boot
+        uint64_t startTime = 0;
 
         // read and written, in bytes a second. Only ours can be looked into
         std::optional<double> disk;

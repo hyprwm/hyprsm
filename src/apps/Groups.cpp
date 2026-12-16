@@ -10,9 +10,11 @@ constexpr size_t           MAX_DEPTH = 256;
 static Apps::SProcessGroup makeGroup(std::string&& key, std::vector<Proc::SProcessUsage>&& processes) {
     Apps::SProcessGroup group = {.key = std::move(key), .processes = std::move(processes)};
 
-    group.summary        = group.processes.front();
-    group.summary.cpu    = 0;
-    group.summary.memory = 0;
+    group.summary         = group.processes.front();
+    group.summary.cpu     = 0;
+    group.summary.memory  = 0;
+    group.summary.swap    = 0;
+    group.summary.threads = 0;
 
     // what isn't known of any of them isn't known of the group
     const auto add = []<typename T>(std::optional<T>& sum, const std::optional<T>& value) {
@@ -27,6 +29,8 @@ static Apps::SProcessGroup makeGroup(std::string&& key, std::vector<Proc::SProce
     for (const auto& process : group.processes) {
         group.summary.cpu += process.cpu;
         group.summary.memory += process.memory;
+        group.summary.swap += process.swap;
+        group.summary.threads += process.threads;
 
         add(group.summary.disk, process.disk);
         add(group.summary.gpu, process.gpu);

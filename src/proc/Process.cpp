@@ -19,7 +19,9 @@ constexpr size_t PPID_WORD    = 4 - 3;
 constexpr size_t FLAGS_WORD   = 9 - 3;
 constexpr size_t UTIME_WORD   = 14 - 3;
 constexpr size_t STIME_WORD   = 15 - 3;
+constexpr size_t NICE_WORD    = 19 - 3;
 constexpr size_t THREADS_WORD = 20 - 3;
+constexpr size_t START_WORD   = 22 - 3;
 
 // in the flags, from linux/sched.h
 constexpr uint64_t PF_KTHREAD = 0x00200000;
@@ -67,24 +69,28 @@ std::optional<Proc::SProcessStat> Proc::parseProcessStat(std::string_view stat) 
         return std::nullopt;
 
     const auto WORDS = words(stat.substr(CLOSE + 1));
-    if (WORDS.size() <= THREADS_WORD)
+    if (WORDS.size() <= START_WORD)
         return std::nullopt;
 
     const auto PPID    = number(WORDS[PPID_WORD]);
     const auto FLAGS   = number(WORDS[FLAGS_WORD]);
     const auto UTIME   = number(WORDS[UTIME_WORD]);
     const auto STIME   = number(WORDS[STIME_WORD]);
+    const auto NICE    = signedNumber(WORDS[NICE_WORD]);
     const auto THREADS = number(WORDS[THREADS_WORD]);
-    if (!PPID || !FLAGS || !UTIME || !STIME || !THREADS)
+    const auto START   = number(WORDS[START_WORD]);
+    if (!PPID || !FLAGS || !UTIME || !STIME || !NICE || !THREADS || !START)
         return std::nullopt;
 
     return SProcessStat{
-        .name    = std::string{stat.substr(OPEN + 1, CLOSE - OPEN - 1)},
-        .parent  = sc<int32_t>(*PPID),
-        .cpuTime = *UTIME + *STIME,
-        .threads = sc<uint32_t>(*THREADS),
-        .kernel  = (*FLAGS & PF_KTHREAD) != 0,
-        .state   = WORDS[0].front(),
+        .name      = std::string{stat.substr(OPEN + 1, CLOSE - OPEN - 1)},
+        .parent    = sc<int32_t>(*PPID),
+        .cpuTime   = *UTIME + *STIME,
+        .threads   = sc<uint32_t>(*THREADS),
+        .nice      = sc<int32_t>(*NICE),
+        .startTime = *START,
+        .kernel    = (*FLAGS & PF_KTHREAD) != 0,
+        .state     = WORDS[0].front(),
     };
 }
 
@@ -113,11 +119,15 @@ std::optional<Proc::SProcessStatus> Proc::parseProcessStatus(std::string_view st
         return std::nullopt;
 
     // e.g. "VmRSS:	   12345 kB", kernel threads have none
-    const auto MEMORY = field(status, "VmRSS:");
+    const auto kibibytes = [status](std::string_view key) {
+        const auto VALUE = field(status, key);
+        return VALUE.empty() ? 0 : number(VALUE[0]).value_or(0) * KIB;
+    };
 
     return SProcessStatus{
         .uid    = sc<uint32_t>(*VALUE),
-        .memory = MEMORY.empty() ? 0 : number(MEMORY[0]).value_or(0) * KIB,
+        .memory = kibibytes("VmRSS:"),
+        .swap   = kibibytes("VmSwap:"),
     };
 }
 
@@ -140,16 +150,19 @@ static std::optional<Proc::SProcess> readProcess(int32_t pid) {
     const auto IO = Proc::parseProcessIo(Proc::readFile(std::format("/proc/{}/io", pid)).value_or(""));
 
     return Proc::SProcess{
-        .pid     = pid,
-        .parent  = PARSED_STAT->parent,
-        .name    = std::move(name),
-        .uid     = PARSED_STATUS->uid,
-        .cpuTime = PARSED_STAT->cpuTime,
-        .memory  = PARSED_STATUS->memory,
-        .threads = PARSED_STAT->threads,
-        .kernel  = PARSED_STAT->kernel,
-        .diskIo  = IO ? std::optional{IO->read + IO->written} : std::nullopt,
-        .state   = PARSED_STAT->state,
+        .pid       = pid,
+        .parent    = PARSED_STAT->parent,
+        .name      = std::move(name),
+        .uid       = PARSED_STATUS->uid,
+        .cpuTime   = PARSED_STAT->cpuTime,
+        .memory    = PARSED_STATUS->memory,
+        .swap      = PARSED_STATUS->swap,
+        .threads   = PARSED_STAT->threads,
+        .nice      = PARSED_STAT->nice,
+        .startTime = PARSED_STAT->startTime,
+        .kernel    = PARSED_STAT->kernel,
+        .diskIo    = IO ? std::optional{IO->read + IO->written} : std::nullopt,
+        .state     = PARSED_STAT->state,
     };
 }
 

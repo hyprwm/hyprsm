@@ -15,8 +15,22 @@ TEST(Process, stat) {
     EXPECT_EQ(RESULT->parent, 1);
     EXPECT_EQ(RESULT->cpuTime, 200);
     EXPECT_EQ(RESULT->threads, 1);
+    EXPECT_EQ(RESULT->nice, 0);
+    EXPECT_EQ(RESULT->startTime, 12345);
     EXPECT_EQ(RESULT->state, 'S');
     EXPECT_FALSE(RESULT->kernel);
+}
+
+TEST(Process, niceStat) {
+    const auto RESULT = parseProcessStat("1234 (name) S 1 1234 1234 0 -1 4194560 1000 0 0 0 150 50 0 0 39 19 1 0 12345 123456789 2000\n");
+    ASSERT_TRUE(RESULT);
+
+    EXPECT_EQ(RESULT->nice, 19);
+
+    const auto NEGATIVE = parseProcessStat("1234 (name) S 1 1234 1234 0 -1 4194560 1000 0 0 0 150 50 0 0 10 -10 1 0 12345 123456789 2000\n");
+    ASSERT_TRUE(NEGATIVE);
+
+    EXPECT_EQ(NEGATIVE->nice, -10);
 }
 
 TEST(Process, kernelThreadStat) {
@@ -39,11 +53,13 @@ TEST(Process, status) {
     const auto RESULT = parseProcessStatus("Name:\tbash\n"
                                            "Uid:\t1000\t1001\t1000\t1000\n"
                                            "Gid:\t100\t100\t100\t100\n"
-                                           "VmRSS:\t    4096 kB\n");
+                                           "VmRSS:\t    4096 kB\n"
+                                           "VmSwap:\t     512 kB\n");
     ASSERT_TRUE(RESULT);
 
     EXPECT_EQ(RESULT->uid, 1001);
     EXPECT_EQ(RESULT->memory, 4096ULL * 1024);
+    EXPECT_EQ(RESULT->swap, 512ULL * 1024);
 }
 
 TEST(Process, kernelThreadStatus) {

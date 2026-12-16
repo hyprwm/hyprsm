@@ -71,16 +71,30 @@ TEST(Groups, byName) {
 
 // what's known of any of them adds up
 TEST(Groups, summaries) {
-    auto a = process(1, 0, "x");
-    a.disk = 100;
-    a.gpu  = 0.25;
-    auto b = process(2, 0, "x");
-    b.disk = 50;
+    auto a      = process(1, 0, "x");
+    a.disk      = 100;
+    a.gpu       = 0.25;
+    a.swap      = 10;
+    a.threads   = 3;
+    a.nice      = 5;
+    a.startTime = 100;
+    auto b      = process(2, 0, "x");
+    b.disk      = 50;
+    b.swap      = 20;
+    b.threads   = 4;
+    b.nice      = -5;
+    b.startTime = 200;
 
     const auto RESULT = groupByName({a, b, process(3, 0, "y")});
     ASSERT_EQ(RESULT.size(), 2);
 
     EXPECT_EQ(RESULT[0].summary.disk, 150);
     EXPECT_EQ(RESULT[0].summary.gpu, 0.25);
+    EXPECT_EQ(RESULT[0].summary.swap, 30);
+    EXPECT_EQ(RESULT[0].summary.threads, 7);
     EXPECT_EQ(RESULT[1].summary.disk, std::nullopt);
+
+    // what can't be added up is the first one's
+    EXPECT_EQ(RESULT[0].summary.nice, 5);
+    EXPECT_EQ(RESULT[0].summary.startTime, 100);
 }
