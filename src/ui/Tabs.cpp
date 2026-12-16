@@ -7,12 +7,17 @@
 
 using namespace Hyprtoolkit;
 
-constexpr double BAR_HEIGHT = 30;
-constexpr size_t GAP        = 8;
+constexpr double BAR_HEIGHT   = 30;
+constexpr double BUTTON_WIDTH = 128;
+constexpr size_t GAP          = 8;
 
 CTabs::CTabs() {
     m_layout = CColumnLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
-    m_bar    = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, BAR_HEIGHT}})->commence();
+    m_bar    = CRowLayoutBuilder::begin()
+                ->gap(GAP)
+                ->justify(HT_LAYOUT_JUSTIFY_CENTER)
+                ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, BAR_HEIGHT}})
+                ->commence();
 
     // whatever the bar doesn't take
     m_area = CNullBuilder::begin()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1, 0}})->commence();
@@ -33,7 +38,8 @@ void CTabs::add(std::string&& name, SP<IElement> page) {
                             ->markup(false)
                             ->noBorder(true)
                             ->onMainClick([this, INDEX](SP<CButtonElement>) { show(INDEX); })
-                            ->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})
+                            // all as wide, so they look like they belong together
+                            ->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {BUTTON_WIDTH, 1.0}})
                             ->commence();
 
     m_bar->addChild(BUTTON);
