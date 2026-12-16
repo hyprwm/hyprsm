@@ -18,6 +18,9 @@ constexpr float  PADDING       = 8;
 constexpr size_t GAP           = 12;
 constexpr double PREVIEW_WIDTH = 72;
 
+// of the preview's line, it's small
+constexpr int PREVIEW_THICKNESS = 1;
+
 // fading into it only fades, a transparent black would go dark on the way
 static CHyprColor transparent(const CHyprColor& color) {
     return CHyprColor{sc<float>(color.r), sc<float>(color.g), sc<float>(color.b), 0.F};
@@ -44,7 +47,7 @@ CDeviceButton::CDeviceButton(SP<IBackend> backend, std::string&& title, std::fun
         CRowLayoutBuilder::begin()->gap(GAP)->align(HT_LAYOUT_ALIGN_CENTER)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
     LAYOUT->setMargin(PADDING);
 
-    m_graph = makeUnique<CGraph>(backend);
+    m_graph = makeUnique<CGraph>(backend, PREVIEW_THICKNESS);
 
     const auto PREVIEW = CNullBuilder::begin()->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {PREVIEW_WIDTH, 1.0}})->commence();
     PREVIEW->addChild(m_graph->element());

@@ -24,7 +24,8 @@ namespace UI {
 // a line of values over time, in a box
 class CGraph {
   public:
-    CGraph(SP<Hyprtoolkit::IBackend> backend);
+    // thickness of the line, in logical pixels
+    CGraph(SP<Hyprtoolkit::IBackend> backend, int thickness = 2);
     ~CGraph() = default;
 
     CGraph(const CGraph&) = delete;

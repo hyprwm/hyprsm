@@ -12,8 +12,6 @@
 using namespace Hyprtoolkit;
 using namespace Hyprutils::Math;
 
-constexpr int THICKNESS = 2;
-
 // so the line isn't cut in half at the edges
 constexpr float       INSET = 4;
 
@@ -36,7 +34,7 @@ std::vector<Vector2D> UI::graphPoints(const std::deque<double>& values, size_t l
     return points;
 }
 
-CGraph::CGraph(SP<IBackend> backend) {
+CGraph::CGraph(SP<IBackend> backend, int thickness) {
     const auto WEAK = WP<IBackend>{backend};
 
     m_background = CRectangleBuilder::begin()
@@ -49,7 +47,7 @@ CGraph::CGraph(SP<IBackend> backend) {
 
     m_line = CLineBuilder::begin()
                  ->color([WEAK] { return WEAK->getPalette()->m_colors.accent; })
-                 ->thick(THICKNESS)
+                 ->thick(thickness)
                  ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})
                  ->commence();
     m_line->setMargin(INSET);
