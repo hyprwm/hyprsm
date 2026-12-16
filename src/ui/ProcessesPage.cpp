@@ -39,19 +39,19 @@ CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<IWindow> window, WP<CSam
     m_backgroundTitle = TITLE();
     m_background      = makeUnique<CProcessTable>(backend, window);
 
-    const auto SEARCH = CTextboxBuilder::begin()
-                            ->placeholder(I18n::localize(I18n::TXT_KEY_SEARCH_PROCESSES))
-                            ->onTextEdited([this](SP<CTextboxElement>, const std::string& text) {
-                                m_filter = text;
-                                update();
-                            })
-                            ->multiline(false)
-                            ->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_ABSOLUTE, {SEARCH_WIDTH, SEARCH_HEIGHT}})
-                            ->commence();
+    m_search = CTextboxBuilder::begin()
+                   ->placeholder(I18n::localize(I18n::TXT_KEY_SEARCH_PROCESSES))
+                   ->onTextEdited([this](SP<CTextboxElement>, const std::string& text) {
+                       m_filter = text;
+                       update();
+                   })
+                   ->multiline(false)
+                   ->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_ABSOLUTE, {SEARCH_WIDTH, SEARCH_HEIGHT}})
+                   ->commence();
 
     // in the middle of the page
     const auto SEARCH_ROW = CRowLayoutBuilder::begin()->justify(HT_LAYOUT_JUSTIFY_CENTER)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_AUTO, {1, 1}})->commence();
-    SEARCH_ROW->addChild(SEARCH);
+    SEARCH_ROW->addChild(m_search);
 
     m_layout =
         CColumnLayoutBuilder::begin()->gap(SLICE_GAP)->align(HT_LAYOUT_ALIGN_START)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
@@ -88,6 +88,10 @@ SP<IElement> CProcessesPage::half(const SP<CTextElement>& title, const UP<CProce
 void CProcessesPage::setShowKernelThreads(bool show) {
     m_showKernelThreads = show;
     update();
+}
+
+void CProcessesPage::focusSearch() {
+    m_search->focus();
 }
 
 void CProcessesPage::setTitle(const SP<CTextElement>& title, std::string& shown, I18n::eTextKeys key, size_t count) {

@@ -10,6 +10,7 @@
 namespace Hyprtoolkit {
     class CColumnLayoutElement;
     class CTextElement;
+    class CTextboxElement;
     class IBackend;
     class IElement;
     class IWindow;
@@ -33,6 +34,9 @@ class CProcessesPage {
     // they're hidden at first, there's a lot of them
     void setShowKernelThreads(bool show);
 
+    // to type into right away
+    void focusSearch();
+
   private:
     // a title over a table, half of the page or the rest of it
     SP<Hyprtoolkit::IElement> half(const SP<Hyprtoolkit::CTextElement>& title, const UP<CProcessTable>& table, bool rest) const;
@@ -49,6 +53,7 @@ class CProcessesPage {
     std::string                            m_filter;
 
     SP<Hyprtoolkit::CColumnLayoutElement>  m_layout;
+    SP<Hyprtoolkit::CTextboxElement>       m_search;
 
     SP<Hyprtoolkit::CTextElement>          m_appsTitle;
     UP<CProcessTable>                      m_apps;

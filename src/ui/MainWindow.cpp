@@ -11,16 +11,22 @@
 #include <vector>
 
 #include <hyprtoolkit/core/Backend.hpp>
+#include <hyprtoolkit/core/Input.hpp>
 #include <hyprtoolkit/element/Button.hpp>
 #include <hyprtoolkit/element/Rectangle.hpp>
 #include <hyprtoolkit/palette/Palette.hpp>
 #include <hyprtoolkit/window/ContextMenu.hpp>
 #include <hyprtoolkit/window/Window.hpp>
 
+#include <xkbcommon/xkbcommon-keysyms.h>
+
 using namespace Hyprtoolkit;
 
 constexpr float  MARGIN           = 8;
 constexpr double MENU_BUTTON_SIZE = 30;
+
+// it was added first
+constexpr size_t PROCESSES_TAB = 0;
 
 // in ms, the ones to pick from
 constexpr std::array INTERVALS = {500, 1000, 2000, 5000};
@@ -61,6 +67,16 @@ CMainWindow::CMainWindow(SP<IBackend> backend, WP<CSampler> sampler) : m_backend
     m_menu = CContextMenuBuilder::begin()->commence();
 
     m_listeners.closeRequest = m_window->m_events.closeRequest.listen([this] { m_events.closed.emit(); });
+
+    // before the focused element, so it doesn't type the f
+    m_window->setKeyFilter([this](const Input::SKeyboardKeyEvent& event) {
+        if (!event.down || !(event.modMask & Input::HT_MODIFIER_CTRL) || (event.xkbKeysym != XKB_KEY_f && event.xkbKeysym != XKB_KEY_F))
+            return false;
+
+        m_tabs->show(PROCESSES_TAB);
+        m_processesPage->focusSearch();
+        return true;
+    });
 
     m_window->m_rootElement->addChild(BACKGROUND);
     BACKGROUND->addChild(m_tabs->element());

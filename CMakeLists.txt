@@ -21,7 +21,8 @@ pkg_check_modules(
   hyprtoolkit>=0.8.0
   hyprutils>=0.14.4
   libdrm
-  pixman-1)
+  pixman-1
+  xkbcommon)
 
 set(CMAKE_CXX_STANDARD 23)
 add_compile_options(
