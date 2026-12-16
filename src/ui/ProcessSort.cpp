@@ -1,0 +1,43 @@
+#include "ProcessSort.hpp"
+
+#include "../proc/ProcessList.hpp"
+#include "../proc/Users.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <compare>
+#include <string_view>
+
+static std::weak_ordering compareText(std::string_view a, std::string_view b) {
+    return std::lexicographical_compare_three_way(a.begin(), a.end(), b.begin(), b.end(),
+                                                  [](unsigned char x, unsigned char y) { return std::weak_order(std::tolower(x), std::tolower(y)); });
+}
+
+static std::weak_ordering compare(const Proc::SProcessUsage& a, const Proc::SProcessUsage& b, UI::eProcessColumn column, CUsers& users) {
+    switch (column) {
+        case UI::PROCESS_COLUMN_NAME: return compareText(a.name, b.name);
+        case UI::PROCESS_COLUMN_PID: return a.pid <=> b.pid;
+        case UI::PROCESS_COLUMN_USER: return compareText(users.name(a.uid), users.name(b.uid));
+        case UI::PROCESS_COLUMN_CPU: return std::weak_order(a.cpu, b.cpu);
+        case UI::PROCESS_COLUMN_MEMORY: return a.memory <=> b.memory;
+        default: return std::weak_ordering::equivalent;
+    }
+}
+
+void UI::sortProcesses(std::vector<Proc::SProcessUsage>& processes, const SProcessSort& sort, CUsers& users) {
+    std::ranges::sort(processes, [&sort, &users](const auto& a, const auto& b) {
+        const auto ORDER = compare(a, b, sort.column, users);
+        if (ORDER == std::weak_ordering::equivalent)
+            return a.pid < b.pid;
+
+        return sort.descending ? ORDER == std::weak_ordering::greater : ORDER == std::weak_ordering::less;
+    });
+}
+
+UI::SProcessSort UI::nextSort(const SProcessSort& current, eProcessColumn clicked) {
+    if (current.column == clicked)
+        return {.column = clicked, .descending = !current.descending};
+
+    const auto TEXT = clicked == PROCESS_COLUMN_NAME || clicked == PROCESS_COLUMN_USER;
+    return {.column = clicked, .descending = !TEXT};
+}

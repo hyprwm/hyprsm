@@ -5,7 +5,6 @@
 #include "../i18n/Engine.hpp"
 #include "../sampler/Sampler.hpp"
 
-#include <algorithm>
 #include <array>
 
 #include <hyprtoolkit/core/Backend.hpp>
@@ -53,31 +52,53 @@ SP<IElement> CProcessesPage::element() const {
     return m_layout;
 }
 
-SP<IElement> CProcessesPage::header() const {
+SP<IElement> CProcessesPage::header() {
     const auto WEAK = m_backend;
     const auto ROW  = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, HEADER_HEIGHT}})->commence();
     ROW->setMargin(PADDING);
 
-    for (size_t column = 0; column < HEADERS.size(); ++column) {
-        const auto TEXT = CTextBuilder::begin()
-                              ->text(I18n::localize(HEADERS[column]))
-                              ->markup(false)
-                              ->color([WEAK] { return WEAK->getPalette()->m_colors.text.darken(0.3F); })
-                              ->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_AUTO, {1, 1}})
-                              ->noEllipsize(true)
-                              ->commence();
+    for (size_t i = 0; i < HEADERS.size(); ++i) {
+        const auto COLUMN = sc<UI::eProcessColumn>(i);
 
-        ROW->addChild(UI::processCell(sc<UI::eProcessColumn>(column), TEXT));
+        m_headers[i] = CTextBuilder::begin()
+                           ->markup(false)
+                           ->color([WEAK] { return WEAK->getPalette()->m_colors.text.darken(0.3F); })
+                           ->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_AUTO, {1, 1}})
+                           ->noEllipsize(true)
+                           ->commence();
+
+        const auto CELL = UI::processCell(COLUMN, m_headers[i]);
+        CELL->setReceivesMouse(true);
+        CELL->setPointerShape(HT_POINTER_POINTER);
+        CELL->setMouseButton([this, COLUMN](Input::eMouseButton button, bool down) {
+            if (button == Input::MOUSE_BUTTON_LEFT && down)
+                sortBy(COLUMN);
+        });
+
+        ROW->addChild(CELL);
     }
 
+    updateHeader();
     return ROW;
+}
+
+void CProcessesPage::sortBy(UI::eProcessColumn column) {
+    m_sort = UI::nextSort(m_sort, column);
+
+    updateHeader();
+    update();
+}
+
+void CProcessesPage::updateHeader() {
+    for (size_t i = 0; i < HEADERS.size(); ++i) {
+        const auto ARROW = i == m_sort.column ? (m_sort.descending ? " ↓" : " ↑") : "";
+        m_headers[i]->setText(I18n::localize(HEADERS[i]) + ARROW);
+    }
 }
 
 void CProcessesPage::update() {
     auto processes = m_sampler->latest().processes;
-
-    // ties by pid, so they don't jump around
-    std::ranges::sort(processes, [](const auto& a, const auto& b) { return a.cpu != b.cpu ? a.cpu > b.cpu : a.pid < b.pid; });
+    UI::sortProcesses(processes, m_sort, m_users);
 
     std::unordered_map<int32_t, UP<CProcessRow>> rows;
     std::vector<int32_t>                         order;

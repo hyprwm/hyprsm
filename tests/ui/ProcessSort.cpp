@@ -1,0 +1,50 @@
+#include "ui/ProcessSort.hpp"
+#include "proc/ProcessList.hpp"
+#include "proc/Users.hpp"
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+
+using namespace UI;
+
+// uids nobody has, so the users are their numbers
+static const std::vector<Proc::SProcessUsage> PROCESSES = {
+    {.pid = 30, .name = "beta", .uid = 4'000'000'002, .cpu = 0.1, .memory = 300},
+    {.pid = 10, .name = "Alpha", .uid = 4'000'000'001, .cpu = 0.5, .memory = 100},
+    {.pid = 20, .name = "gamma", .uid = 4'000'000'001, .cpu = 0.1, .memory = 200},
+};
+
+static std::vector<int32_t> sorted(const SProcessSort& sort) {
+    CUsers users;
+    auto   processes = PROCESSES;
+    sortProcesses(processes, sort, users);
+
+    std::vector<int32_t> pids;
+    std::ranges::transform(processes, std::back_inserter(pids), &Proc::SProcessUsage::pid);
+    return pids;
+}
+
+TEST(ProcessSort, byEachColumn) {
+    EXPECT_EQ(sorted({.column = PROCESS_COLUMN_NAME, .descending = false}), (std::vector<int32_t>{10, 30, 20}));
+    EXPECT_EQ(sorted({.column = PROCESS_COLUMN_PID, .descending = false}), (std::vector<int32_t>{10, 20, 30}));
+    EXPECT_EQ(sorted({.column = PROCESS_COLUMN_USER, .descending = false}), (std::vector<int32_t>{10, 20, 30}));
+    EXPECT_EQ(sorted({.column = PROCESS_COLUMN_CPU, .descending = true}), (std::vector<int32_t>{10, 20, 30}));
+    EXPECT_EQ(sorted({.column = PROCESS_COLUMN_MEMORY, .descending = true}), (std::vector<int32_t>{30, 20, 10}));
+}
+
+TEST(ProcessSort, tiesByPid) {
+    EXPECT_EQ(sorted({.column = PROCESS_COLUMN_CPU, .descending = false}), (std::vector<int32_t>{20, 30, 10}));
+}
+
+TEST(ProcessSort, next) {
+    const auto BY_NAME = nextSort({}, PROCESS_COLUMN_NAME);
+    EXPECT_EQ(BY_NAME.column, PROCESS_COLUMN_NAME);
+    EXPECT_FALSE(BY_NAME.descending);
+
+    EXPECT_TRUE(nextSort(BY_NAME, PROCESS_COLUMN_NAME).descending);
+
+    const auto BY_MEMORY = nextSort(BY_NAME, PROCESS_COLUMN_MEMORY);
+    EXPECT_EQ(BY_MEMORY.column, PROCESS_COLUMN_MEMORY);
+    EXPECT_TRUE(BY_MEMORY.descending);
+}
