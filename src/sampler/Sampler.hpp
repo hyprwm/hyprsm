@@ -5,6 +5,7 @@
 #include "GpuSampler.hpp"
 #include "History.hpp"
 #include "NetworkSampler.hpp"
+#include "ProcessGpuSampler.hpp"
 
 #include "../apps/AppFinder.hpp"
 
@@ -92,12 +93,14 @@ class CSampler {
     } m_events;
 
   private:
+    void                          sampleProcessGpus(std::optional<double> elapsed);
     void                          sampleCpu(const std::optional<Proc::SCpuStat>& cpu);
     void                          sampleMemory();
 
     SSample                       m_latest;
     Proc::SCpuInfo                m_cpuInfo;
     CProcessList                  m_processList;
+    CProcessGpuSampler            m_processGpus;
     CAppFinder                    m_appFinder;
     std::optional<Proc::SCpuStat> m_lastCpu;
 

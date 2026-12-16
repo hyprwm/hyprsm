@@ -31,8 +31,9 @@ void CSampler::sample() {
 
     // what each process ran is compared to what all of the cores ran
     m_latest.processes = m_processList.update(std::move(processes), CPU ? CPU->all.total : 0, ELAPSED);
-    m_latest.apps      = m_appFinder.find();
-    m_latest.uptime    = Proc::readUptime();
+    sampleProcessGpus(ELAPSED);
+    m_latest.apps   = m_appFinder.find();
+    m_latest.uptime = Proc::readUptime();
 
     sampleCpu(CPU);
     sampleMemory();
@@ -50,6 +51,26 @@ void CSampler::sample() {
     m_batteries.sample();
 
     m_events.sampled.emit();
+}
+
+void CSampler::sampleProcessGpus(std::optional<double> elapsed) {
+    std::vector<int32_t> pids;
+    pids.reserve(m_latest.processes.size());
+
+    for (const auto& process : m_latest.processes) {
+        pids.emplace_back(process.pid);
+    }
+
+    const auto GPUS = m_processGpus.sample(pids, elapsed);
+
+    for (auto& process : m_latest.processes) {
+        const auto IT = GPUS.find(process.pid);
+        if (IT == GPUS.end())
+            continue;
+
+        process.gpu       = IT->second.busy;
+        process.gpuMemory = IT->second.memory;
+    }
 }
 
 void CSampler::sampleCpu(const std::optional<Proc::SCpuStat>& cpu) {

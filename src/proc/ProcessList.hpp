@@ -23,6 +23,10 @@ namespace Proc {
 
         // read and written, in bytes a second. Only ours can be looked into
         std::optional<double> disk;
+
+        // 0 - 1, and of its memory in bytes. Only ours, and only the ones using one
+        std::optional<double>   gpu;
+        std::optional<uint64_t> gpuMemory;
     };
 }
 
