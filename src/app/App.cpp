@@ -28,7 +28,8 @@ int CApp::run() {
         return 1;
     }
 
-    m_sampler = makeUnique<CSampler>();
+    // the backend outlives the sampler, whose thread is stopped first
+    m_sampler = makeUnique<CSampler>([&backend = *m_backend](std::function<void()> fn) { backend.addIdle(fn); });
 
     m_window = makeUnique<CMainWindow>(m_backend, m_sampler);
     m_window->m_events.closed.listenStatic([this] { quit(0); });

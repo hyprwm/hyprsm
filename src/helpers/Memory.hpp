@@ -12,3 +12,4 @@ using namespace Hyprutils::Memory;
 #define WP  CWeakPointer
 #define UP  CUniquePointer
 #define ASP CAtomicSharedPointer
+#define AWP CAtomicWeakPointer
