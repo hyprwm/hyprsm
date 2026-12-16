@@ -47,6 +47,7 @@ void CSampler::sample() {
     m_disks.sample(ELAPSED, m_latest.hwmons);
     m_network.sample(ELAPSED);
     m_gpus.sample(m_latest.hwmons);
+    m_batteries.sample();
 
     m_events.sampled.emit();
 }
@@ -96,6 +97,10 @@ const std::vector<SInterfaceSample>& CSampler::interfaces() const {
 
 const std::vector<SGpuSample>& CSampler::gpus() const {
     return m_gpus.gpus();
+}
+
+const std::vector<SBatterySample>& CSampler::batteries() const {
+    return m_batteries.batteries();
 }
 
 const CHistory& CSampler::cpuHistory() const {

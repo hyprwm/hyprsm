@@ -1,5 +1,6 @@
 #pragma once
 
+#include "BatterySampler.hpp"
 #include "DiskSampler.hpp"
 #include "GpuSampler.hpp"
 #include "History.hpp"
@@ -83,6 +84,9 @@ class CSampler {
     // the ones that say how busy they are, by name
     const std::vector<SGpuSample>& gpus() const;
 
+    // the system's first, then peripherals'
+    const std::vector<SBatterySample>& batteries() const;
+
     struct {
         Hyprutils::Signal::CSignalT<> sampled;
     } m_events;
@@ -104,6 +108,7 @@ class CSampler {
     CDiskSampler                  m_disks;
     CNetworkSampler               m_network;
     CGpuSampler                   m_gpus;
+    CBatterySampler               m_batteries;
 
     // when the last sample was taken
     std::optional<std::chrono::steady_clock::time_point> m_lastSample;
