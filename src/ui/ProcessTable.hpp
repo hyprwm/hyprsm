@@ -71,6 +71,9 @@ class CProcessTable {
 
     // only one is open at a time
     void toggleDetails(int32_t pid);
+
+    // scrolled to, when they open
+    void revealDetails();
     void updateDetails();
 
     // taken out of the list too, with all that's kept about it

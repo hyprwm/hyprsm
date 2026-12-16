@@ -181,6 +181,18 @@ void CProcessTable::toggleDetails(int32_t pid) {
     }
 
     show();
+
+    if (OPENING)
+        revealDetails();
+}
+
+void CProcessTable::revealDetails() {
+    const auto DETAILS = std::ranges::find_if(m_entries, &SEntry::details);
+    if (DETAILS == m_entries.end())
+        return;
+
+    // with the row they're of, right above them
+    m_scroll->ensureVisible(Hyprutils::Math::CBox{0.0, DETAILS->y - UI::PROCESS_ROW_HEIGHT, 1.0, UI::PROCESS_ROW_HEIGHT + UI::PROCESS_DETAILS_HEIGHT});
 }
 
 void CProcessTable::closeDetails() {
