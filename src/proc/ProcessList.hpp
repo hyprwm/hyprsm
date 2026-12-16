@@ -27,6 +27,9 @@ namespace Proc {
         // 0 - 1, and of its memory in bytes. Only ours, and only the ones using one
         std::optional<double>   gpu;
         std::optional<uint64_t> gpuMemory;
+
+        // e.g. 'T' when it's stopped
+        char state = '?';
     };
 }
 

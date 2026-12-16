@@ -83,6 +83,7 @@ std::optional<Proc::SProcessStat> Proc::parseProcessStat(std::string_view stat) 
         .cpuTime = *UTIME + *STIME,
         .threads = sc<uint32_t>(*THREADS),
         .kernel  = (*FLAGS & PF_KTHREAD) != 0,
+        .state   = WORDS[0].front(),
     };
 }
 
@@ -140,6 +141,7 @@ static std::optional<Proc::SProcess> readProcess(int32_t pid) {
         .threads = PARSED_STAT->threads,
         .kernel  = PARSED_STAT->kernel,
         .diskIo  = IO ? std::optional{IO->read + IO->written} : std::nullopt,
+        .state   = PARSED_STAT->state,
     };
 }
 

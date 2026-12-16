@@ -8,4 +8,11 @@ namespace Proc {
 
     // can't be ignored
     bool kill(int32_t pid);
+
+    // stops it until it's resumed
+    bool suspend(int32_t pid);
+    bool resume(int32_t pid);
+
+    // by changing its niceness by -delta, so a positive one is more of it. Raising it takes privileges
+    bool changePriority(int32_t pid, int delta);
 }

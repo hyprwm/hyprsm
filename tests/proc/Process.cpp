@@ -15,6 +15,7 @@ TEST(Process, stat) {
     EXPECT_EQ(RESULT->parent, 1);
     EXPECT_EQ(RESULT->cpuTime, 200);
     EXPECT_EQ(RESULT->threads, 1);
+    EXPECT_EQ(RESULT->state, 'S');
     EXPECT_FALSE(RESULT->kernel);
 }
 

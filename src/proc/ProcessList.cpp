@@ -42,6 +42,7 @@ std::vector<Proc::SProcessUsage> CProcessList::update(std::vector<Proc::SProcess
             .memory = process.memory,
             .kernel = process.kernel,
             .disk   = disk,
+            .state  = process.state,
         });
     }
 
