@@ -4,10 +4,8 @@
 #include "Tabs.hpp"
 #include "UtilizationPage.hpp"
 
-#include "../config/Settings.hpp"
 #include "../i18n/Engine.hpp"
 
-#include <algorithm>
 #include <array>
 #include <format>
 #include <vector>
@@ -28,11 +26,6 @@ constexpr double MENU_BUTTON_SIZE = 30;
 constexpr std::array INTERVALS = {500, 1000, 2000, 5000};
 
 CMainWindow::CMainWindow(SP<IBackend> backend, WP<CSampler> sampler) : m_backend(backend) {
-    const auto& SETTINGS    = Config::settings();
-    m_showKernelThreads     = SETTINGS->getBool("kernel_threads", false);
-    m_showVirtualInterfaces = SETTINGS->getBool("virtual_interfaces", false);
-    m_interval              = SETTINGS->getInt("interval", m_interval);
-
     m_window = CWindowBuilder::begin()->appTitle(I18n::localize(I18n::TXT_KEY_TITLE))->appClass("hyprsm")->preferredSize({960, 640})->commence();
 
     if (!m_window)
@@ -51,12 +44,6 @@ CMainWindow::CMainWindow(SP<IBackend> backend, WP<CSampler> sampler) : m_backend
     m_tabs->element()->setMargin(MARGIN);
     m_tabs->add(I18n::localize(I18n::TXT_KEY_TAB_PROCESSES), m_processesPage->element());
     m_tabs->add(I18n::localize(I18n::TXT_KEY_TAB_UTILIZATION), m_utilizationPage->element());
-
-    // where it was left
-    m_processesPage->setShowKernelThreads(m_showKernelThreads);
-    m_utilizationPage->setShowVirtualInterfaces(m_showVirtualInterfaces);
-    m_tabs->show(sc<size_t>(std::max(0, SETTINGS->getInt("tab", 0))));
-    m_tabs->m_events.shown.listenStatic([](size_t index) { Config::settings()->setInt("tab", sc<int>(index)); });
 
     // over the end of the tab bar
     const auto MENU_BUTTON = CButtonBuilder::begin()
@@ -103,7 +90,6 @@ void CMainWindow::openMenu() {
             ->onActivated([this](SP<CContextMenuItem>) {
                 m_showKernelThreads = !m_showKernelThreads;
                 m_processesPage->setShowKernelThreads(m_showKernelThreads);
-                Config::settings()->setBool("kernel_threads", m_showKernelThreads);
             })
             ->commence(),
         CContextMenuItemBuilder::begin()
@@ -111,7 +97,6 @@ void CMainWindow::openMenu() {
             ->onActivated([this](SP<CContextMenuItem>) {
                 m_showVirtualInterfaces = !m_showVirtualInterfaces;
                 m_utilizationPage->setShowVirtualInterfaces(m_showVirtualInterfaces);
-                Config::settings()->setBool("virtual_interfaces", m_showVirtualInterfaces);
             })
             ->commence(),
         CContextMenuItem::separator(),
@@ -136,7 +121,6 @@ void CMainWindow::openMenu() {
 
 void CMainWindow::pickInterval(int interval) {
     m_interval = interval;
-    Config::settings()->setInt("interval", interval);
 
     // the sampler starts over first, then the graphs span the new time
     m_events.intervalPicked.emit(interval);

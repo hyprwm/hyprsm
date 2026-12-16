@@ -69,17 +69,3 @@ TEST(ProcessSort, groups) {
     EXPECT_EQ(groups[0].key, "delta");
     EXPECT_EQ(groups[0].processes.front().pid, 41);
 }
-
-TEST(ProcessSort, remembered) {
-    const SProcessSort SORT = {.column = PROCESS_COLUMN_CPU, .descending = true};
-
-    const auto         RESULT = parseSort(serializeSort(SORT));
-    ASSERT_TRUE(RESULT);
-    EXPECT_EQ(RESULT->column, PROCESS_COLUMN_CPU);
-    EXPECT_TRUE(RESULT->descending);
-
-    // a column that's not there anymore, or something else
-    EXPECT_FALSE(parseSort("99:1"));
-    EXPECT_FALSE(parseSort("nonsense"));
-    EXPECT_FALSE(parseSort("1:2"));
-}

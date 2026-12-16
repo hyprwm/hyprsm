@@ -35,8 +35,7 @@ class CProcessRow;
 class CProcessTable {
   public:
     // the menu is opened on the window. With icons, groups have them, and processes that aren't in one
-    // its sort is remembered as settingsKey
-    CProcessTable(SP<Hyprtoolkit::IBackend> backend, WP<Hyprtoolkit::IWindow> window, std::string settingsKey, SP<CAppIcons> icons = nullptr);
+    CProcessTable(SP<Hyprtoolkit::IBackend> backend, WP<Hyprtoolkit::IWindow> window, SP<CAppIcons> icons = nullptr);
     ~CProcessTable();
 
     CProcessTable(const CProcessTable&) = delete;
@@ -90,7 +89,6 @@ class CProcessTable {
     WP<Hyprtoolkit::IBackend>           m_backend;
     WP<Hyprtoolkit::IWindow>            m_window;
     SP<CAppIcons>                       m_icons;
-    std::string                         m_settingsKey;
 
     SP<Hyprtoolkit::IElement>           m_layout;
     SP<Hyprtoolkit::CScrollAreaElement> m_scroll;

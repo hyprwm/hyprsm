@@ -4,7 +4,6 @@
 #include "ProcessDetailsPanel.hpp"
 #include "ProcessRow.hpp"
 
-#include "../config/Settings.hpp"
 #include "../i18n/Engine.hpp"
 #include "../proc/CpuInfo.hpp"
 #include "../proc/File.hpp"
@@ -56,11 +55,7 @@ static SP<CContextMenuItem> menuItem(I18n::eTextKeys key, const std::string& nam
     return CContextMenuItemBuilder::begin()->name(I18n::localize(key, {{"name", name}}))->onActivated([action = std::move(action)](SP<CContextMenuItem>) { action(); })->commence();
 }
 
-CProcessTable::CProcessTable(SP<IBackend> backend, WP<IWindow> window, std::string settingsKey, SP<CAppIcons> icons) :
-    m_backend(backend), m_window(window), m_icons(std::move(icons)), m_settingsKey(std::move(settingsKey)) {
-    if (const auto SORT = Config::settings()->get(m_settingsKey); SORT)
-        m_sort = UI::parseSort(*SORT).value_or(m_sort);
-
+CProcessTable::CProcessTable(SP<IBackend> backend, WP<IWindow> window, SP<CAppIcons> icons) : m_backend(backend), m_window(window), m_icons(std::move(icons)) {
     // whatever the layout it's in leaves
     const auto LAYOUT = CColumnLayoutBuilder::begin()->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1, 0}})->commence();
     LAYOUT->setGrow(true);
@@ -144,7 +139,6 @@ SP<IElement> CProcessTable::header() {
 
 void CProcessTable::sortBy(UI::eProcessColumn column) {
     m_sort = UI::nextSort(m_sort, column);
-    Config::settings()->set(m_settingsKey, UI::serializeSort(m_sort));
 
     updateHeader();
     show();

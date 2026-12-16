@@ -20,7 +20,7 @@ hyprsm
   - How much the system stalled waiting for the CPU, memory and disks
   - GPUs are AMD's for now, virtual network interfaces can be shown from the `⋯` menu
 
-How often it updates is in the `⋯` menu. What's picked and how things are sorted is remembered.
+How often it updates is in the `⋯` menu.
 
 See `--help` for more.
 

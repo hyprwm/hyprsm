@@ -1,15 +1,12 @@
 #include "ProcessSort.hpp"
 
 #include "../apps/Groups.hpp"
-#include "../helpers/Memory.hpp"
-#include "../proc/Parse.hpp"
 #include "../proc/ProcessList.hpp"
 #include "../proc/Users.hpp"
 
 #include <algorithm>
 #include <cctype>
 #include <compare>
-#include <format>
 #include <string_view>
 
 static std::weak_ordering compareText(std::string_view a, std::string_view b) {
@@ -50,23 +47,6 @@ void UI::sortGroups(std::vector<Apps::SProcessGroup>& groups, const SProcessSort
     }
 
     std::ranges::sort(groups, [&sort, &users](const auto& a, const auto& b) { return processBefore(a.summary, b.summary, sort, users); });
-}
-
-std::string UI::serializeSort(const SProcessSort& sort) {
-    return std::format("{}:{}", sc<int>(sort.column), sort.descending ? 1 : 0);
-}
-
-std::optional<UI::SProcessSort> UI::parseSort(std::string_view text) {
-    const auto COLON = text.find(':');
-    if (COLON == std::string_view::npos)
-        return std::nullopt;
-
-    const auto COLUMN     = Proc::number(text.substr(0, COLON));
-    const auto DESCENDING = Proc::number(text.substr(COLON + 1));
-    if (!COLUMN || *COLUMN >= PROCESS_COLUMN_COUNT || !DESCENDING || *DESCENDING > 1)
-        return std::nullopt;
-
-    return SProcessSort{.column = sc<eProcessColumn>(*COLUMN), .descending = *DESCENDING == 1};
 }
 
 UI::SProcessSort UI::nextSort(const SProcessSort& current, eProcessColumn clicked) {

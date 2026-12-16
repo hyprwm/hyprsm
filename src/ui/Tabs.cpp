@@ -75,6 +75,4 @@ void CTabs::show(size_t index) {
 
     m_area->clearChildren();
     m_area->addChild(m_tabs[index].page);
-
-    m_events.shown.emit(index);
 }
