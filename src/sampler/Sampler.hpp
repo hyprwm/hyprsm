@@ -2,11 +2,14 @@
 
 #include "History.hpp"
 
+#include "../apps/AppFinder.hpp"
+
 #include "../proc/Cpu.hpp"
 #include "../proc/MemInfo.hpp"
 #include "../proc/ProcessList.hpp"
 
 #include <optional>
+#include <unordered_set>
 #include <vector>
 
 #include <hyprutils/signal/Signal.hpp>
@@ -19,6 +22,9 @@ struct SSample {
     std::vector<double>           cores;
 
     std::optional<Proc::SMemInfo> memory;
+
+    // of the processes connected to the display
+    std::unordered_set<int32_t> apps;
 };
 
 // reads the system when it's told to, and keeps some history of it
@@ -50,6 +56,7 @@ class CSampler {
 
     SSample                       m_latest;
     CProcessList                  m_processList;
+    CAppFinder                    m_appFinder;
     std::optional<Proc::SCpuStat> m_lastCpu;
 
     CHistory                      m_cpuHistory;

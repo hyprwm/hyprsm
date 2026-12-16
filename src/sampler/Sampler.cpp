@@ -22,6 +22,7 @@ void CSampler::sample() {
 
     // what each process ran is compared to what all of the cores ran
     m_latest.processes = m_processList.update(Proc::readProcesses(), CPU ? CPU->all.total : 0);
+    m_latest.apps      = m_appFinder.find();
 
     sampleCpu(CPU);
     sampleMemory();
