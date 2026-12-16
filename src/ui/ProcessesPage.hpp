@@ -13,7 +13,7 @@ namespace Hyprtoolkit {
 class CProcessTable;
 class CSampler;
 
-// every process, the busiest first unless it's sorted otherwise
+// every process, by name unless it's sorted otherwise
 class CProcessesPage {
   public:
     // the menu is opened on the window

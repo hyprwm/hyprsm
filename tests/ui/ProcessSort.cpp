@@ -38,7 +38,7 @@ TEST(ProcessSort, tiesByPid) {
 }
 
 TEST(ProcessSort, next) {
-    const auto BY_NAME = nextSort({}, PROCESS_COLUMN_NAME);
+    const auto BY_NAME = nextSort({.column = PROCESS_COLUMN_CPU, .descending = true}, PROCESS_COLUMN_NAME);
     EXPECT_EQ(BY_NAME.column, PROCESS_COLUMN_NAME);
     EXPECT_FALSE(BY_NAME.descending);
 

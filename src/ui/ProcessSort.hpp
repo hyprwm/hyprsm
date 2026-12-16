@@ -11,9 +11,10 @@ namespace Proc {
 class CUsers;
 
 namespace UI {
+    // by name, they don't move around as much
     struct SProcessSort {
-        eProcessColumn column     = PROCESS_COLUMN_CPU;
-        bool           descending = true;
+        eProcessColumn column     = PROCESS_COLUMN_NAME;
+        bool           descending = false;
     };
 
     // ties by pid, so they don't jump around. Names regardless of the case
