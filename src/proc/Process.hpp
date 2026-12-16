@@ -59,6 +59,9 @@ namespace Proc {
         // read and written of the storage, in bytes. Only ours can be looked into
         std::optional<uint64_t> diskIo;
         char                    state = '?';
+
+        // the systemd service it's in, e.g. "pipewire.service". Empty if it's not in one
+        std::string service;
     };
 
     // the whole name of one the kernel cut, or of one of nix's wrappers, from argv[0]: e.g. "dbus-broker-launch" for "dbus-broker-lau", "Hyprland" for ".Hyprland-wrapp"

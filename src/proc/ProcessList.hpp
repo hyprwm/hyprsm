@@ -40,6 +40,9 @@ namespace Proc {
 
         // e.g. 'T' when it's stopped
         char state = '?';
+
+        // the systemd service it's in, e.g. "pipewire.service". Empty if it's not in one
+        std::string service;
     };
 }
 

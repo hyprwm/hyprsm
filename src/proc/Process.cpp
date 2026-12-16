@@ -1,4 +1,5 @@
 #include "Process.hpp"
+#include "Cgroup.hpp"
 #include "File.hpp"
 #include "Parse.hpp"
 #include "ProcessDetails.hpp"
@@ -163,6 +164,9 @@ static std::optional<Proc::SProcess> readProcess(int32_t pid) {
         .kernel    = PARSED_STAT->kernel,
         .diskIo    = IO ? std::optional{IO->read + IO->written} : std::nullopt,
         .state     = PARSED_STAT->state,
+
+        // kernel threads are all in the root
+        .service = PARSED_STAT->kernel ? std::string{} : Proc::cgroupService(Proc::readCgroupPath(pid)),
     };
 }
 

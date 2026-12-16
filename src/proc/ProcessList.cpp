@@ -47,6 +47,7 @@ std::vector<Proc::SProcessUsage> CProcessList::update(std::vector<Proc::SProcess
             .startTime = process.startTime,
             .disk      = disk,
             .state     = process.state,
+            .service   = std::move(process.service),
         });
     }
 
