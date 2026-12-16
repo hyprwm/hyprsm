@@ -1,10 +1,12 @@
 #include "ProcessRow.hpp"
 #include "AppIcons.hpp"
+#include "Heat.hpp"
 #include "Shorten.hpp"
 
 #include "../info/Readable.hpp"
 #include "../proc/ProcessList.hpp"
 
+#include <array>
 #include <format>
 
 #include <hyprtoolkit/core/Backend.hpp>
@@ -18,9 +20,6 @@
 using namespace Hyprtoolkit;
 using namespace Hyprutils::Math;
 
-constexpr size_t GAP     = 12;
-constexpr float  PADDING = 4;
-
 // in characters, some processes have a whole command line as their name
 constexpr size_t MAX_NAME_LENGTH = 48;
 
@@ -32,6 +31,9 @@ constexpr size_t NAME_GAP  = 6;
 
 // what's not known
 constexpr std::string_view UNKNOWN = "—";
+
+// they're tinted by how much of the system they take
+constexpr std::array HEAT_COLUMNS = {UI::PROCESS_COLUMN_CPU, UI::PROCESS_COLUMN_MEMORY, UI::PROCESS_COLUMN_DISK, UI::PROCESS_COLUMN_GPU};
 
 // of the text color, so it works with light and dark ones
 constexpr float         STRIPE = 0.03F;
@@ -62,8 +64,8 @@ CProcessRow::CProcessRow(SP<IBackend> backend, bool withIcon, std::function<void
                        ->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_ABSOLUTE, {1.0, UI::PROCESS_ROW_HEIGHT}})
                        ->commence();
 
-    const auto LAYOUT = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
-    LAYOUT->setMargin(PADDING);
+    const auto LAYOUT = CRowLayoutBuilder::begin()->gap(UI::PROCESS_COLUMN_GAP)->size({CDynamicSize::HT_SIZE_PERCENT, CDynamicSize::HT_SIZE_PERCENT, {1, 1}})->commence();
+    LAYOUT->setMargin(UI::PROCESS_ROW_PADDING);
 
     for (size_t column = 0; column < m_cells.size(); ++column) {
         m_cells[column] = text(WEAK);
@@ -92,6 +94,21 @@ CProcessRow::CProcessRow(SP<IBackend> backend, bool withIcon, std::function<void
 
     for (size_t column = 0; column < m_cells.size(); ++column) {
         LAYOUT->addChild(UI::processCell(sc<UI::eProcessColumn>(column), column == UI::PROCESS_COLUMN_NAME ? SP<IElement>{NAME} : SP<IElement>{m_cells[column]}));
+    }
+
+    // under the text, as tall as the row
+    for (const auto COLUMN : HEAT_COLUMNS) {
+        const auto SPAN = UI::processColumnSpan(COLUMN);
+
+        m_heat[COLUMN] = CRectangleBuilder::begin()
+                             ->color([this, COLUMN] { return m_heatColors[COLUMN].value_or(CHyprColor{0, 0, 0, 0}); })
+                             ->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {SPAN.width, 1.0}})
+                             ->commence();
+        m_heat[COLUMN]->setPositionMode(IElement::HT_POSITION_ABSOLUTE);
+        m_heat[COLUMN]->setPositionFlag(IElement::HT_POSITION_FLAG_RIGHT, true);
+        m_heat[COLUMN]->setAbsolutePosition({-SPAN.right, 0.0});
+        m_heat[COLUMN]->animateColor(SNoAnimation{});
+        m_background->addChild(m_heat[COLUMN]);
     }
 
     m_background->addChild(LAYOUT);
@@ -127,8 +144,8 @@ SP<IElement> CProcessRow::element() const {
     return m_background;
 }
 
-void CProcessRow::showProcess(const Proc::SProcessUsage& process, const std::string& user, bool inGroup) {
-    show(process, user);
+void CProcessRow::showProcess(const Proc::SProcessUsage& process, const std::string& user, bool inGroup, const UI::SHeatScale& scale) {
+    show(process, user, scale);
 
     setText(m_lead, m_shownLead, "");
     setCell(UI::PROCESS_COLUMN_PID, std::to_string(process.pid));
@@ -137,8 +154,8 @@ void CProcessRow::showProcess(const Proc::SProcessUsage& process, const std::str
         m_indent->setVisible(inGroup);
 }
 
-void CProcessRow::showGroup(const Proc::SProcessUsage& summary, const std::string& user, size_t count, bool expanded) {
-    show(summary, user);
+void CProcessRow::showGroup(const Proc::SProcessUsage& summary, const std::string& user, size_t count, bool expanded, const UI::SHeatScale& scale) {
+    show(summary, user, scale);
 
     setText(m_lead, m_shownLead, expanded ? "▾" : "▸");
 
@@ -149,7 +166,7 @@ void CProcessRow::showGroup(const Proc::SProcessUsage& summary, const std::strin
         m_indent->setVisible(false);
 }
 
-void CProcessRow::show(const Proc::SProcessUsage& process, const std::string& user) {
+void CProcessRow::show(const Proc::SProcessUsage& process, const std::string& user, const UI::SHeatScale& scale) {
     setCell(UI::PROCESS_COLUMN_NAME, UI::shorten(process.name, MAX_NAME_LENGTH));
     setCell(UI::PROCESS_COLUMN_USER, std::string{user});
     setCell(UI::PROCESS_COLUMN_CPU, Info::readablePercent(process.cpu));
@@ -158,6 +175,19 @@ void CProcessRow::show(const Proc::SProcessUsage& process, const std::string& us
     // someone else's can't be looked into, and most don't use a gpu
     setCell(UI::PROCESS_COLUMN_DISK, process.disk ? Info::readableByteRate(*process.disk) : std::string{UNKNOWN});
     setCell(UI::PROCESS_COLUMN_GPU, process.gpu ? Info::readablePercent(*process.gpu) : std::string{});
+
+    for (const auto COLUMN : HEAT_COLUMNS) {
+        const auto HEAT = UI::heat(COLUMN, process, scale);
+        setHeat(COLUMN, HEAT ? UI::heatColor(*HEAT) : std::nullopt);
+    }
+}
+
+void CProcessRow::setHeat(UI::eProcessColumn column, std::optional<CHyprColor> color) {
+    if (m_heatColors[column] == color)
+        return;
+
+    m_heatColors[column] = color;
+    m_heat[column]->refreshColors();
 }
 
 void CProcessRow::setIcon(SP<SAppIcon> icon) {

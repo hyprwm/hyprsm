@@ -26,6 +26,18 @@ namespace UI {
     // every row is as tall, so the ones that can be seen are known without laying them out
     constexpr double PROCESS_ROW_HEIGHT = 24;
 
+    // between the columns, and around them in a row
+    constexpr size_t PROCESS_COLUMN_GAP  = 12;
+    constexpr float  PROCESS_ROW_PADDING = 4;
+
+    // of a column after the name, from the end of a row, with half of the gaps around it
+    struct SProcessColumnSpan {
+        double right = 0;
+        double width = 0;
+    };
+
+    SProcessColumnSpan processColumnSpan(eProcessColumn column);
+
     // as wide as the column, with what's in it aligned like the column is. The name takes what the rest don't
     SP<Hyprtoolkit::IElement> processCell(eProcessColumn column, SP<Hyprtoolkit::IElement> content);
 }

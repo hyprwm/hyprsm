@@ -1,10 +1,13 @@
 #include "ProcessesPage.hpp"
 #include "AppIcons.hpp"
+#include "Heat.hpp"
 #include "ProcessFilter.hpp"
 #include "ProcessTable.hpp"
 
 #include "../apps/Groups.hpp"
 #include "../sampler/Sampler.hpp"
+
+#include <algorithm>
 
 #include <hyprtoolkit/core/Backend.hpp>
 #include <hyprtoolkit/element/ColumnLayout.hpp>
@@ -103,6 +106,18 @@ void CProcessesPage::setTitle(const SP<CTextElement>& title, std::string& shown,
     title->setText(shown);
 }
 
+UI::SHeatScale CProcessesPage::heatScale() const {
+    const auto&    LATEST = m_sampler->latest();
+    UI::SHeatScale scale  = {.memory = LATEST.memory ? LATEST.memory->total : 0};
+
+    for (const auto& disk : m_sampler->disks()) {
+        scale.diskThroughput += disk.rates.read + disk.rates.write;
+        scale.diskActive = std::max(scale.diskActive, disk.rates.active);
+    }
+
+    return scale;
+}
+
 void CProcessesPage::update() {
     const auto& LATEST    = m_sampler->latest();
     auto        processes = LATEST.processes;
@@ -123,6 +138,10 @@ void CProcessesPage::update() {
 
     setTitle(m_appsTitle, m_appsShown, I18n::TXT_KEY_APPS, groups.apps.size());
     setTitle(m_backgroundTitle, m_backgroundShown, I18n::TXT_KEY_BACKGROUND_PROCESSES, backgroundCount);
+
+    const auto SCALE = heatScale();
+    m_apps->setHeatScale(SCALE);
+    m_background->setHeatScale(SCALE);
 
     m_apps->setGroups(std::move(groups.apps));
     m_background->setGroups(std::move(background));

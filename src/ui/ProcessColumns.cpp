@@ -25,3 +25,22 @@ SP<IElement>                                           UI::processCell(eProcessC
     CELL->addChild(content);
     return CELL;
 }
+
+UI::SProcessColumnSpan UI::processColumnSpan(eProcessColumn column) {
+    constexpr auto HALF_GAP = PROCESS_COLUMN_GAP / 2.0;
+
+    double         right = PROCESS_ROW_PADDING - HALF_GAP;
+    for (size_t after = column + 1; after < PROCESS_COLUMN_COUNT; ++after) {
+        right += WIDTHS[after] + PROCESS_COLUMN_GAP;
+    }
+
+    SProcessColumnSpan span = {.right = right, .width = WIDTHS[column] + PROCESS_COLUMN_GAP};
+
+    // the last one ends with the row
+    if (span.right < 0) {
+        span.width += span.right;
+        span.right = 0;
+    }
+
+    return span;
+}

@@ -17,6 +17,10 @@ namespace Hyprtoolkit {
 }
 
 class CProcessTable;
+
+namespace UI {
+    struct SHeatScale;
+}
 class CSampler;
 
 // apps above, everything else under them. By name unless they're sorted otherwise
@@ -44,6 +48,7 @@ class CProcessesPage {
 
     // from the latest sample
     void                      update();
+    UI::SHeatScale            heatScale() const;
 
     WP<Hyprtoolkit::IBackend> m_backend;
     WP<CSampler>              m_sampler;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Heat.hpp"
 #include "ProcessSort.hpp"
 
 #include "../apps/Groups.hpp"
@@ -45,6 +46,9 @@ class CProcessTable {
 
     // held back while its menu is open, so nothing moves
     void setGroups(std::vector<Apps::SProcessGroup>&& groups);
+
+    // what's tinted is compared to it, it's set before the groups
+    void setHeatScale(const UI::SHeatScale& scale);
 
   private:
     // in the list: a group, a process, or a process' details. One that's alone isn't shown as a group
@@ -126,6 +130,7 @@ class CProcessTable {
     std::optional<std::vector<Apps::SProcessGroup>> m_pending;
 
     CUsers                                          m_users;
+    UI::SHeatScale                                  m_heatScale;
 
     Hyprutils::Signal::CHyprSignalListener          m_menuClosedListener;
 };

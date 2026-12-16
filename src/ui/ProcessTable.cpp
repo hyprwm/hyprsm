@@ -32,8 +32,6 @@
 using namespace Hyprtoolkit;
 
 constexpr double HEADER_HEIGHT = 24;
-constexpr size_t GAP           = 12;
-constexpr float  PADDING       = 4;
 
 // of hyprtoolkit's scroll areas
 constexpr double SCROLLBAR_WIDTH = 6;
@@ -102,8 +100,8 @@ SP<IElement> CProcessTable::element() const {
 
 SP<IElement> CProcessTable::header() {
     const auto WEAK = m_backend;
-    const auto ROW  = CRowLayoutBuilder::begin()->gap(GAP)->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {0.0, 1.0}})->commence();
-    ROW->setMargin(PADDING);
+    const auto ROW  = CRowLayoutBuilder::begin()->gap(UI::PROCESS_COLUMN_GAP)->size({CDynamicSize::HT_SIZE_ABSOLUTE, CDynamicSize::HT_SIZE_PERCENT, {0.0, 1.0}})->commence();
+    ROW->setMargin(UI::PROCESS_ROW_PADDING);
     ROW->setGrow(true);
 
     for (size_t i = 0; i < HEADERS.size(); ++i) {
@@ -304,6 +302,10 @@ void CProcessTable::addProcessItems(std::vector<SP<CContextMenuItem>>& items, in
     }
 }
 
+void CProcessTable::setHeatScale(const UI::SHeatScale& scale) {
+    m_heatScale = scale;
+}
+
 void CProcessTable::setGroups(std::vector<Apps::SProcessGroup>&& groups) {
     // what the menu is for would move away from under it
     if (m_menu->isOpen()) {
@@ -432,9 +434,9 @@ void CProcessTable::layoutRows() {
 
         if (ENTRY.process) {
             const auto& PROCESS = GROUP.processes[*ENTRY.process];
-            row->showProcess(PROCESS, m_users.name(PROCESS.uid), GROUP.processes.size() > 1);
+            row->showProcess(PROCESS, m_users.name(PROCESS.uid), GROUP.processes.size() > 1, m_heatScale);
         } else
-            row->showGroup(GROUP.summary, m_users.name(GROUP.summary.uid), GROUP.processes.size(), m_expanded.contains("g:" + GROUP.key));
+            row->showGroup(GROUP.summary, m_users.name(GROUP.summary.uid), GROUP.processes.size(), m_expanded.contains("g:" + GROUP.key), m_heatScale);
 
         // what's in a group is the group's
         if (m_icons)

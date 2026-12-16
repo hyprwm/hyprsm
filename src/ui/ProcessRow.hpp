@@ -10,6 +10,8 @@
 #include <optional>
 #include <string>
 
+#include <hyprtoolkit/palette/Color.hpp>
+
 namespace Hyprtoolkit {
     class CImageElement;
     class CNullElement;
@@ -21,6 +23,10 @@ namespace Hyprtoolkit {
 
 namespace Proc {
     struct SProcessUsage;
+}
+
+namespace UI {
+    struct SHeatScale;
 }
 
 struct SAppIcon;
@@ -37,9 +43,9 @@ class CProcessRow {
 
     SP<Hyprtoolkit::IElement> element() const;
 
-    // only what changed is set again. One in a group is indented under it
-    void showProcess(const Proc::SProcessUsage& process, const std::string& user, bool inGroup);
-    void showGroup(const Proc::SProcessUsage& summary, const std::string& user, size_t count, bool expanded);
+    // only what changed is set again. One in a group is indented under it. How much it takes is compared to the scale
+    void showProcess(const Proc::SProcessUsage& process, const std::string& user, bool inGroup, const UI::SHeatScale& scale);
+    void showGroup(const Proc::SProcessUsage& summary, const std::string& user, size_t count, bool expanded, const UI::SHeatScale& scale);
 
     // nothing for none
     void setIcon(SP<SAppIcon> icon);
@@ -48,12 +54,17 @@ class CProcessRow {
     void setPlace(double y, bool striped);
 
   private:
-    void                                                                show(const Proc::SProcessUsage& process, const std::string& user);
+    void                                                                show(const Proc::SProcessUsage& process, const std::string& user, const UI::SHeatScale& scale);
     void                                                                setText(const SP<Hyprtoolkit::CTextElement>& element, std::string& shown, std::string&& text);
     void                                                                setCell(UI::eProcessColumn column, std::string&& text);
+    void                                                                setHeat(UI::eProcessColumn column, std::optional<Hyprtoolkit::CHyprColor> color);
 
     SP<Hyprtoolkit::CRectangleElement>                                  m_background;
     std::array<SP<Hyprtoolkit::CTextElement>, UI::PROCESS_COLUMN_COUNT> m_cells;
+
+    // behind the columns that have heat, by column
+    std::array<SP<Hyprtoolkit::CRectangleElement>, UI::PROCESS_COLUMN_COUNT>     m_heat;
+    std::array<std::optional<Hyprtoolkit::CHyprColor>, UI::PROCESS_COLUMN_COUNT> m_heatColors;
 
     // in front of the name: the arrow of a group, and the space a process in one is indented by
     SP<Hyprtoolkit::CTextElement> m_lead;
