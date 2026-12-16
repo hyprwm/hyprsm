@@ -18,6 +18,8 @@ namespace Proc {
         // user and system, in jiffies
         uint64_t cpuTime = 0;
 
+        uint32_t threads = 0;
+
         // the kernel's own work, e.g. kworker
         bool kernel = false;
     };
@@ -38,6 +40,7 @@ namespace Proc {
         uint32_t    uid     = 0;
         uint64_t    cpuTime = 0;
         uint64_t    memory  = 0;
+        uint32_t    threads = 0;
         bool        kernel  = false;
     };
 

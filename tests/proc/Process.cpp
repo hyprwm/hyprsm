@@ -14,6 +14,7 @@ TEST(Process, stat) {
     EXPECT_EQ(RESULT->name, "my (odd) name");
     EXPECT_EQ(RESULT->parent, 1);
     EXPECT_EQ(RESULT->cpuTime, 200);
+    EXPECT_EQ(RESULT->threads, 1);
     EXPECT_FALSE(RESULT->kernel);
 }
 
@@ -29,7 +30,8 @@ TEST(Process, brokenStat) {
     EXPECT_FALSE(parseProcessStat(""));
     EXPECT_FALSE(parseProcessStat("1234 (name S 1 2 3"));
     EXPECT_FALSE(parseProcessStat("1234 (name) S 1 1234"));
-    EXPECT_FALSE(parseProcessStat("1234 (name) S 1 1234 1234 0 -1 4194560 1000 0 0 0 x 50 0 0"));
+    EXPECT_FALSE(parseProcessStat("1234 (name) S 1 1234 1234 0 -1 4194560 1000 0 0 0 x 50 0 0 20 0 1"));
+    EXPECT_FALSE(parseProcessStat("1234 (name) S 1 1234 1234 0 -1 4194560 1000 0 0 0 150 50 0 0"));
 }
 
 TEST(Process, status) {
