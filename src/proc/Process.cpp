@@ -9,12 +9,46 @@
 
 constexpr uint64_t KIB = 1024;
 
+// longer names are cut by the kernel
+constexpr size_t COMM_LENGTH = 15;
+
 // after the name, counting from the state, which is the 3rd field in proc(5)
 constexpr size_t UTIME_WORD = 14 - 3;
 constexpr size_t STIME_WORD = 15 - 3;
 
 // in "Uid:" there's the real one, then the effective one
-constexpr size_t                  EFFECTIVE_UID_WORD = 2;
+constexpr size_t EFFECTIVE_UID_WORD = 2;
+
+// nix's wrappers run e.g. ".Hyprland-wrapped", or ".Hyprland-wrapped_" for a wrapper of a wrapper. The kernel might've cut it, e.g. to ".Hyprland-wrapp"
+static std::string_view unwrapped(std::string_view name) {
+    if (!name.starts_with('.'))
+        return name;
+
+    constexpr std::string_view WRAPPED = "-wrapped";
+
+    for (auto dash = name.rfind('-'); dash != std::string_view::npos && dash > 1; dash = name.rfind('-', dash - 1)) {
+        const auto REST = name.substr(dash);
+
+        if (REST.starts_with(WRAPPED) || (name.size() == COMM_LENGTH && WRAPPED.starts_with(REST)))
+            return name.substr(1, dash - 1);
+    }
+
+    return name;
+}
+
+std::string Proc::processName(std::string_view comm, std::string_view cmdline) {
+    const auto ARGV0     = cmdline.substr(0, cmdline.find('\0'));
+    const auto SLASH     = ARGV0.rfind('/');
+    const auto CANDIDATE = SLASH == std::string_view::npos ? ARGV0 : ARGV0.substr(SLASH + 1);
+
+    const auto CUT     = comm.size() == COMM_LENGTH && CANDIDATE.starts_with(comm);
+    const auto WRAPPER = std::format(".{}-wrapped", CANDIDATE).starts_with(comm);
+
+    // kernel threads have no cmdline. Anything that doesn't match is something else, e.g. "Isolated Web Co" in "firefox"
+    const auto NAME = !CANDIDATE.empty() && (CUT || WRAPPER) ? CANDIDATE : comm;
+
+    return std::string{unwrapped(NAME)};
+}
 
 std::optional<Proc::SProcessStat> Proc::parseProcessStat(std::string_view stat) {
     // e.g. "1234 (a (b) c) S 1 ...", the name can have anything in it
@@ -75,9 +109,14 @@ static std::optional<Proc::SProcess> readProcess(int32_t pid) {
     if (!PARSED_STAT || !PARSED_STATUS)
         return std::nullopt;
 
+    // only the ones that might need it, it's another file for each
+    auto name = PARSED_STAT->name;
+    if (name.size() == COMM_LENGTH || name.starts_with('.'))
+        name = Proc::processName(name, Proc::readFile(std::format("/proc/{}/cmdline", pid)).value_or(""));
+
     return Proc::SProcess{
         .pid     = pid,
-        .name    = PARSED_STAT->name,
+        .name    = std::move(name),
         .uid     = PARSED_STATUS->uid,
         .cpuTime = PARSED_STAT->cpuTime,
         .memory  = PARSED_STATUS->memory,

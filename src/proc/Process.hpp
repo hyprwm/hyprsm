@@ -33,6 +33,9 @@ namespace Proc {
         uint64_t    memory  = 0;
     };
 
+    // the whole name of one the kernel cut, or of one of nix's wrappers, from argv[0]: e.g. "dbus-broker-launch" for "dbus-broker-lau", "Hyprland" for ".Hyprland-wrapp"
+    std::string                   processName(std::string_view comm, std::string_view cmdline);
+
     std::optional<SProcessStat>   parseProcessStat(std::string_view stat);
     std::optional<SProcessStatus> parseProcessStatus(std::string_view status);
 
