@@ -45,6 +45,7 @@ constexpr float         SELECTED = 0.3F;
 static SP<CTextElement> text(const WP<IBackend>& backend) {
     return CTextBuilder::begin()
         ->markup(false)
+        ->async(false)
         ->color([backend] { return backend->getPalette()->m_colors.text; })
         ->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_AUTO, {1, 1}})
         ->noEllipsize(true)

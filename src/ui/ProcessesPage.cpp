@@ -35,6 +35,7 @@ CProcessesPage::CProcessesPage(SP<IBackend> backend, WP<IWindow> window, WP<CSam
 
         return CTextBuilder::begin()
             ->markup(false)
+            ->async(false)
             ->fontSize({CFontSize::HT_FONT_H3})
             ->color([WEAK] { return WEAK->getPalette()->m_colors.text; })
             ->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_AUTO, {1, 1}})

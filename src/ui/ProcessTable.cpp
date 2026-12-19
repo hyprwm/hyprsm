@@ -97,6 +97,7 @@ SP<IElement> CProcessTable::header() {
 
         m_headers[i] = CTextBuilder::begin()
                            ->markup(false)
+                           ->async(false)
                            ->color([WEAK] { return WEAK->getPalette()->m_colors.text.darken(0.3F); })
                            ->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_AUTO, {1, 1}})
                            ->noEllipsize(true)

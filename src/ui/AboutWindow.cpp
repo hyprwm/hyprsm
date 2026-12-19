@@ -43,6 +43,7 @@ CAboutWindow::CAboutWindow(SP<IBackend> backend) : m_backend(backend) {
     const auto NAME = CTextBuilder::begin()
                           ->text("hyprsm")
                           ->markup(false)
+                          ->async(false)
                           ->fontSize({CFontSize::HT_FONT_H1})
                           ->color([WEAK] { return WEAK->getPalette()->m_colors.text; })
                           ->size({CDynamicSize::HT_SIZE_AUTO, CDynamicSize::HT_SIZE_AUTO, {1, 1}})
@@ -98,6 +99,7 @@ void CAboutWindow::addLine(const SP<CColumnLayoutElement>& layout, std::string&&
     layout->addChild(CTextBuilder::begin()
                          ->text(std::move(text))
                          ->markup(false)
+                         ->async(false)
                          ->align(HT_FONT_ALIGN_CENTER)
                          ->color([WEAK, dim] {
                              const auto TEXT = WEAK->getPalette()->m_colors.text;

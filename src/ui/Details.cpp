@@ -18,6 +18,7 @@ constexpr size_t MARKER_GAP = 4;
 SP<CTextElement> UI::detailsText(const WP<IBackend>& backend, bool dim, CFontSize::eSizingBase size) {
     return CTextBuilder::begin()
         ->markup(false)
+        ->async(false)
         ->fontSize({size})
         ->color([backend, dim] {
             const auto TEXT = backend->getPalette()->m_colors.text;
